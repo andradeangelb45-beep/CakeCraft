@@ -40,8 +40,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["delete_cake"])) {
                 $message_type = "error";
             } else {
                 /*
-                 * Check all regular orders connected to this cake.
-                 * Only Completed and Cancelled orders are allowed.
+- Check all regular orders connected to this cake.
+- Only Completed and Cancelled orders are allowed.
                  */
                 $check_orders = $conn->prepare(
                     "SELECT COUNT(*) AS active_orders
@@ -141,20 +141,41 @@ if ($result && $result->num_rows > 0) {
             --bg: #fffaf7;
             --bg-soft: #f7eeea;
             --bg-tint: #f4e5df;
+            --blush-mist: #f9e2d8;
+            --rose-blush: #ecd4cb;
+            --rose-petal: #d89792;
             --surface: #ffffff;
+            --surface-warm: #fff6f2;
             --ink: #3b2724;
+            --ink-deep: #2a1a17;
             --ink-soft: #6f5d57;
             --rose: #c47c78;
             --rose-deep: #a65a56;
             --rose-darker: #8c4845;
             --craft-color: #a65a56;
             --line: #efe0da;
+            --line-soft: #f5e8e2;
+            --line-glow: rgba(196, 124, 120, 0.45);
+            --glow-card: 0 16px 36px rgba(59, 39, 36, 0.1), 0 0 22px rgba(196, 124, 120, 0.18);
+            --glow-btn: 0 10px 24px rgba(166, 90, 86, 0.25), 0 0 18px rgba(216, 151, 146, 0.32);
+            --glow-focus: 0 0 0 3px rgba(196, 124, 120, 0.2), 0 6px 16px rgba(166, 90, 86, 0.14);
             --font-body: 'DM Sans', system-ui, sans-serif;
             --font-display: 'Playfair Display', Georgia, serif;
             --gutter: max(6%, calc((100vw - 1180px) / 2));
-            --shadow: 0 6px 24px rgba(73, 48, 45, 0.08);
-            --shadow-lift: 0 14px 34px rgba(73, 48, 45, 0.14);
-            --ease: cubic-bezier(.2, .7, .2, 1);
+            --shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
+            --shadow-lift: 0 16px 36px rgba(59, 39, 36, 0.12);
+            --ease: cubic-bezier(.22, .7, .2, 1);
+        }
+
+        @keyframes ccPanelRise {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         *, *::before, *::after {
@@ -167,16 +188,19 @@ if ($result && $result->num_rows > 0) {
             font-family: var(--font-body);
             font-size: 16px;
             line-height: 1.6;
-            background: var(--bg);
+            background:
+                radial-gradient(circle at 12% 10%, rgba(249, 226, 216, 0.55), transparent 38%),
+                radial-gradient(circle at 88% 18%, rgba(216, 151, 146, 0.14), transparent 42%),
+                var(--bg);
             color: var(--ink);
             -webkit-font-smoothing: antialiased;
             min-height: 100vh;
         }
 
         :focus-visible {
-            outline: 3px solid var(--rose);
-            outline-offset: 3px;
-            border-radius: 4px;
+            outline: none;
+            box-shadow: var(--glow-focus);
+            border-radius: 6px;
         }
 
         header {
@@ -188,10 +212,12 @@ if ($result && $result->num_rows > 0) {
             align-items: center;
             gap: 20px;
             padding: 14px var(--gutter);
-            background: var(--bg);
+            background: rgba(255, 250, 247, 0.86);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
             color: var(--ink);
-            border-bottom: 1px solid var(--line);
-            box-shadow: 0 2px 14px rgba(59, 39, 36, 0.05);
+            border-bottom: 1px solid rgba(236, 212, 203, 0.85);
+            box-shadow: 0 6px 24px rgba(59, 39, 36, 0.05);
         }
 
         .brand {
@@ -206,19 +232,30 @@ if ($result && $result->num_rows > 0) {
             align-items: center;
             gap: 10px;
             line-height: 1;
+            transition: transform .28s var(--ease);
         }
 
+        .brand-mark:hover { transform: translateY(-1px); }
+
         .brand-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: var(--bg-soft);
-            border: 1px solid var(--line);
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: linear-gradient(145deg, #ffffff, var(--blush-mist));
+            border: 1px solid rgba(196, 124, 120, 0.3);
             color: var(--craft-color);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+            transition: all .28s var(--ease);
+        }
+
+        .brand-mark:hover .brand-icon {
+            border-color: var(--rose);
+            box-shadow: 0 0 18px rgba(196, 124, 120, 0.28);
+            transform: scale(1.04);
         }
 
         .brand-icon svg {
@@ -227,11 +264,11 @@ if ($result && $result->num_rows > 0) {
         }
 
         .brand h2 {
-            color: var(--ink);
+            color: var(--ink-deep);
             font-family: var(--font-display);
             font-size: 28px;
             font-weight: 800;
-            letter-spacing: -0.01em;
+            letter-spacing: -0.015em;
         }
 
         .brand h2 span.brand-craft {
@@ -239,14 +276,15 @@ if ($result && $result->num_rows > 0) {
         }
 
         .brand .badge {
-            padding: 3px 11px;
+            padding: 4px 12px;
             border-radius: 999px;
-            background: var(--bg-soft);
-            border: 1px solid var(--line);
+            background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
+            border: 1px solid rgba(196, 124, 120, 0.35);
             color: var(--rose-deep);
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
-            letter-spacing: .04em;
+            letter-spacing: .06em;
+            box-shadow: 0 2px 10px rgba(166, 90, 86, 0.08);
         }
 
         .header-actions {
@@ -261,35 +299,42 @@ if ($result && $result->num_rows > 0) {
             font-weight: 600;
             padding: 9px 19px;
             border-radius: 999px;
-            transition: background .2s var(--ease), border-color .2s var(--ease);
+            transition: all .24s var(--ease);
         }
 
         .dashboard-btn {
             color: var(--ink);
-            border: 1.5px solid var(--rose);
-            background: transparent;
+            border: 1.5px solid rgba(196, 124, 120, 0.55);
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04);
         }
 
         .dashboard-btn:hover {
-            background: var(--bg-soft);
-            border-color: var(--rose-deep);
+            color: var(--rose-darker);
+            background: var(--blush-mist);
+            border-color: var(--rose);
+            box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
+            transform: translateY(-1px);
         }
 
         .logout-btn {
             color: #fff;
-            border: 1.5px solid var(--rose-deep);
-            background: var(--rose-deep);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+            box-shadow: 0 6px 16px rgba(166, 90, 86, 0.2);
         }
 
         .logout-btn:hover {
-            background: var(--rose-darker);
-            border-color: var(--rose-darker);
+            background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+            box-shadow: var(--glow-btn);
+            transform: translateY(-1.5px);
         }
 
         .container {
             max-width: 1400px;
             margin: 0 auto;
-            padding: 42px var(--gutter) 64px;
+            padding: 42px var(--gutter) 68px;
         }
 
         .back {
@@ -297,20 +342,31 @@ if ($result && $result->num_rows > 0) {
             align-items: center;
             gap: 8px;
             margin-bottom: 22px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid var(--rose-blush);
             color: var(--rose-deep);
             text-decoration: none;
             font-size: 14px;
             font-weight: 600;
+            box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
+            transition: all .22s var(--ease);
         }
 
         .back:hover {
             color: var(--rose-darker);
+            background: var(--blush-mist);
+            border-color: var(--rose);
+            box-shadow: 0 0 14px rgba(196, 124, 120, 0.2);
+            transform: translateX(-2px);
         }
 
         h1 {
             font-family: var(--font-display);
             font-size: clamp(1.9rem, 4vw, 2.6rem);
-            font-weight: 600;
+            font-weight: 700;
+            color: var(--ink-deep);
             line-height: 1.15;
             letter-spacing: -.015em;
             margin-bottom: 9px;
@@ -322,22 +378,26 @@ if ($result && $result->num_rows > 0) {
         }
 
         .message {
-            padding: 13px 17px;
-            border-radius: 11px;
+            padding: 14px 18px;
+            border-radius: 14px;
             margin-bottom: 22px;
             border: 1px solid transparent;
+            box-shadow: var(--shadow);
+            animation: ccPanelRise .4s var(--ease) both;
         }
 
         .message.success {
-            background: #edf5ed;
-            color: #426c4e;
-            border-color: #d7e8d8;
+            background: linear-gradient(135deg, #eef7ef, #e2f1e4);
+            color: #365f41;
+            border-color: #c7e2ca;
+            box-shadow: 0 6px 18px rgba(66, 108, 78, 0.1);
         }
 
         .message.error {
-            background: #f9e9e7;
+            background: linear-gradient(135deg, #fcf0ee, #f8e2df);
             color: #963f3b;
-            border-color: #efd1cd;
+            border-color: #ecc9c4;
+            box-shadow: 0 6px 18px rgba(150, 63, 59, 0.1);
         }
 
         .top-actions {
@@ -346,7 +406,7 @@ if ($result && $result->num_rows > 0) {
             align-items: center;
             gap: 12px;
             flex-wrap: wrap;
-            margin-bottom: 25px;
+            margin-bottom: 26px;
         }
 
         .action-button {
@@ -354,37 +414,41 @@ if ($result && $result->num_rows > 0) {
             align-items: center;
             justify-content: center;
             gap: 8px;
-            padding: 11px 20px;
+            padding: 11px 22px;
             border-radius: 999px;
             text-decoration: none;
             font-size: 14px;
             font-weight: 600;
-            transition: background .2s var(--ease), transform .2s var(--ease);
+            transition: all .24s var(--ease);
         }
 
         .action-button:hover {
-            transform: translateY(-1px);
+            transform: translateY(-1.5px);
         }
 
         .archive-button {
-            background: var(--bg-soft);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), var(--bg-soft));
             color: var(--rose-darker);
-            border: 1px solid var(--line);
+            border: 1px solid rgba(196, 124, 120, 0.35);
+            box-shadow: 0 4px 12px rgba(59, 39, 36, 0.05);
         }
 
         .archive-button:hover {
-            background: #f0e2dc;
+            background: var(--blush-mist);
+            border-color: var(--rose);
+            box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
         }
 
         .add-button {
-            background: var(--rose-deep);
+            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
             color: #fff;
-            border: 1px solid var(--rose-deep);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 6px 16px rgba(166, 90, 86, 0.2);
         }
 
         .add-button:hover {
-            background: var(--rose-darker);
-            border-color: var(--rose-darker);
+            background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+            box-shadow: var(--glow-btn);
         }
 
         .cake-grid {
@@ -394,25 +458,42 @@ if ($result && $result->num_rows > 0) {
         }
 
         .cake-card {
-            background: var(--surface);
+            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
             border: 1px solid var(--line);
-            border-radius: 17px;
+            border-radius: 18px;
             overflow: hidden;
             box-shadow: var(--shadow);
-            transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+            animation: ccPanelRise .55s var(--ease) both;
+            transition: transform .28s var(--ease), box-shadow .28s var(--ease), border-color .28s var(--ease);
         }
 
         .cake-card:hover {
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-lift);
+            transform: translateY(-4px);
+            border-color: var(--line-glow);
+            box-shadow: var(--glow-card);
+        }
+
+        .cake-media {
+            position: relative;
+            width: 100%;
+            height: 245px;
+            overflow: hidden;
+            background: var(--bg-soft);
+            border-bottom: 1px solid var(--line-soft);
         }
 
         .cake-image {
             display: block;
             width: 100%;
-            height: 245px;
+            height: 100%;
             object-fit: cover;
-            background: var(--bg-soft);
+            transition: transform .48s var(--ease), filter .42s var(--ease);
+        }
+
+        .cake-card:hover .cake-image,
+        .cake-media:hover .cake-image {
+            transform: scale(1.07);
+            filter: saturate(1.06) contrast(1.02);
         }
 
         .no-image {
@@ -420,9 +501,10 @@ if ($result && $result->num_rows > 0) {
             display: flex;
             align-items: center;
             justify-content: center;
-            background: var(--bg-soft);
+            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
             color: var(--ink-soft);
             font-size: 14px;
+            border-bottom: 1px solid var(--line-soft);
         }
 
         .cake-content {
@@ -432,20 +514,22 @@ if ($result && $result->num_rows > 0) {
         .cake-content h2 {
             font-family: var(--font-display);
             font-size: 24px;
-            font-weight: 600;
+            font-weight: 700;
+            color: var(--ink-deep);
             margin-bottom: 9px;
         }
 
         .category {
             display: inline-block;
-            background: var(--bg-soft);
+            background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
             color: var(--rose-darker);
-            border: 1px solid var(--line);
-            padding: 5px 12px;
+            border: 1px solid rgba(196, 124, 120, 0.3);
+            padding: 5px 13px;
             border-radius: 999px;
             font-size: 12px;
             font-weight: 700;
             margin-bottom: 13px;
+            box-shadow: 0 2px 8px rgba(166, 90, 86, 0.06);
         }
 
         .description {
@@ -455,19 +539,20 @@ if ($result && $result->num_rows > 0) {
         }
 
         .price {
-            color: var(--ink);
+            color: var(--ink-deep);
             font-weight: 700;
             margin-bottom: 16px;
         }
 
         .sizes {
-            border-top: 1px solid var(--line);
+            border-top: 1px solid var(--rose-blush);
             padding-top: 14px;
             margin-bottom: 19px;
         }
 
         .sizes strong {
             display: block;
+            color: var(--ink-deep);
             margin-bottom: 8px;
             font-size: 14px;
         }
@@ -490,54 +575,56 @@ if ($result && $result->num_rows > 0) {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 10px 18px;
+            padding: 10px 19px;
             border-radius: 999px;
             font-family: var(--font-body);
             font-size: 14px;
             font-weight: 600;
             text-decoration: none;
             cursor: pointer;
-            transition: background .2s var(--ease), border-color .2s var(--ease);
+            transition: all .24s var(--ease);
         }
 
         .edit-button {
             color: var(--rose-darker);
-            background: var(--bg-soft);
-            border: 1px solid var(--line);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), var(--bg-soft));
+            border: 1px solid rgba(196, 124, 120, 0.35);
+            box-shadow: 0 3px 10px rgba(59, 39, 36, 0.05);
         }
 
         .edit-button:hover {
-            background: #f0e2dc;
+            background: var(--blush-mist);
+            border-color: var(--rose);
+            box-shadow: 0 0 15px rgba(196, 124, 120, 0.22);
+            transform: translateY(-1px);
         }
 
         .delete-button {
             color: #fff;
-            background: var(--rose-deep);
-            border: 1px solid var(--rose-deep);
+            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 5px 14px rgba(166, 90, 86, 0.18);
         }
 
         .delete-button:hover {
-            background: var(--rose-darker);
-            border-color: var(--rose-darker);
-        }
-
-        .delete-button:focus-visible,
-        .edit-button:focus-visible {
-            outline-color: var(--rose-deep);
+            background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+            box-shadow: var(--glow-btn);
+            transform: translateY(-1px);
         }
 
         .empty {
-            background: var(--surface);
-            padding: 42px 25px;
-            border: 1px dashed var(--line);
-            border-radius: 16px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), var(--blush-mist));
+            padding: 44px 25px;
+            border: 1px dashed rgba(196, 124, 120, 0.45);
+            border-radius: 18px;
             text-align: center;
             color: var(--ink-soft);
+            box-shadow: var(--shadow), 0 0 22px rgba(196, 124, 120, 0.1);
         }
 
         .empty h2 {
             font-family: var(--font-display);
-            color: var(--ink);
+            color: var(--ink-deep);
             font-size: 23px;
             margin-bottom: 8px;
         }
@@ -594,6 +681,7 @@ if ($result && $result->num_rows > 0) {
 
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
+                animation: none !important;
                 transition-duration: .01ms !important;
             }
         }
@@ -662,11 +750,13 @@ if ($result && $result->num_rows > 0) {
 
                     <?php if (!empty($cake["image"])): ?>
 
-                        <img
-                            class="cake-image"
-                            src="../assets/images/<?php echo htmlspecialchars(basename($cake["image"]), ENT_QUOTES, 'UTF-8'); ?>"
-                            alt="<?php echo htmlspecialchars($cake["cake_name"], ENT_QUOTES, 'UTF-8'); ?>"
-                        >
+                        <div class="cake-media">
+                            <img
+                                class="cake-image"
+                                src="../assets/images/<?php echo htmlspecialchars(basename($cake["image"]), ENT_QUOTES, 'UTF-8'); ?>"
+                                alt="<?php echo htmlspecialchars($cake["cake_name"], ENT_QUOTES, 'UTF-8'); ?>"
+                            >
+                        </div>
 
                     <?php else: ?>
 

@@ -74,8 +74,13 @@ $image_path = "../assets/images/" . $cake["image"];
             --bg: #fffaf7;
             --bg-soft: #f7eeea;
             --bg-tint: #f4e5df;
+            --blush-mist: #f9e2d8;
+            --rose-blush: #ecd4cb;
+            --rose-petal: #d89792;
             --surface: #ffffff;
+            --surface-warm: #fff6f2;
             --ink: #3b2724;
+            --ink-deep: #2a1a17;
             --ink-soft: #6f5d57;
             --rose: #c47c78;
             --rose-deep: #a65a56;
@@ -83,11 +88,26 @@ $image_path = "../assets/images/" . $cake["image"];
             --craft-color: #a65a56;
             --line: #efe0da;
             --line-strong: #e0cbc3;
+            --line-glow: rgba(196, 124, 120, 0.45);
+            --glow-card: 0 18px 42px rgba(59, 39, 36, 0.11), 0 0 26px rgba(196, 124, 120, 0.18);
+            --glow-btn: 0 12px 26px rgba(166, 90, 86, 0.32), 0 0 18px rgba(216, 151, 146, 0.35);
+            --glow-focus: 0 0 0 3px rgba(196, 124, 120, 0.22), 0 6px 16px rgba(166, 90, 86, 0.14);
             --font-body: 'DM Sans', system-ui, sans-serif;
             --font-display: 'Playfair Display', Georgia, serif;
             --gutter: max(6%, calc((100vw - 1180px) / 2));
-            --shadow: 0 6px 24px rgba(73, 48, 45, 0.08);
-            --ease: cubic-bezier(.2, .7, .2, 1);
+            --shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
+            --ease: cubic-bezier(.22, .7, .2, 1);
+        }
+
+        @keyframes ccCardRise {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         *, *::before, *::after {
@@ -103,16 +123,24 @@ $image_path = "../assets/images/" . $cake["image"];
         body {
             font-family: var(--font-body);
             line-height: 1.6;
-            background: var(--bg);
+            background:
+                radial-gradient(circle at 12% 10%, rgba(249, 226, 216, 0.55), transparent 38%),
+                radial-gradient(circle at 88% 18%, rgba(216, 151, 146, 0.14), transparent 42%),
+                var(--bg);
             color: var(--ink);
             -webkit-font-smoothing: antialiased;
             min-height: 100vh;
         }
 
+        h1, h2, h3, h4 {
+            font-family: var(--font-display);
+            color: var(--ink-deep);
+        }
+
         :focus-visible {
-            outline: 3px solid var(--rose);
-            outline-offset: 3px;
-            border-radius: 4px;
+            outline: none;
+            box-shadow: var(--glow-focus);
+            border-radius: 6px;
         }
 
         /* HEADER */
@@ -125,11 +153,11 @@ $image_path = "../assets/images/" . $cake["image"];
             justify-content: space-between;
             align-items: center;
             padding: 14px var(--gutter);
-            background: rgba(255, 250, 247, 0.96);
-            -webkit-backdrop-filter: blur(12px);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--line);
-            box-shadow: 0 2px 14px rgba(59, 39, 36, 0.05);
+            background: rgba(255, 250, 247, 0.86);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            backdrop-filter: blur(14px) saturate(135%);
+            border-bottom: 1px solid rgba(236, 212, 203, 0.85);
+            box-shadow: 0 6px 24px rgba(59, 39, 36, 0.05);
         }
 
         .brand-mark {
@@ -137,22 +165,35 @@ $image_path = "../assets/images/" . $cake["image"];
             align-items: center;
             gap: 10px;
             text-decoration: none;
-            color: var(--ink);
+            color: var(--ink-deep);
             line-height: 1;
             white-space: nowrap;
+            transition: transform .24s var(--ease);
+        }
+
+        .brand-mark:hover {
+            transform: translateY(-1px);
         }
 
         .brand-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: var(--bg-soft);
-            border: 1px solid var(--line);
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: linear-gradient(145deg, #ffffff, var(--blush-mist));
+            border: 1px solid rgba(196, 124, 120, 0.3);
             color: var(--craft-color);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+            transition: all .24s var(--ease);
+        }
+
+        .brand-mark:hover .brand-icon {
+            border-color: var(--rose);
+            box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
+            transform: scale(1.04);
         }
 
         .brand-icon svg {
@@ -164,8 +205,8 @@ $image_path = "../assets/images/" . $cake["image"];
             font-family: var(--font-display);
             font-size: 28px;
             font-weight: 800;
-            letter-spacing: -0.01em;
-            color: var(--ink);
+            letter-spacing: -0.015em;
+            color: var(--ink-deep);
         }
 
         .logo span.brand-craft {
@@ -213,11 +254,13 @@ $image_path = "../assets/images/" . $cake["image"];
 
         nav a.logout {
             padding: 9px 20px;
-            border: 1.5px solid var(--rose);
+            border: 1.5px solid rgba(196, 124, 120, 0.55);
             border-radius: 999px;
+            background: rgba(255, 255, 255, 0.82);
             font-size: 14px;
             font-weight: 600;
-            transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+            box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04);
+            transition: all .22s var(--ease);
         }
 
         nav a.logout::after {
@@ -225,9 +268,11 @@ $image_path = "../assets/images/" . $cake["image"];
         }
 
         nav a.logout:hover {
-            background: var(--bg-soft);
-            color: var(--rose-deep);
-            border-color: var(--rose-deep);
+            background: var(--blush-mist);
+            color: var(--rose-darker);
+            border-color: var(--rose);
+            box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
+            transform: translateY(-1px);
         }
 
         /* CONTENT */
@@ -239,18 +284,27 @@ $image_path = "../assets/images/" . $cake["image"];
         }
 
         .back {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             margin-bottom: 22px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid var(--rose-blush);
             color: var(--rose-deep);
             text-decoration: none;
             font-size: 14px;
             font-weight: 600;
+            box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
+            transition: all .22s var(--ease);
         }
 
         .back:hover {
+            background: var(--blush-mist);
             color: var(--rose-darker);
-            text-decoration: underline;
-            text-underline-offset: 3px;
+            border-color: var(--rose);
+            transform: translateX(-2px);
         }
 
         .content {
@@ -258,11 +312,12 @@ $image_path = "../assets/images/" . $cake["image"];
             grid-template-columns: 1.05fr 1fr;
             gap: 56px;
             align-items: start;
-            background: var(--surface);
+            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
             padding: 36px;
             border: 1px solid var(--line);
             border-radius: 20px;
-            box-shadow: 0 14px 40px rgba(73, 48, 45, 0.08);
+            box-shadow: var(--glow-card);
+            animation: ccCardRise .5s var(--ease) both;
         }
 
         .image-col {
@@ -274,16 +329,25 @@ $image_path = "../assets/images/" . $cake["image"];
             width: 100%;
             height: 480px;
             object-fit: cover;
-            border-radius: 14px;
+            border-radius: 16px;
+            border: 1px solid var(--rose-blush);
             display: block;
+            box-shadow: var(--shadow);
+            transition: transform .35s var(--ease), box-shadow .35s var(--ease);
+        }
+
+        .image-col:hover .cake-image {
+            transform: scale(1.012);
+            box-shadow: 0 14px 32px rgba(59, 39, 36, 0.12), 0 0 18px rgba(196, 124, 120, 0.16);
         }
 
         .image-col > p {
             display: grid;
             place-items: center;
             height: 320px;
-            border-radius: 14px;
-            background: var(--bg-soft);
+            border-radius: 16px;
+            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
+            border: 1px solid var(--rose-blush);
             color: var(--rose-deep);
             font-weight: 500;
         }
@@ -291,14 +355,15 @@ $image_path = "../assets/images/" . $cake["image"];
         .cake-category-pill {
             display: inline-block;
             margin-bottom: 10px;
-            padding: 5px 12px;
+            padding: 5px 13px;
             border-radius: 999px;
-            background: var(--bg-soft);
-            border: 1px solid var(--line);
+            background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
+            border: 1px solid var(--rose-blush);
             color: var(--rose-deep);
             font-size: 12px;
             font-weight: 700;
             letter-spacing: .02em;
+            box-shadow: 0 2px 8px rgba(166, 90, 86, 0.08);
         }
 
         .cake-info h1 {
@@ -316,7 +381,7 @@ $image_path = "../assets/images/" . $cake["image"];
             line-height: 1.75;
             margin-bottom: 32px;
             padding-bottom: 28px;
-            border-bottom: 1px solid var(--line);
+            border-bottom: 1px solid var(--rose-blush);
         }
 
         .section-title {
@@ -333,28 +398,31 @@ $image_path = "../assets/images/" . $cake["image"];
             justify-content: space-between;
             align-items: center;
             gap: 16px;
-            background: var(--bg);
+            background: rgba(255, 255, 255, 0.9);
             border: 1.5px solid var(--line-strong);
-            border-radius: 12px;
+            border-radius: 14px;
             padding: 16px 18px;
             margin-bottom: 12px;
             cursor: pointer;
-            transition: border-color .2s var(--ease), background .2s var(--ease), box-shadow .2s var(--ease);
+            box-shadow: 0 3px 10px rgba(59, 39, 36, 0.03);
+            transition: border-color .22s var(--ease), background .22s var(--ease), box-shadow .22s var(--ease), transform .22s var(--ease);
         }
 
         .size-option:hover {
             border-color: var(--rose);
+            background: var(--surface-warm);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(196, 124, 120, 0.12);
         }
 
         .size-option:has(input:checked) {
             border-color: var(--rose-deep);
-            background: var(--bg-soft);
-            box-shadow: 0 0 0 3px rgba(196, 124, 120, 0.2);
+            background: linear-gradient(135deg, var(--bg-soft), rgba(249, 226, 216, 0.58));
+            box-shadow: 0 0 0 3px rgba(196, 124, 120, 0.22), 0 8px 20px rgba(166, 90, 86, 0.14);
         }
 
         .size-option:has(input:focus-visible) {
-            outline: 3px solid var(--rose);
-            outline-offset: 3px;
+            box-shadow: var(--glow-focus);
         }
 
         .size-option > span:first-child {
@@ -374,6 +442,7 @@ $image_path = "../assets/images/" . $cake["image"];
         .size-name {
             font-weight: 600;
             font-size: 16px;
+            color: var(--ink-deep);
         }
 
         .size-price {
@@ -386,15 +455,21 @@ $image_path = "../assets/images/" . $cake["image"];
         /* SUMMARY */
 
         .selected-price {
-            background: var(--bg-soft);
-            border: 1px solid var(--line);
+            background: linear-gradient(135deg, var(--bg-soft), rgba(249, 226, 216, 0.65));
+            border: 1px solid var(--rose-blush);
             padding: 20px 22px;
-            border-radius: 12px;
+            border-radius: 14px;
             margin-top: 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             font-weight: 500;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        .selected-price span {
+            color: var(--ink);
+            font-weight: 600;
         }
 
         .selected-price strong {
@@ -413,25 +488,29 @@ $image_path = "../assets/images/" . $cake["image"];
             font-size: 16px;
             font-weight: 600;
             color: #fff;
-            background: var(--rose-deep);
-            border: none;
+            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+            border: 1px solid rgba(255, 255, 255, 0.25);
             border-radius: 999px;
             cursor: pointer;
-            box-shadow: 0 8px 20px rgba(166, 90, 86, 0.28);
-            transition: background .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease);
+            box-shadow: 0 8px 20px rgba(166, 90, 86, 0.25);
+            transition: background .22s var(--ease), transform .22s var(--ease), box-shadow .22s var(--ease);
         }
 
         .continue-btn:hover {
-            background: var(--rose-darker);
-            transform: translateY(-1px);
-            box-shadow: 0 12px 26px rgba(166, 90, 86, 0.34);
+            background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+            transform: translateY(-1.5px);
+            box-shadow: var(--glow-btn);
+        }
+
+        .continue-btn:active {
+            transform: translateY(0);
         }
 
         .no-sizes {
             padding: 20px;
-            background: var(--bg-soft);
-            border: 1px dashed var(--rose);
-            border-radius: 12px;
+            background: linear-gradient(135deg, var(--bg-soft), rgba(249, 226, 216, 0.45));
+            border: 1px dashed rgba(196, 124, 120, 0.6);
+            border-radius: 14px;
             color: var(--ink-soft);
         }
 
@@ -477,6 +556,7 @@ $image_path = "../assets/images/" . $cake["image"];
             }
 
             *, *::before, *::after {
+                animation: none !important;
                 transition-duration: 0.01ms !important;
             }
         }

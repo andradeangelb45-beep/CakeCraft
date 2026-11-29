@@ -301,17 +301,40 @@ $current_qr = $settings["gcash_qr_image"] ?? null;
             --bg: #fffaf7;
             --bg-soft: #f7eeea;
             --bg-tint: #f4e5df;
+            --blush-mist: #f9e2d8;
+            --rose-blush: #ecd4cb;
+            --rose-petal: #d89792;
             --surface: #ffffff;
+            --surface-warm: #fff6f2;
             --ink: #3b2724;
+            --ink-deep: #2a1a17;
             --ink-soft: #6f5d57;
             --rose: #c47c78;
             --rose-deep: #a65a56;
             --rose-darker: #8c4845;
             --craft-color: #a65a56;
             --line: #efe0da;
+            --line-soft: #f5e8e2;
             --line-strong: #e0cbc3;
+            --line-glow: rgba(196, 124, 120, 0.45);
+            --glow-card: 0 16px 36px rgba(59, 39, 36, 0.1), 0 0 22px rgba(196, 124, 120, 0.18);
+            --glow-btn: 0 10px 24px rgba(166, 90, 86, 0.25), 0 0 18px rgba(216, 151, 146, 0.32);
+            --glow-focus: 0 0 0 3px rgba(196, 124, 120, 0.2), 0 6px 16px rgba(166, 90, 86, 0.14);
+            --shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
+            --ease: cubic-bezier(.22, .7, .2, 1);
             --body: 'DM Sans', system-ui, sans-serif;
             --display: 'Playfair Display', Georgia, serif;
+        }
+
+        @keyframes ccPanelRise {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         *, *::before, *::after {
@@ -324,7 +347,10 @@ $current_qr = $settings["gcash_qr_image"] ?? null;
             font-family: var(--body);
             font-size: 16px;
             line-height: 1.6;
-            background: var(--bg);
+            background:
+                radial-gradient(circle at 12% 10%, rgba(249, 226, 216, 0.55), transparent 38%),
+                radial-gradient(circle at 88% 18%, rgba(216, 151, 146, 0.14), transparent 42%),
+                var(--bg);
             color: var(--ink);
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
@@ -338,9 +364,9 @@ $current_qr = $settings["gcash_qr_image"] ?? null;
         }
 
         :focus-visible {
-            outline: 3px solid var(--rose);
-            outline-offset: 3px;
-            border-radius: 4px;
+            outline: none;
+            box-shadow: var(--glow-focus);
+            border-radius: 6px;
         }
 
         header {
@@ -352,10 +378,11 @@ $current_qr = $settings["gcash_qr_image"] ?? null;
             align-items: center;
             gap: 16px;
             padding: 14px 6%;
-            background: rgba(255, 250, 247, .96);
-            border-bottom: 1px solid var(--line);
-            box-shadow: 0 2px 14px rgba(59, 39, 36, .05);
-            backdrop-filter: blur(12px);
+            background: rgba(255, 250, 247, 0.86);
+            border-bottom: 1px solid rgba(236, 212, 203, 0.85);
+            box-shadow: 0 6px 24px rgba(59, 39, 36, 0.05);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            backdrop-filter: blur(14px) saturate(135%);
         }
 
         .brand-wrap {
@@ -369,21 +396,34 @@ $current_qr = $settings["gcash_qr_image"] ?? null;
             align-items: center;
             gap: 10px;
             text-decoration: none;
-            color: var(--ink);
+            color: var(--ink-deep);
             line-height: 1;
+            transition: transform .26s var(--ease);
+        }
+
+        .brand-mark:hover {
+            transform: translateY(-1px);
         }
 
         .brand-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: var(--bg-soft);
-            border: 1px solid var(--line);
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: linear-gradient(145deg, #ffffff, var(--blush-mist));
+            border: 1px solid rgba(196, 124, 120, 0.3);
             color: var(--craft-color);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+            transition: all .26s var(--ease);
+        }
+
+        .brand-mark:hover .brand-icon {
+            border-color: var(--rose);
+            box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
+            transform: scale(1.04);
         }
 
         .brand-icon svg {
@@ -395,8 +435,8 @@ $current_qr = $settings["gcash_qr_image"] ?? null;
             font-family: var(--display);
             font-size: 28px;
             font-weight: 800;
-            letter-spacing: -.01em;
-            color: var(--ink);
+            letter-spacing: -.015em;
+            color: var(--ink-deep);
         }
 
         .logo span.brand-craft {
@@ -404,38 +444,46 @@ $current_qr = $settings["gcash_qr_image"] ?? null;
         }
 
         .admin-badge {
-            padding: 4px 10px;
+            padding: 4px 11px;
             border-radius: 999px;
-            background: var(--bg-soft);
-            border: 1px solid var(--line);
+            background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
+            border: 1px solid rgba(196, 124, 120, 0.35);
             color: var(--rose-deep);
             font-size: 11px;
             font-weight: 700;
-            letter-spacing: .04em;
+            letter-spacing: .05em;
+            box-shadow: 0 2px 10px rgba(166, 90, 86, 0.08);
         }
 
         header a.dash-link {
             text-decoration: none;
             color: var(--ink);
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(8px);
             font-family: var(--body);
             font-size: 13px;
             font-weight: 700;
-            padding: 8px 16px;
-            border: 1.5px solid var(--rose);
+            padding: 8px 17px;
+            border: 1.5px solid rgba(196, 124, 120, 0.55);
             border-radius: 999px;
-            transition: color .2s ease, background-color .2s ease, border-color .2s ease;
+            box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04);
+            transition: all .24s var(--ease);
         }
 
         header a.dash-link:hover {
-            color: var(--rose-deep);
-            background: var(--bg-soft);
-            border-color: var(--rose-deep);
+            color: var(--rose-darker);
+            background: var(--blush-mist);
+            border-color: var(--rose);
+            box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
+            transform: translateY(-1px);
         }
 
         .page-heading {
-            padding: 35px 6%;
-            background: var(--bg-soft);
-            border-bottom: 1px solid var(--line);
+            padding: 36px 6%;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(249, 226, 216, 0.65), transparent 55%),
+                linear-gradient(180deg, var(--bg-soft) 0%, rgba(247, 238, 234, 0.55) 100%);
+            border-bottom: 1px solid var(--rose-blush);
         }
 
         .page-heading h1 {
@@ -443,7 +491,8 @@ $current_qr = $settings["gcash_qr_image"] ?? null;
             font-size: clamp(28px, 4vw, 40px);
             font-weight: 700;
             line-height: 1.2;
-            color: var(--ink);
+            letter-spacing: -.015em;
+            color: var(--ink-deep);
         }
 
         .page-heading p {
@@ -455,16 +504,24 @@ $current_qr = $settings["gcash_qr_image"] ?? null;
         .container {
             max-width: 900px;
             margin: auto;
-            padding: 35px 20px 70px;
+            padding: 36px 20px 72px;
         }
 
         .card {
-            background: var(--surface);
+            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
             border: 1px solid var(--line);
-            border-radius: 16px;
+            border-radius: 18px;
             padding: 28px;
-            margin-bottom: 22px;
-            box-shadow: 0 6px 24px rgba(73, 48, 45, .08);
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            animation: ccPanelRise .55s var(--ease) both;
+            transition: transform .28s var(--ease), border-color .28s var(--ease), box-shadow .28s var(--ease);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: var(--line-glow);
+            box-shadow: var(--glow-card);
         }
 
         .card h2 {
@@ -472,7 +529,7 @@ $current_qr = $settings["gcash_qr_image"] ?? null;
             font-size: 24px;
             font-weight: 700;
             line-height: 1.25;
-            color: var(--ink);
+            color: var(--ink-deep);
             margin-bottom: 10px;
         }
 
@@ -489,12 +546,19 @@ $current_qr = $settings["gcash_qr_image"] ?? null;
             min-height: 300px;
             margin: 20px auto;
             padding: 20px;
-            border: 1px solid var(--line);
-            border-radius: 16px;
-            background: var(--bg);
+            border: 1px solid var(--rose-blush);
+            border-radius: 18px;
+            background: linear-gradient(145deg, var(--bg), var(--blush-mist));
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 18px rgba(59, 39, 36, 0.05);
             display: flex;
             align-items: center;
             justify-content: center;
+            transition: border-color .28s var(--ease), box-shadow .28s var(--ease);
+        }
+
+        .qr-container:hover {
+            border-color: var(--line-glow);
+            box-shadow: var(--glow-card);
         }
 
         .qr-image {
@@ -503,7 +567,15 @@ $current_qr = $settings["gcash_qr_image"] ?? null;
             max-height: 420px;
             object-fit: contain;
             display: block;
-            border-radius: 10px;
+            border-radius: 12px;
+            background: var(--surface);
+            padding: 6px;
+            box-shadow: 0 6px 18px rgba(59, 39, 36, 0.06);
+            transition: transform .36s var(--ease);
+        }
+
+        .qr-container:hover .qr-image {
+            transform: scale(1.02);
         }
 
         .qr-empty {
@@ -513,14 +585,15 @@ $current_qr = $settings["gcash_qr_image"] ?? null;
         }
 
         .qr-empty .icon {
-            font-size: 65px;
-            margin-bottom: 10px;
+            font-size: 62px;
+            line-height: 1;
+            margin-bottom: 12px;
             color: var(--rose-deep);
         }
 
         .qr-empty strong {
             display: block;
-            color: var(--ink);
+            color: var(--ink-deep);
             font-size: 17px;
             font-weight: 700;
         }
@@ -531,7 +604,7 @@ $current_qr = $settings["gcash_qr_image"] ?? null;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 22px;
         }
 
         .form-group label {
@@ -540,47 +613,56 @@ $current_qr = $settings["gcash_qr_image"] ?? null;
             font-family: var(--body);
             font-size: 14px;
             font-weight: 600;
-            color: var(--ink);
+            color: var(--ink-deep);
         }
 
         .form-group input[type="file"] {
             width: 100%;
             padding: 13px;
-            border: 1px solid var(--line-strong);
-            border-radius: 10px;
-            background: var(--bg);
+            border: 1px dashed rgba(196, 124, 120, 0.55);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.88);
             color: var(--ink);
             font-family: var(--body);
             font-size: 14px;
+            transition: all .22s var(--ease);
+        }
+
+        .form-group input[type="file"]:hover {
+            border-color: var(--rose);
+            background: var(--surface);
         }
 
         .form-group input[type="file"]::file-selector-button {
             border: none;
-            background: var(--rose);
+            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
             color: #fff;
-            padding: 8px 13px;
+            padding: 8px 14px;
             margin-right: 12px;
-            border-radius: 7px;
+            border-radius: 8px;
             font-family: var(--body);
             font-size: 12px;
             font-weight: 700;
             cursor: pointer;
+            box-shadow: 0 3px 10px rgba(166, 90, 86, 0.16);
+            transition: all .2s var(--ease);
         }
 
         .form-group input[type="file"]::file-selector-button:hover {
-            background: var(--rose-deep);
+            background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
         }
 
         .form-group input:focus {
-            outline: 2px solid var(--rose);
-            outline-offset: 2px;
+            outline: none;
+            border-color: var(--rose);
+            box-shadow: var(--glow-focus);
         }
 
         .hint {
             color: var(--ink-soft);
             font-size: 13px;
             line-height: 1.5;
-            margin-top: 7px;
+            margin-top: 8px;
         }
 
         .preview {
@@ -589,19 +671,21 @@ $current_qr = $settings["gcash_qr_image"] ?? null;
             max-width: 340px;
             max-height: 400px;
             object-fit: contain;
-            margin-top: 15px;
-            border-radius: 12px;
-            border: 1px solid var(--line);
+            margin-top: 16px;
+            padding: 6px;
+            border-radius: 14px;
+            border: 1px solid var(--rose-blush);
             background: var(--surface);
+            box-shadow: 0 8px 22px rgba(59, 39, 36, 0.07), 0 0 16px rgba(196, 124, 120, 0.14);
         }
 
         .btn {
             display: inline-block;
             width: 100%;
-            border: none;
+            border: 1px solid rgba(255, 255, 255, 0.25);
             border-radius: 999px;
-            padding: 14px 22px;
-            background: var(--rose-deep);
+            padding: 14px 24px;
+            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
             color: #fff;
             font-family: var(--body);
             font-size: 14px;
@@ -609,48 +693,65 @@ $current_qr = $settings["gcash_qr_image"] ?? null;
             cursor: pointer;
             text-decoration: none;
             text-align: center;
-            transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+            box-shadow: 0 6px 18px rgba(166, 90, 86, 0.2);
+            transition: all .24s var(--ease);
         }
 
         .btn:hover {
-            background: var(--rose-darker);
-            box-shadow: 0 8px 20px rgba(166, 90, 86, .20);
-            transform: translateY(-1px);
+            background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+            box-shadow: var(--glow-btn);
+            transform: translateY(-1.5px);
         }
 
         .alert {
             padding: 15px 18px;
-            border-radius: 10px;
-            margin-bottom: 20px;
+            border-radius: 14px;
+            margin-bottom: 22px;
             font-size: 14px;
+            font-weight: 600;
             line-height: 1.6;
+            box-shadow: var(--shadow);
+            animation: ccPanelRise .4s var(--ease) both;
         }
 
         .alert.error {
-            background: #f9e9e7;
-            border: 1px solid #efd1cd;
+            background: linear-gradient(135deg, #fcf0ee, #f8e2df);
+            border: 1px solid #ecc9c4;
+            border-left: 4px solid #963f3b;
             color: #963f3b;
         }
 
         .alert.success {
-            background: #edf5ed;
-            border: 1px solid #d7e8d8;
-            color: #426c4e;
+            background: linear-gradient(135deg, #f2f9f3, #e6f3e8);
+            border: 1px solid #cfe4d2;
+            border-left: 4px solid #426c4e;
+            color: #35583f;
         }
 
         .back-btn {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             text-decoration: none;
             color: var(--rose-deep);
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid var(--rose-blush);
+            padding: 8px 16px;
+            border-radius: 999px;
             font-family: var(--body);
             font-size: 14px;
             font-weight: 600;
-            margin-top: 10px;
-            transition: color .2s ease;
+            margin-top: 8px;
+            box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
+            transition: all .22s var(--ease);
         }
 
         .back-btn:hover {
             color: var(--rose-darker);
+            background: var(--blush-mist);
+            border-color: var(--rose);
+            box-shadow: 0 0 14px rgba(196, 124, 120, 0.2);
+            transform: translateX(-2px);
         }
 
         @media (max-width: 600px) {
@@ -685,6 +786,7 @@ $current_qr = $settings["gcash_qr_image"] ?? null;
             *,
             *::before,
             *::after {
+                animation: none !important;
                 transition-duration: .01ms !important;
             }
         }

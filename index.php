@@ -74,20 +74,30 @@ function categoryLoginLink($category) {
             --bg: #fffaf7;
             --bg-soft: #f7eeea;
             --bg-tint: #f4e5df;
+            --blush-mist: #f9e2d8;
+            --rose-blush: #ecd4cb;
+            --rose-petal: #d89792;
             --surface: #ffffff;
+            --surface-warm: #fff6f2;
             --ink: #3b2724;
+            --ink-deep: #2a1a17;
             --ink-soft: #6f5d57;
             --rose: #c47c78;
             --rose-deep: #a65a56;
             --rose-darker: #8c4845;
-            --craft-color: #a65a56; /* Baguhin ito para tumugma sa "Craft." sa dati mong gawa */
+            --craft-color: #a65a56;
             --line: #efe0da;
+            --line-glow: rgba(196, 124, 120, 0.45);
+            --glow-card: 0 20px 44px rgba(59, 39, 36, 0.11), 0 0 24px rgba(196, 124, 120, 0.18);
+            --glow-btn: 0 12px 26px rgba(166, 90, 86, 0.32), 0 0 18px rgba(216, 151, 146, 0.35);
+            --glow-focus: 0 0 0 3.5px rgba(196, 124, 120, 0.24), 0 6px 16px rgba(166, 90, 86, 0.15);
+            --ease: cubic-bezier(.22, .7, .2, 1);
             --radius-sm: 8px;
             --radius-md: 16px;
             --radius-lg: 18px;
-            --shadow-sm: 0 5px 20px rgba(74, 45, 36, 0.04);
-            --shadow-md: 0 8px 28px rgba(74, 45, 36, 0.07);
-            --shadow-lg: 0 14px 30px rgba(74, 45, 36, 0.10);
+            --shadow-sm: 0 6px 22px rgba(59, 39, 36, 0.05), 0 0 14px rgba(196, 124, 120, 0.06);
+            --shadow-md: 0 10px 30px rgba(59, 39, 36, 0.08), 0 0 20px rgba(196, 124, 120, 0.1);
+            --shadow-lg: var(--glow-card);
         }
 
         body {
@@ -166,28 +176,60 @@ function categoryLoginLink($category) {
             color: var(--ink) !important;
         }
 
+        /* ==========================================
+           ENHANCED BUTTONS
+        ========================================== */
+
         .primary-btn,
         .signup-btn {
-            background: var(--rose) !important;
+            background: linear-gradient(135deg, var(--rose), var(--rose-deep)) !important;
             color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 20px rgba(166, 90, 86, 0.24);
+            transition: background 0.22s var(--ease), transform 0.22s var(--ease), box-shadow 0.22s var(--ease) !important;
         }
 
         .primary-btn:hover,
         .signup-btn:hover {
-            background: var(--rose-deep) !important;
+            background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker)) !important;
+            transform: translateY(-2px);
+            box-shadow: var(--glow-btn) !important;
+        }
+
+        .primary-btn:active,
+        .signup-btn:active {
+            transform: translateY(0);
+        }
+
+        .primary-btn:focus-visible,
+        .signup-btn:focus-visible {
+            outline: none;
+            box-shadow: var(--glow-focus) !important;
         }
 
         .login-btn {
-            border-color: var(--line) !important;
-            color: var(--ink) !important;
+            background: rgba(255, 255, 255, 0.85) !important;
+            border-color: var(--rose-blush) !important;
+            color: var(--ink-deep) !important;
+            box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
+            transition: all 0.22s var(--ease) !important;
         }
 
         .login-btn:hover {
-            background: var(--bg-soft) !important;
+            background: var(--blush-mist) !important;
+            border-color: var(--rose) !important;
+            color: var(--rose-darker) !important;
+            box-shadow: 0 0 14px rgba(196, 124, 120, 0.2) !important;
+            transform: translateY(-1px);
+        }
+
+        .login-btn:focus-visible {
+            outline: none;
+            box-shadow: var(--glow-focus) !important;
         }
 
         /* ==========================================
-           CAKE CATEGORIES
+           CAKE CATEGORIES & ENHANCED CARDS
         ========================================== */
 
         .cakes-section {
@@ -222,16 +264,17 @@ function categoryLoginLink($category) {
         }
 
         .cake-card {
-            background: var(--surface) !important;
+            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%) !important;
             border: 1px solid var(--line) !important;
-            border-radius: var(--radius-md) !important;
+            border-radius: var(--radius-lg) !important;
             overflow: hidden;
             box-shadow: var(--shadow-sm);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), border-color 0.28s var(--ease);
         }
 
         .cake-card:hover {
             transform: translateY(-7px);
+            border-color: var(--line-glow) !important;
             box-shadow: var(--shadow-lg);
         }
 
@@ -241,7 +284,8 @@ function categoryLoginLink($category) {
             height: 250px !important;
             object-fit: cover;
             object-position: center;
-            transition: transform 0.4s ease;
+            border-bottom: 1px solid var(--rose-blush);
+            transition: transform 0.35s var(--ease);
         }
 
         .cake-card:hover img {
@@ -251,7 +295,8 @@ function categoryLoginLink($category) {
         .category-image-placeholder {
             width: 100%;
             height: 250px;
-            background: var(--bg-soft);
+            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
+            border-bottom: 1px dashed rgba(196, 124, 120, 0.55);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -270,7 +315,7 @@ function categoryLoginLink($category) {
         .cake-info h3 {
             font-family: 'Playfair Display', serif;
             font-size: 23px;
-            color: var(--ink) !important;
+            color: var(--ink-deep) !important;
             margin: 0 0 10px;
         }
 
@@ -287,23 +332,31 @@ function categoryLoginLink($category) {
             align-items: center;
             justify-content: center;
             gap: 8px;
-            background: var(--rose) !important;
+            background: linear-gradient(135deg, var(--rose), var(--rose-deep)) !important;
             color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.25);
             text-decoration: none !important;
             padding: 13px 18px;
-            border-radius: var(--radius-sm);
+            border-radius: 999px;
             font-size: 14px;
             font-weight: 600;
-            transition: background 0.25s ease, transform 0.25s ease;
+            box-shadow: 0 8px 18px rgba(166, 90, 86, 0.22);
+            transition: background 0.22s var(--ease), transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
         }
 
         .cake-info a:hover {
-            background: var(--rose-deep) !important;
+            background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker)) !important;
             transform: translateY(-2px);
+            box-shadow: var(--glow-btn);
+        }
+
+        .cake-info a:focus-visible {
+            outline: none;
+            box-shadow: var(--glow-focus);
         }
 
         .cake-info a span {
-            transition: transform 0.25s ease;
+            transition: transform 0.22s var(--ease);
         }
 
         .cake-info a:hover span {
@@ -311,18 +364,27 @@ function categoryLoginLink($category) {
         }
 
         .step {
-            background: var(--surface);
+            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
             border: 1px solid var(--line);
-            border-radius: var(--radius-md);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.26s var(--ease), box-shadow 0.26s var(--ease), border-color 0.26s var(--ease);
+        }
+
+        .step:hover {
+            transform: translateY(-5px);
+            border-color: var(--line-glow);
+            box-shadow: var(--shadow-md);
         }
 
         .step h3 {
-            color: var(--rose) !important;
+            color: var(--rose-deep) !important;
         }
 
         .step-design-note {
-            background: var(--bg-soft) !important;
-            border-radius: 10px;
+            background: linear-gradient(135deg, var(--bg-soft), rgba(249, 226, 216, 0.65)) !important;
+            border: 1px solid var(--rose-blush);
+            border-radius: 12px;
         }
 
         /* ==========================================
@@ -334,21 +396,28 @@ function categoryLoginLink($category) {
             max-width: 100%;
             margin: 30px auto;
             padding: 28px 30px;
-            background: var(--surface);
+            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
             border: 1px solid var(--line);
             border-radius: var(--radius-lg);
             box-shadow: var(--shadow-md);
             box-sizing: border-box;
             text-align: left;
+            transition: transform 0.26s var(--ease), border-color 0.26s var(--ease), box-shadow 0.26s var(--ease);
+        }
+
+        .contact-details:hover {
+            transform: translateY(-3px);
+            border-color: var(--line-glow);
+            box-shadow: var(--glow-card);
         }
 
         .contact-details h3 {
             font-family: 'Playfair Display', serif;
             font-size: 23px;
-            color: var(--ink);
+            color: var(--ink-deep);
             margin: 0 0 22px;
             padding-bottom: 14px;
-            border-bottom: 1px solid var(--line);
+            border-bottom: 1px solid var(--rose-blush);
         }
 
         .contact-details p {
@@ -366,7 +435,7 @@ function categoryLoginLink($category) {
         }
 
         .contact-details strong {
-            color: var(--ink);
+            color: var(--ink-deep);
             font-weight: 600;
         }
 
@@ -388,11 +457,13 @@ function categoryLoginLink($category) {
             display: flex;
             align-items: center;
             justify-content: center;
-            background: var(--bg-soft);
+            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
+            border: 1px solid var(--rose-blush);
             color: var(--rose-deep);
             border-radius: 50%;
             font-size: 14px;
             margin-top: 1px;
+            box-shadow: 0 2px 8px rgba(166, 90, 86, 0.08);
         }
 
         .contact-location {
@@ -406,10 +477,12 @@ function categoryLoginLink($category) {
             display: flex;
             align-items: center;
             justify-content: center;
-            background: var(--bg-soft);
+            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
+            border: 1px solid var(--rose-blush);
             border-radius: 50%;
             margin-top: 1px;
             font-size: 14px;
+            box-shadow: 0 2px 8px rgba(166, 90, 86, 0.08);
         }
 
         .contact-location .location-content {

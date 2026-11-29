@@ -57,9 +57,14 @@ if ($stmt_notifications) {
             --bg: #fffaf7;
             --bg-soft: #f7eeea;
             --bg-tint: #f4e5df;
+            --blush-mist: #f9e2d8;
+            --rose-blush: #ecd4cb;
+            --rose-petal: #d89792;
             --surface: #ffffff;
+            --surface-warm: #fff6f2;
 
             --ink: #3b2724;
+            --ink-deep: #2a1a17;
             --ink-soft: #6f5d57;
 
             --rose: #c47c78;
@@ -68,6 +73,10 @@ if ($stmt_notifications) {
             --craft-color: #a65a56;
 
             --line: #efe0da;
+            --line-soft: #f5e8e2;
+            --line-glow: rgba(196, 124, 120, 0.45);
+            --glow-card: 0 18px 38px rgba(59, 39, 36, 0.11), 0 0 24px rgba(196, 124, 120, 0.18);
+            --glow-focus: 0 0 0 3px rgba(196, 124, 120, 0.22), 0 6px 16px rgba(166, 90, 86, 0.14);
             --footer: #3b2724;
 
             --font-body: 'DM Sans', system-ui, sans-serif;
@@ -75,12 +84,23 @@ if ($stmt_notifications) {
 
             --gutter: max(6%, calc((100vw - 1180px) / 2));
 
-            --radius: 14px;
+            --radius: 16px;
 
-            --shadow: 0 6px 24px rgba(73, 48, 45, 0.08);
+            --shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
             --shadow-lift: 0 14px 34px rgba(73, 48, 45, 0.14);
 
-            --ease: cubic-bezier(.2, .7, .2, 1);
+            --ease: cubic-bezier(.22, .7, .2, 1);
+        }
+
+        @keyframes ccPanelRise {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         /* =========================
@@ -102,7 +122,10 @@ if ($stmt_notifications) {
             font-size: 16px;
             line-height: 1.6;
             color: var(--ink);
-            background: var(--bg);
+            background:
+                radial-gradient(circle at 12% 10%, rgba(249, 226, 216, 0.55), transparent 38%),
+                radial-gradient(circle at 88% 18%, rgba(216, 151, 146, 0.14), transparent 42%),
+                var(--bg);
 
             -webkit-font-smoothing: antialiased;
 
@@ -118,9 +141,9 @@ if ($stmt_notifications) {
         }
 
         :focus-visible {
-            outline: 3px solid var(--rose);
-            outline-offset: 3px;
-            border-radius: 4px;
+            outline: none;
+            box-shadow: var(--glow-focus);
+            border-radius: 6px;
         }
 
         /* =========================
@@ -132,13 +155,13 @@ if ($stmt_notifications) {
             top: 0;
             z-index: 50;
 
-            background: rgba(255, 250, 247, 0.96);
+            background: rgba(255, 250, 247, 0.86);
 
-            -webkit-backdrop-filter: blur(12px);
-            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            backdrop-filter: blur(14px) saturate(135%);
 
-            border-bottom: 1px solid var(--line);
-            box-shadow: 0 2px 14px rgba(59, 39, 36, 0.05);
+            border-bottom: 1px solid rgba(236, 212, 203, 0.85);
+            box-shadow: 0 6px 24px rgba(59, 39, 36, 0.05);
 
             padding: 14px var(--gutter);
         }
@@ -158,23 +181,36 @@ if ($stmt_notifications) {
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            color: var(--ink);
+            color: var(--ink-deep);
             text-decoration: none;
             line-height: 1;
             white-space: nowrap;
+            transition: transform .24s var(--ease);
+        }
+
+        .brand-mark:hover {
+            transform: translateY(-1px);
         }
 
         .brand-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: var(--bg-soft);
-            border: 1px solid var(--line);
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: linear-gradient(145deg, #ffffff, var(--blush-mist));
+            border: 1px solid rgba(196, 124, 120, 0.3);
             color: var(--craft-color);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+            transition: all .24s var(--ease);
+        }
+
+        .brand-mark:hover .brand-icon {
+            border-color: var(--rose);
+            box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
+            transform: scale(1.04);
         }
 
         .brand-icon svg {
@@ -187,9 +223,9 @@ if ($stmt_notifications) {
             font-size: 28px;
             font-weight: 800;
 
-            color: var(--ink);
+            color: var(--ink-deep);
 
-            letter-spacing: -0.01em;
+            letter-spacing: -0.015em;
         }
 
         .logo span.brand-craft {
@@ -249,18 +285,22 @@ if ($stmt_notifications) {
         .nav-links a.logout {
             padding: 10px 22px;
 
-            border: 1.5px solid var(--rose);
+            border: 1.5px solid rgba(196, 124, 120, 0.55);
             border-radius: 999px;
 
             color: var(--ink);
+            background: rgba(255, 255, 255, 0.82);
 
             font-size: 14px;
             font-weight: 600;
+            box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04);
 
             transition:
-                background .2s var(--ease),
-                color .2s var(--ease),
-                border-color .2s var(--ease);
+                background .22s var(--ease),
+                color .22s var(--ease),
+                border-color .22s var(--ease),
+                box-shadow .22s var(--ease),
+                transform .22s var(--ease);
         }
 
         .nav-links a.logout::after {
@@ -268,9 +308,11 @@ if ($stmt_notifications) {
         }
 
         .nav-links a.logout:hover {
-            background: var(--bg-soft);
-            color: var(--rose-deep);
-            border-color: var(--rose-deep);
+            background: var(--blush-mist);
+            color: var(--rose-darker);
+            border-color: var(--rose);
+            box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
+            transform: translateY(-1px);
         }
 
         /* Notification Bell */
@@ -289,10 +331,12 @@ if ($stmt_notifications) {
 
             text-decoration: none;
             color: var(--ink);
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid var(--rose-blush);
 
-            font-size: 21px;
+            font-size: 20px;
 
-            transition: background .2s ease, color .2s ease;
+            transition: all .22s var(--ease);
         }
 
         .nav-links a.notification-link::after {
@@ -300,14 +344,17 @@ if ($stmt_notifications) {
         }
 
         .notification-link:hover {
-            background: var(--bg-soft);
+            background: var(--blush-mist);
             color: var(--rose-deep);
+            border-color: var(--rose);
+            box-shadow: 0 0 14px rgba(196, 124, 120, 0.2);
+            transform: translateY(-1px);
         }
 
         .notification-badge {
             position: absolute;
-            top: 0;
-            right: 0;
+            top: -2px;
+            right: -2px;
 
             min-width: 18px;
             height: 18px;
@@ -318,7 +365,7 @@ if ($stmt_notifications) {
             justify-content: center;
             align-items: center;
 
-            background: var(--rose-deep);
+            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
             color: #fff;
 
             border-radius: 999px;
@@ -328,6 +375,7 @@ if ($stmt_notifications) {
             line-height: 1;
 
             border: 2px solid var(--bg);
+            box-shadow: 0 3px 8px rgba(166, 90, 86, 0.25);
         }
 
         /* =========================
@@ -357,7 +405,8 @@ if ($stmt_notifications) {
                 var(--rose)
             );
 
-            border-radius: 18px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
 
             padding: 42px 45px;
 
@@ -371,7 +420,8 @@ if ($stmt_notifications) {
 
             margin-bottom: 45px;
 
-            box-shadow: 0 8px 25px rgba(73, 48, 45, 0.14);
+            box-shadow: 0 14px 34px rgba(140, 72, 69, 0.22), 0 0 28px rgba(196, 124, 120, 0.22);
+            animation: ccPanelRise .55s var(--ease) both;
         }
 
         .welcome-text {
@@ -390,7 +440,7 @@ if ($stmt_notifications) {
 
             letter-spacing: 2px;
 
-            opacity: 0.9;
+            opacity: 0.92;
 
             margin-bottom: 15px;
         }
@@ -421,7 +471,7 @@ if ($stmt_notifications) {
 
             line-height: 1.8;
 
-            opacity: 0.94;
+            opacity: 0.95;
 
             max-width: 680px;
         }
@@ -433,6 +483,8 @@ if ($stmt_notifications) {
             border-radius: 50%;
 
             background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px rgba(59, 39, 36, 0.16);
 
             display: flex;
             justify-content: center;
@@ -457,7 +509,7 @@ if ($stmt_notifications) {
             font-size: 28px;
             font-weight: 700;
 
-            color: var(--ink);
+            color: var(--ink-deep);
 
             margin-bottom: 8px;
         }
@@ -481,7 +533,7 @@ if ($stmt_notifications) {
         }
 
         .dashboard-card {
-            background: var(--surface);
+            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
 
             border: 1px solid var(--line);
 
@@ -495,19 +547,20 @@ if ($stmt_notifications) {
             min-height: 270px;
 
             box-shadow: var(--shadow);
+            animation: ccPanelRise .55s var(--ease) both;
 
             transition:
-                transform .3s var(--ease),
-                box-shadow .3s var(--ease),
-                border-color .3s var(--ease);
+                transform .28s var(--ease),
+                box-shadow .28s var(--ease),
+                border-color .28s var(--ease);
         }
 
         .dashboard-card:hover {
-            transform: translateY(-5px);
+            transform: translateY(-4px);
 
-            box-shadow: var(--shadow-lift);
+            box-shadow: var(--glow-card);
 
-            border-color: #dfb9ad;
+            border-color: var(--line-glow);
         }
 
         /* Card Icons */
@@ -516,7 +569,9 @@ if ($stmt_notifications) {
             width: 55px;
             height: 55px;
 
-            border-radius: 12px;
+            border-radius: 14px;
+            border: 1px solid var(--rose-blush);
+            box-shadow: 0 4px 12px rgba(59, 39, 36, 0.05);
 
             display: flex;
             justify-content: center;
@@ -525,18 +580,24 @@ if ($stmt_notifications) {
             font-size: 27px;
 
             margin-bottom: 22px;
+            transition: transform .26s var(--ease), box-shadow .26s var(--ease);
+        }
+
+        .dashboard-card:hover .card-icon {
+            transform: scale(1.05);
+            box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
         }
 
         .icon-cakes {
-            background: var(--bg-soft);
+            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
         }
 
         .icon-customize {
-            background: var(--bg-tint);
+            background: linear-gradient(145deg, var(--bg-tint), var(--blush-mist));
         }
 
         .icon-orders {
-            background: var(--bg-soft);
+            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
         }
 
         /* Card Text */
@@ -547,7 +608,7 @@ if ($stmt_notifications) {
             font-size: 21px;
             font-weight: 700;
 
-            color: var(--ink);
+            color: var(--ink-deep);
 
             margin-bottom: 10px;
         }
@@ -589,7 +650,7 @@ if ($stmt_notifications) {
         .card-link span {
             display: inline-block;
 
-            transition: transform .2s var(--ease);
+            transition: transform .22s var(--ease);
         }
 
         .card-link:hover span {
@@ -603,7 +664,7 @@ if ($stmt_notifications) {
         .bottom-section {
             margin-top: 35px;
 
-            background: var(--surface);
+            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
 
             border: 1px solid var(--line);
 
@@ -617,13 +678,20 @@ if ($stmt_notifications) {
             gap: 18px;
 
             box-shadow: var(--shadow);
+            transition: border-color .26s var(--ease), box-shadow .26s var(--ease);
+        }
+
+        .bottom-section:hover {
+            border-color: var(--line-glow);
+            box-shadow: var(--glow-card);
         }
 
         .bottom-icon {
             width: 52px;
             height: 52px;
 
-            background: var(--bg-soft);
+            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
+            border: 1px solid var(--rose-blush);
 
             border-radius: 50%;
 
@@ -634,6 +702,7 @@ if ($stmt_notifications) {
             font-size: 24px;
 
             flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
         }
 
         .bottom-text h3 {
@@ -641,6 +710,7 @@ if ($stmt_notifications) {
 
             font-size: 19px;
             font-weight: 700;
+            color: var(--ink-deep);
 
             margin-bottom: 7px;
         }
@@ -683,9 +753,9 @@ if ($stmt_notifications) {
 
             font-size: 14px;
 
-            border-top: 1px solid var(--line);
+            border-top: 1px solid var(--rose-blush);
 
-            background: var(--bg-soft);
+            background: linear-gradient(180deg, var(--bg-soft) 0%, var(--bg-tint) 100%);
         }
 
         /* =========================
@@ -854,6 +924,7 @@ if ($stmt_notifications) {
             *,
             *::before,
             *::after {
+                animation: none !important;
                 transition-duration: 0.01ms !important;
             }
         }

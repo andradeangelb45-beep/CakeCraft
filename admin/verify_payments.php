@@ -188,21 +188,42 @@ $total_pending = count($regular_payments) + count($custom_payments);
             --bg: #fffaf7;
             --bg-soft: #f7eeea;
             --bg-tint: #f4e5df;
+            --blush-mist: #f9e2d8;
+            --rose-blush: #ecd4cb;
+            --rose-petal: #d89792;
             --surface: #ffffff;
+            --surface-warm: #fff6f2;
             --ink: #3b2724;
+            --ink-deep: #2a1a17;
             --ink-soft: #6f5d57;
             --rose: #c47c78;
             --rose-deep: #a65a56;
             --rose-darker: #8c4845;
             --craft-color: #a65a56;
             --line: #efe0da;
+            --line-soft: #f5e8e2;
             --line-strong: #e0cbc3;
+            --line-glow: rgba(196, 124, 120, 0.45);
+            --glow-card: 0 16px 36px rgba(59, 39, 36, 0.1), 0 0 22px rgba(196, 124, 120, 0.18);
+            --glow-btn: 0 10px 24px rgba(166, 90, 86, 0.25), 0 0 18px rgba(216, 151, 146, 0.32);
+            --glow-focus: 0 0 0 3px rgba(196, 124, 120, 0.2), 0 6px 16px rgba(166, 90, 86, 0.14);
             --font-body: 'DM Sans', system-ui, sans-serif;
             --font-display: 'Playfair Display', Georgia, serif;
             --gutter: max(6%, calc((100vw - 1180px) / 2));
-            --shadow: 0 6px 24px rgba(73, 48, 45, 0.08);
-            --shadow-hover: 0 14px 34px rgba(73, 48, 45, 0.13);
-            --ease: cubic-bezier(.2, .7, .2, 1);
+            --shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
+            --shadow-hover: 0 14px 34px rgba(59, 39, 36, 0.12);
+            --ease: cubic-bezier(.22, .7, .2, 1);
+        }
+
+        @keyframes ccPanelRise {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         *, *::before, *::after {
@@ -217,7 +238,10 @@ $total_pending = count($regular_payments) + count($custom_payments);
 
         body {
             min-height: 100vh;
-            background: var(--bg);
+            background:
+                radial-gradient(circle at 12% 10%, rgba(249, 226, 216, 0.55), transparent 38%),
+                radial-gradient(circle at 88% 18%, rgba(216, 151, 146, 0.14), transparent 42%),
+                var(--bg);
             color: var(--ink);
             font-family: var(--font-body);
             font-size: 16px;
@@ -232,9 +256,9 @@ $total_pending = count($regular_payments) + count($custom_payments);
         }
 
         :focus-visible {
-            outline: 3px solid var(--rose);
-            outline-offset: 3px;
-            border-radius: 5px;
+            outline: none;
+            box-shadow: var(--glow-focus);
+            border-radius: 6px;
         }
 
         /* HEADER / BRAND */
@@ -247,10 +271,11 @@ $total_pending = count($regular_payments) + count($custom_payments);
             align-items: center;
             gap: 20px;
             padding: 14px var(--gutter);
-            background: rgba(255, 250, 247, .96);
-            border-bottom: 1px solid var(--line);
-            box-shadow: 0 3px 16px rgba(59, 39, 36, .045);
-            backdrop-filter: blur(12px);
+            background: rgba(255, 250, 247, 0.86);
+            border-bottom: 1px solid rgba(236, 212, 203, 0.85);
+            box-shadow: 0 6px 24px rgba(59, 39, 36, 0.05);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            backdrop-filter: blur(14px) saturate(135%);
         }
 
         .brand-wrap {
@@ -264,21 +289,34 @@ $total_pending = count($regular_payments) + count($custom_payments);
             align-items: center;
             gap: 10px;
             text-decoration: none;
-            color: var(--ink);
+            color: var(--ink-deep);
             line-height: 1;
+            transition: transform .26s var(--ease);
+        }
+
+        .brand:hover {
+            transform: translateY(-1px);
         }
 
         .brand-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: var(--bg-soft);
-            border: 1px solid var(--line);
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: linear-gradient(145deg, #ffffff, var(--blush-mist));
+            border: 1px solid rgba(196, 124, 120, 0.3);
             color: var(--craft-color);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+            transition: all .26s var(--ease);
+        }
+
+        .brand:hover .brand-icon {
+            border-color: var(--rose);
+            box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
+            transform: scale(1.04);
         }
 
         .brand-icon svg {
@@ -291,7 +329,7 @@ $total_pending = count($regular_payments) + count($custom_payments);
             font-size: 28px;
             font-weight: 800;
             line-height: 1.1;
-            letter-spacing: -.01em;
+            letter-spacing: -.015em;
         }
 
         .brand-name span.brand-craft {
@@ -300,13 +338,14 @@ $total_pending = count($regular_payments) + count($custom_payments);
 
         .admin-badge {
             padding: 4px 11px;
-            border: 1px solid var(--line);
+            border: 1px solid rgba(196, 124, 120, 0.35);
             border-radius: 999px;
-            background: var(--bg-soft);
+            background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
             color: var(--rose-deep);
             font-size: 11px;
             font-weight: 700;
-            letter-spacing: .04em;
+            letter-spacing: .05em;
+            box-shadow: 0 2px 10px rgba(166, 90, 86, 0.08);
         }
 
         .back-btn {
@@ -315,20 +354,23 @@ $total_pending = count($regular_payments) + count($custom_payments);
             justify-content: center;
             gap: 8px;
             padding: 9px 19px;
-            border: 1.5px solid var(--rose);
+            border: 1.5px solid rgba(196, 124, 120, 0.55);
             border-radius: 999px;
-            background: var(--surface);
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(8px);
             color: var(--ink);
             text-decoration: none;
             font-size: 14px;
             font-weight: 600;
-            transition: background .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
+            box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04);
+            transition: all .24s var(--ease);
         }
 
         .back-btn:hover {
-            background: var(--bg-soft);
-            border-color: var(--rose-deep);
-            color: var(--rose-deep);
+            background: var(--blush-mist);
+            border-color: var(--rose);
+            color: var(--rose-darker);
+            box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
             transform: translateY(-1px);
         }
 
@@ -355,6 +397,7 @@ $total_pending = count($regular_payments) + count($custom_payments);
 
         .page-heading h1 {
             margin-bottom: 9px;
+            color: var(--ink-deep);
             font-family: var(--font-display);
             font-size: clamp(2rem, 4vw, 2.7rem);
             font-weight: 700;
@@ -375,22 +418,31 @@ $total_pending = count($regular_payments) + count($custom_payments);
             padding: 22px 25px;
             margin-bottom: 30px;
             border: 1px solid var(--line);
-            border-radius: 16px;
-            background: var(--surface);
-            box-shadow: var(--shadow);
+            border-radius: 18px;
+            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
+            box-shadow: var(--shadow), 0 0 20px rgba(196, 124, 120, 0.09);
+            animation: ccPanelRise .5s var(--ease) both;
+            transition: transform .26s var(--ease), border-color .26s var(--ease), box-shadow .26s var(--ease);
+        }
+
+        .summary:hover {
+            transform: translateY(-2px);
+            border-color: var(--line-glow);
+            box-shadow: var(--glow-card);
         }
 
         .summary-icon {
             display: grid;
             flex: none;
             place-items: center;
-            width: 54px;
-            height: 54px;
-            border-radius: 15px;
-            background: var(--bg-soft);
-            border: 1px solid var(--line);
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
+            border: 1px solid rgba(196, 124, 120, 0.3);
             color: var(--rose-deep);
             font-size: 25px;
+            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
         }
 
         .summary h2 {
@@ -409,33 +461,35 @@ $total_pending = count($regular_payments) + count($custom_payments);
 
         /* ALERTS */
         .alert {
-            padding: 14px 17px;
+            padding: 14px 18px;
             margin-bottom: 22px;
             border: 1px solid transparent;
-            border-radius: 10px;
+            border-radius: 14px;
             font-size: 14px;
-            font-weight: 500;
+            font-weight: 600;
             line-height: 1.6;
+            box-shadow: var(--shadow);
+            animation: ccPanelRise .4s var(--ease) both;
         }
 
         .alert.success {
-            border-color: #d7e8d8;
+            border-color: #cfe4d2;
             border-left: 4px solid #426c4e;
-            background: #edf5ed;
-            color: #426c4e;
+            background: linear-gradient(135deg, #f2f9f3, #e6f3e8);
+            color: #35583f;
         }
 
         .alert.error {
-            border-color: #efd1cd;
+            border-color: #ecc9c4;
             border-left: 4px solid #963f3b;
-            background: #f9e9e7;
+            background: linear-gradient(135deg, #fcf0ee, #f8e2df);
             color: #963f3b;
         }
 
         /* SECTION HEADINGS */
         .section-title {
             margin: 38px 0 18px;
-            color: var(--ink);
+            color: var(--ink-deep);
             font-family: var(--font-display);
             font-size: 27px;
             font-weight: 700;
@@ -453,15 +507,17 @@ $total_pending = count($regular_payments) + count($custom_payments);
             padding: 24px;
             margin-bottom: 22px;
             border: 1px solid var(--line);
-            border-radius: 16px;
-            background: var(--surface);
+            border-radius: 18px;
+            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
             box-shadow: var(--shadow);
-            transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+            animation: ccPanelRise .55s var(--ease) both;
+            transition: transform .28s var(--ease), border-color .28s var(--ease), box-shadow .28s var(--ease);
         }
 
         .payment-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-hover);
+            transform: translateY(-3px);
+            border-color: var(--line-glow);
+            box-shadow: var(--glow-card);
         }
 
         .payment-header {
@@ -472,12 +528,12 @@ $total_pending = count($regular_payments) + count($custom_payments);
             flex-wrap: wrap;
             padding-bottom: 17px;
             margin-bottom: 19px;
-            border-bottom: 1px solid var(--line);
+            border-bottom: 1px solid var(--rose-blush);
         }
 
         .payment-header h3 {
             margin-bottom: 4px;
-            color: var(--ink);
+            color: var(--ink-deep);
             font-family: var(--font-display);
             font-size: 22px;
             font-weight: 700;
@@ -494,10 +550,10 @@ $total_pending = count($regular_payments) + count($custom_payments);
             align-items: center;
             gap: 7px;
             height: fit-content;
-            padding: 7px 13px;
-            border: 1px solid var(--line);
+            padding: 7px 14px;
+            border: 1px solid rgba(196, 124, 120, 0.35);
             border-radius: 999px;
-            background: var(--bg-soft);
+            background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
             color: var(--rose-darker);
             font-size: 12px;
             font-weight: 700;
@@ -521,10 +577,16 @@ $total_pending = count($regular_payments) + count($custom_payments);
 
         .detail {
             min-width: 0;
-            padding: 14px 15px;
-            border: 1px solid var(--line);
-            border-radius: 11px;
-            background: var(--bg);
+            padding: 14px 16px;
+            border: 1px solid var(--rose-blush);
+            border-radius: 13px;
+            background: rgba(255, 250, 247, 0.85);
+            transition: border-color .22s var(--ease), background .22s var(--ease);
+        }
+
+        .detail:hover {
+            border-color: var(--line-glow);
+            background: var(--surface);
         }
 
         .detail small {
@@ -537,7 +599,7 @@ $total_pending = count($regular_payments) + count($custom_payments);
 
         .detail strong {
             display: block;
-            color: var(--ink);
+            color: var(--ink-deep);
             font-size: 15px;
             font-weight: 600;
             overflow-wrap: anywhere;
@@ -546,11 +608,15 @@ $total_pending = count($regular_payments) + count($custom_payments);
         /* PAYMENT PROOF */
         .proof-section {
             margin: 18px 0 20px;
+            padding: 16px 18px;
+            border: 1px solid var(--rose-blush);
+            border-radius: 14px;
+            background: rgba(255, 250, 247, 0.78);
         }
 
         .proof-section h4 {
-            margin-bottom: 11px;
-            color: var(--ink);
+            margin-bottom: 12px;
+            color: var(--ink-deep);
             font-family: var(--font-display);
             font-size: 18px;
             font-weight: 700;
@@ -563,8 +629,17 @@ $total_pending = count($regular_payments) + count($custom_payments);
             max-height: 500px;
             object-fit: contain;
             border: 1px solid var(--line);
-            border-radius: 12px;
+            border-radius: 14px;
             background: var(--surface);
+            padding: 6px;
+            box-shadow: 0 6px 18px rgba(59, 39, 36, 0.06);
+            transition: transform .36s var(--ease), border-color .28s var(--ease), box-shadow .28s var(--ease);
+        }
+
+        .proof-image:hover {
+            transform: scale(1.02);
+            border-color: var(--line-glow);
+            box-shadow: var(--glow-card);
         }
 
         .proof-link {
@@ -574,6 +649,7 @@ $total_pending = count($regular_payments) + count($custom_payments);
             font-size: 14px;
             font-weight: 600;
             text-decoration: none;
+            transition: color .2s var(--ease);
         }
 
         .proof-link:hover {
@@ -593,6 +669,8 @@ $total_pending = count($regular_payments) + count($custom_payments);
             gap: 11px;
             flex-wrap: wrap;
             margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--rose-blush);
         }
 
         .actions form {
@@ -606,92 +684,107 @@ $total_pending = count($regular_payments) + count($custom_payments);
             justify-content: center;
             gap: 7px;
             min-height: 42px;
-            padding: 10px 19px;
-            border: 1px solid transparent;
+            padding: 10px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
             border-radius: 999px;
             font-family: var(--font-body);
             font-size: 14px;
             font-weight: 700;
             cursor: pointer;
-            transition: background .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease);
+            transition: all .24s var(--ease);
         }
 
         .actions button:hover,
         .reject-form button:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 5px 14px rgba(73, 48, 45, .12);
+            transform: translateY(-1.5px);
         }
 
         .verify-btn {
-            background: #426c4e;
+            background: linear-gradient(135deg, #4f7e5c, #3c6347);
             color: #fff;
+            box-shadow: 0 5px 14px rgba(60, 99, 71, 0.22);
         }
 
         .verify-btn:hover {
-            background: #35583f;
+            background: linear-gradient(135deg, #426c4e, #2f4f38);
+            box-shadow: 0 10px 22px rgba(60, 99, 71, 0.28);
         }
 
         .reject-btn,
         .confirm-reject {
-            background: var(--rose-deep);
+            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
             color: #fff;
+            box-shadow: 0 5px 14px rgba(166, 90, 86, 0.18);
         }
 
         .reject-btn:hover,
         .confirm-reject:hover {
-            background: var(--rose-darker);
+            background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+            box-shadow: var(--glow-btn);
         }
 
         .reject-form {
             display: none;
             width: 100%;
-            padding: 17px;
+            padding: 18px;
             margin-top: 14px;
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            background: var(--bg);
+            border: 1px solid var(--rose-blush);
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--bg-soft), rgba(249, 226, 216, 0.45));
+            box-shadow: var(--shadow);
+            animation: ccPanelRise .35s var(--ease) both;
+        }
+
+        .reject-form.is-open {
+            display: block;
         }
 
         .reject-form textarea {
             display: block;
             width: 100%;
             min-height: 100px;
-            padding: 13px 14px;
+            padding: 13px 15px;
             margin-bottom: 12px;
-            border: 1px solid var(--line-strong);
-            border-radius: 10px;
-            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.92);
             color: var(--ink);
             font-family: var(--font-body);
             font-size: 14px;
             line-height: 1.5;
             resize: vertical;
+            transition: all .22s var(--ease);
         }
 
         .reject-form textarea:focus {
-            outline: 2px solid var(--rose);
-            outline-offset: 2px;
+            outline: none;
+            border-color: var(--rose);
+            background: var(--surface);
+            box-shadow: var(--glow-focus);
         }
 
         .cancel-reject {
             margin-left: 7px;
-            background: var(--bg-soft);
+            background: rgba(255, 255, 255, 0.85);
             color: var(--ink);
-            border: 1px solid var(--line);
+            border: 1px solid var(--line-strong) !important;
+            box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
         }
 
         .cancel-reject:hover {
-            background: var(--bg-tint);
+            background: var(--blush-mist);
+            border-color: var(--rose) !important;
         }
 
         /* EMPTY STATE */
         .empty {
             padding: 48px 24px;
-            border: 1px dashed var(--rose);
-            border-radius: 16px;
-            background: var(--surface);
+            border: 1px dashed rgba(196, 124, 120, 0.45);
+            border-radius: 18px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), var(--blush-mist));
             color: var(--ink-soft);
             text-align: center;
+            box-shadow: var(--shadow), 0 0 22px rgba(196, 124, 120, 0.1);
         }
 
         .empty-icon {
@@ -701,14 +794,16 @@ $total_pending = count($regular_payments) + count($custom_payments);
             height: 58px;
             margin: 0 auto 15px;
             border-radius: 16px;
-            background: var(--bg-soft);
+            background: var(--surface);
+            border: 1px solid rgba(196, 124, 120, 0.3);
             color: var(--rose-deep);
             font-size: 27px;
+            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
         }
 
         .empty h3 {
             margin-bottom: 7px;
-            color: var(--ink);
+            color: var(--ink-deep);
             font-family: var(--font-display);
             font-size: 23px;
             font-weight: 700;
@@ -790,6 +885,7 @@ $total_pending = count($regular_payments) + count($custom_payments);
             *,
             *::before,
             *::after {
+                animation: none !important;
                 transition-duration: .01ms !important;
             }
         }
@@ -957,7 +1053,7 @@ $total_pending = count($regular_payments) + count($custom_payments);
 
                     <div class="details">
                         <div class="detail">
-                            <small>Amount to Pay</small>
+                            <small>Quoted Amount to Pay</small>
                             <strong>₱<?php echo number_format($payable, 2); ?></strong>
                         </div>
                         <div class="detail">
@@ -970,7 +1066,7 @@ $total_pending = count($regular_payments) + count($custom_payments);
                         </div>
                         <div class="detail">
                             <small>Submitted On</small>
-                            <strong><?php echo htmlspecialchars($payment["payment_submitted_at"] ?? $payment["created_at"] ?? "N/A"); ?></strong>
+                            <strong><?php echo htmlspecialchars($payment["created_at"] ?? "N/A"); ?></strong>
                         </div>
                     </div>
 
@@ -978,7 +1074,7 @@ $total_pending = count($regular_payments) + count($custom_payments);
                         <h4>Payment Screenshot</h4>
                         <?php if ($proof_name !== ""): ?>
                             <a href="<?php echo htmlspecialchars($proof_path); ?>" target="_blank" rel="noopener">
-                                <img src="<?php echo htmlspecialchars($proof_path); ?>" class="proof-image" alt="Custom payment proof">
+                                <img src="<?php echo htmlspecialchars($proof_path); ?>" class="proof-image" alt="Custom request payment proof">
                             </a>
                             <a href="<?php echo htmlspecialchars($proof_path); ?>" target="_blank" rel="noopener" class="proof-link">Open Full Image</a>
                         <?php else: ?>
@@ -1015,12 +1111,11 @@ $total_pending = count($regular_payments) + count($custom_payments);
 </main>
 
 <script>
-function toggleReject(id) {
-    const form = document.getElementById(id);
+function toggleReject(formId) {
+    const form = document.getElementById(formId);
     if (!form) return;
-    const isVisible = form.style.display === "block";
-    form.style.display = isVisible ? "none" : "block";
-    if (!isVisible) {
+    const isOpen = form.classList.toggle("is-open");
+    if (isOpen) {
         const textarea = form.querySelector("textarea");
         if (textarea) textarea.focus();
     }

@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 require_once "../database.php";
@@ -219,13 +218,27 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         :root {
             --bg: #fffaf7;
             --bg-soft: #f7eeea;
+            --bg-tint: #f4e5df;
+            --blush-mist: #f9e2d8;
+            --rose-blush: #ecd4cb;
+            --rose-petal: #d89792;
             --surface: #ffffff;
+            --surface-warm: #fff6f2;
             --ink: #3b2724;
+            --ink-deep: #2a1a17;
             --ink-soft: #6f5d57;
             --rose: #c47c78;
             --rose-deep: #a65a56;
             --rose-darker: #8c4845;
-            --line: #e6d3cc;
+            --line: #efe0da;
+            --line-soft: #f5e8e2;
+            --line-strong: #e0cbc3;
+            --line-glow: rgba(196, 124, 120, 0.45);
+            --glow-card: 0 16px 36px rgba(59, 39, 36, 0.1), 0 0 22px rgba(196, 124, 120, 0.18);
+            --glow-btn: 0 10px 24px rgba(166, 90, 86, 0.25), 0 0 18px rgba(216, 151, 146, 0.32);
+            --glow-focus: 0 0 0 3px rgba(196, 124, 120, 0.2), 0 6px 16px rgba(166, 90, 86, 0.14);
+            --shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
+            --ease: cubic-bezier(.22, .7, .2, 1);
             --success-bg: #eaf7ed;
             --success-ink: #236b39;
             --error-bg: #fdecea;
@@ -234,7 +247,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             --font-display: 'Playfair Display', Georgia, serif;
         }
 
-        * {
+        @keyframes ccPanelRise {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        *, *::before, *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
@@ -242,10 +266,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         body {
             font-family: var(--font-body);
-            background: var(--bg);
+            background:
+                radial-gradient(circle at 12% 10%, rgba(249, 226, 216, 0.55), transparent 38%),
+                radial-gradient(circle at 88% 18%, rgba(216, 151, 146, 0.14), transparent 42%),
+                var(--bg);
             color: var(--ink);
             min-height: 100vh;
             padding: 40px 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        :focus-visible {
+            outline: none;
+            box-shadow: var(--glow-focus);
+            border-radius: 6px;
         }
 
         .page-container {
@@ -259,24 +293,36 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             align-items: center;
             gap: 8px;
             color: var(--rose-deep);
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid var(--rose-blush);
+            padding: 8px 16px;
+            border-radius: 999px;
             text-decoration: none;
             font-weight: 600;
             font-size: 14px;
-            margin-bottom: 25px;
+            margin-bottom: 24px;
+            box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
+            transition: all .22s var(--ease);
         }
 
         .back-link:hover {
             color: var(--rose-darker);
+            background: var(--blush-mist);
+            border-color: var(--rose);
+            box-shadow: 0 0 14px rgba(196, 124, 120, 0.2);
+            transform: translateX(-2px);
         }
 
         .page-header {
-            margin-bottom: 30px;
+            margin-bottom: 28px;
         }
 
         .page-header h1 {
             font-family: var(--font-display);
             font-size: 34px;
+            color: var(--ink-deep);
             margin-bottom: 8px;
+            letter-spacing: -0.015em;
         }
 
         .page-header p {
@@ -288,10 +334,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             align-items: center;
             gap: 18px;
             padding: 22px;
-            background: var(--surface);
+            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
             border: 1px solid var(--line);
-            border-radius: 16px;
-            margin-bottom: 25px;
+            border-radius: 18px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow), 0 0 18px rgba(196, 124, 120, 0.08);
+            animation: ccPanelRise .5s var(--ease) both;
+            transition: transform .26s var(--ease), border-color .26s var(--ease), box-shadow .26s var(--ease);
+        }
+
+        .profile-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--line-glow);
+            box-shadow: var(--glow-card);
         }
 
         .avatar {
@@ -302,14 +357,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             align-items: center;
             justify-content: center;
             border-radius: 50%;
-            background: var(--bg-soft);
+            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
+            border: 1px solid rgba(196, 124, 120, 0.35);
             color: var(--rose-deep);
             font-size: 23px;
             font-weight: 700;
+            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
         }
 
         .profile-info h2 {
             font-size: 18px;
+            color: var(--ink-deep);
             margin-bottom: 3px;
         }
 
@@ -320,31 +378,42 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
 
         .settings-card {
-            background: var(--surface);
+            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
             border: 1px solid var(--line);
-            border-radius: 16px;
+            border-radius: 18px;
             padding: 30px;
-            margin-bottom: 22px;
-            box-shadow: 0 5px 20px rgba(73, 48, 45, 0.04);
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            animation: ccPanelRise .55s var(--ease) both;
+            transition: transform .28s var(--ease), border-color .28s var(--ease), box-shadow .28s var(--ease);
+        }
+
+        .settings-card:hover {
+            border-color: var(--line-glow);
+            box-shadow: var(--glow-card);
         }
 
         .card-heading {
             display: flex;
             align-items: flex-start;
             gap: 14px;
-            margin-bottom: 25px;
+            margin-bottom: 24px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--rose-blush);
         }
 
         .card-icon {
-            width: 44px;
-            height: 44px;
+            width: 46px;
+            height: 46px;
             flex-shrink: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: var(--bg-soft);
-            border-radius: 12px;
+            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
+            border: 1px solid rgba(196, 124, 120, 0.3);
+            border-radius: 14px;
             color: var(--rose-deep);
+            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
         }
 
         .card-icon svg {
@@ -355,6 +424,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         .card-heading h2 {
             font-family: var(--font-display);
             font-size: 22px;
+            color: var(--ink-deep);
             margin-bottom: 4px;
         }
 
@@ -371,6 +441,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             display: block;
             font-size: 14px;
             font-weight: 600;
+            color: var(--ink-deep);
             margin-bottom: 7px;
         }
 
@@ -378,23 +449,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             width: 100%;
             padding: 12px 14px;
             border: 1.5px solid var(--line);
-            border-radius: 10px;
-            background: var(--bg);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.88);
             color: var(--ink);
             font-family: inherit;
             font-size: 15px;
-            transition: .2s;
+            transition: all .22s var(--ease);
         }
 
         input:hover {
-            border-color: #d4bdb4;
+            border-color: var(--line-strong);
         }
 
         input:focus {
             outline: none;
-            border-color: var(--rose-deep);
-            box-shadow: 0 0 0 4px rgba(196, 124, 120, .18);
-            background: #fff;
+            border-color: var(--rose);
+            box-shadow: var(--glow-focus);
+            background: var(--surface);
         }
 
         .password-wrapper {
@@ -411,15 +482,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             top: 50%;
             transform: translateY(-50%);
             border: none;
-            background: none;
+            background: transparent;
             color: var(--rose-deep);
             font-size: 13px;
             font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 999px;
             cursor: pointer;
+            transition: all .2s var(--ease);
         }
 
         .toggle-password:hover {
             color: var(--rose-darker);
+            background: var(--bg-soft);
         }
 
         .hint {
@@ -430,41 +505,47 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         .submit-btn {
             width: 100%;
-            padding: 13px 18px;
-            border: none;
+            padding: 13px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
             border-radius: 999px;
-            background: var(--rose-deep);
+            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
             color: white;
             font-family: inherit;
             font-size: 15px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
-            transition: .2s;
+            box-shadow: 0 6px 18px rgba(166, 90, 86, 0.2);
+            transition: all .24s var(--ease);
         }
 
         .submit-btn:hover {
-            background: var(--rose-darker);
-            transform: translateY(-1px);
+            background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+            box-shadow: var(--glow-btn);
+            transform: translateY(-1.5px);
         }
 
         .alert {
-            padding: 14px 16px;
-            border-radius: 10px;
+            padding: 14px 18px;
+            border-radius: 14px;
             margin-bottom: 22px;
             font-size: 14px;
-            font-weight: 500;
+            font-weight: 600;
+            box-shadow: var(--shadow);
+            animation: ccPanelRise .4s var(--ease) both;
         }
 
         .alert.success {
-            background: var(--success-bg);
+            background: linear-gradient(135deg, #f2f9f3, #eaf7ed);
             color: var(--success-ink);
             border: 1px solid #c5e7ce;
+            border-left: 4px solid var(--success-ink);
         }
 
         .alert.error {
-            background: var(--error-bg);
+            background: linear-gradient(135deg, #fcf0ee, var(--error-bg));
             color: var(--error-ink);
             border: 1px solid #f3c7c2;
+            border-left: 4px solid var(--error-ink);
         }
 
         @media (max-width: 600px) {
@@ -482,6 +563,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             .profile-card {
                 padding: 17px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition-duration: .01ms !important;
             }
         }
     </style>

@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 require_once "../database.php";
@@ -499,13 +498,9 @@ if ($custom_count_result) {
 
 /*
 ========================================================
-REGULAR ORDERS QUERY - SNAPSHOT SUPPORT
+REGULAR ORDERS QUERY - SEARCH + SNAPSHOT SUPPORT
 ========================================================
-COALESCE uses the current cake and size names when available.
-If the cake or size has been permanently deleted, the saved
-snapshot values will be displayed instead.
 */
-
 $base_sql = "
     SELECT orders.*,
            customers.email,
@@ -531,42 +526,58 @@ if ($filter !== "") {
 }
 
 if ($search !== "") {
-
     $conditions[] = "(
         CAST(orders.id AS CHAR) LIKE ?
+        OR CAST(orders.customer_id AS CHAR) LIKE ?
         OR orders.customer_name LIKE ?
-        OR COALESCE(cake_options.cake_name, orders.cake_name_snapshot) LIKE ?
+        OR customers.full_name LIKE ?
         OR orders.contact_number LIKE ?
+        OR customers.phone LIKE ?
         OR customers.email LIKE ?
+        OR COALESCE(cake_options.cake_name, orders.cake_name_snapshot) LIKE ?
+        OR COALESCE(cake_sizes.size_name, orders.cake_size_snapshot) LIKE ?
+        OR orders.delivery_method LIKE ?
+        OR orders.delivery_address LIKE ?
+        OR orders.special_instructions LIKE ?
+        OR orders.payment_method LIKE ?
+        OR orders.payment_status LIKE ?
+        OR orders.gcash_reference_number LIKE ?
     )";
 
     $sv = "%" . $search . "%";
-
-    for ($i = 0; $i < 5; $i++) {
+    for ($i = 0; $i < 15; $i++) {
         $params[] = $sv;
     }
-
-    $types .= "sssss";
+    $types .= str_repeat("s", 15);
 }
 
 $sql = $base_sql .
-    " WHERE " . implode(" AND ", $conditions) .
-    " ORDER BY orders.created_at DESC";
+    " WHERE " . implode(" AND ", $conditions);
+
+if ($search !== "") {
+    // Put an exact Order ID match first; keep other matching results below it.
+    $sql .= " ORDER BY CASE WHEN CAST(orders.id AS CHAR) = ? THEN 0 ELSE 1 END,
+             orders.created_at DESC";
+    $params[] = $search;
+    $types .= "s";
+} else {
+    // Restore the normal newest-first order when the search is cleared.
+    $sql .= " ORDER BY orders.created_at DESC";
+}
 
 if (!empty($params)) {
-
     $stmt = $conn->prepare($sql);
+    if (!$stmt) {
+        die("Regular orders search query error: " . htmlspecialchars($conn->error));
+    }
     $stmt->bind_param($types, ...$params);
     $stmt->execute();
-
     $result = $stmt->get_result();
-
 } else {
-
     $result = $conn->query($sql);
 }
 
-/* CUSTOM REQUESTS QUERY */
+/* CUSTOM REQUESTS QUERY - SEARCH ALL RELEVANT FIELDS */
 $custom_conditions = ["custom_cake_requests.archived_at IS NULL"];
 $custom_params = [];
 $custom_types = "";
@@ -578,24 +589,30 @@ if ($filter !== "") {
 }
 
 if ($search !== "") {
-
     $custom_conditions[] = "(
         CAST(custom_cake_requests.id AS CHAR) LIKE ?
+        OR CAST(custom_cake_requests.customer_id AS CHAR) LIKE ?
         OR customers.full_name LIKE ?
         OR customers.email LIKE ?
         OR customers.phone LIKE ?
         OR custom_cake_requests.cake_size LIKE ?
         OR custom_cake_requests.flavor LIKE ?
         OR custom_cake_requests.color LIKE ?
+        OR CAST(custom_cake_requests.quantity AS CHAR) LIKE ?
+        OR custom_cake_requests.delivery_method LIKE ?
+        OR custom_cake_requests.delivery_address LIKE ?
+        OR custom_cake_requests.special_instructions LIKE ?
+        OR custom_cake_requests.request_status LIKE ?
+        OR custom_cake_requests.payment_method LIKE ?
+        OR custom_cake_requests.payment_status LIKE ?
+        OR custom_cake_requests.gcash_reference LIKE ?
     )";
 
     $sv = "%" . $search . "%";
-
-    for ($i = 0; $i < 7; $i++) {
+    for ($i = 0; $i < 16; $i++) {
         $custom_params[] = $sv;
     }
-
-    $custom_types .= "sssssss";
+    $custom_types .= str_repeat("s", 16);
 }
 
 $custom_sql = "
@@ -605,23 +622,32 @@ $custom_sql = "
            customers.phone
     FROM custom_cake_requests
     LEFT JOIN customers
-    ON custom_cake_requests.customer_id = customers.id
-" .
-(!empty($custom_conditions) ? " WHERE " . implode(" AND ", $custom_conditions) : "") .
-" ORDER BY custom_cake_requests.created_at DESC";
+        ON custom_cake_requests.customer_id = customers.id
+    WHERE " . implode(" AND ", $custom_conditions);
+
+if ($search !== "") {
+    // Put an exact Custom Request ID match first.
+    $custom_sql .= " ORDER BY CASE WHEN CAST(custom_cake_requests.id AS CHAR) = ? THEN 0 ELSE 1 END,
+                     custom_cake_requests.created_at DESC";
+    $custom_params[] = $search;
+    $custom_types .= "s";
+} else {
+    // Restore the normal newest-first order when the search is cleared.
+    $custom_sql .= " ORDER BY custom_cake_requests.created_at DESC";
+}
 
 if (!empty($custom_params)) {
-
     $custom_stmt = $conn->prepare($custom_sql);
+    if (!$custom_stmt) {
+        die("Custom cake requests search query error: " . htmlspecialchars($conn->error));
+    }
     $custom_stmt->bind_param($custom_types, ...$custom_params);
     $custom_stmt->execute();
-
     $custom_result = $custom_stmt->get_result();
-
 } else {
-
     $custom_result = $conn->query($custom_sql);
 }
+
 ?>
 
 <!DOCTYPE html>
@@ -643,20 +669,41 @@ if (!empty($custom_params)) {
     --bg: #fffaf7;
     --bg-soft: #f7eeea;
     --bg-tint: #f4e5df;
+    --blush-mist: #f9e2d8;
+    --rose-blush: #ecd4cb;
+    --rose-petal: #d89792;
     --surface: #ffffff;
+    --surface-warm: #fff6f2;
     --ink: #3b2724;
+    --ink-deep: #2a1a17;
     --ink-soft: #6f5d57;
     --rose: #c47c78;
     --rose-deep: #a65a56;
     --rose-darker: #8c4845;
     --craft-color: #a65a56;
     --line: #efe0da;
+    --line-soft: #f5e8e2;
     --line-strong: #e0cbc3;
+    --line-glow: rgba(196, 124, 120, 0.45);
+    --glow-card: 0 16px 36px rgba(59, 39, 36, 0.1), 0 0 22px rgba(196, 124, 120, 0.18);
+    --glow-btn: 0 10px 24px rgba(166, 90, 86, 0.25), 0 0 18px rgba(216, 151, 146, 0.32);
+    --glow-focus: 0 0 0 3px rgba(196, 124, 120, 0.2), 0 6px 16px rgba(166, 90, 86, 0.14);
     --font-body: 'DM Sans', system-ui, sans-serif;
     --font-display: 'Playfair Display', Georgia, serif;
-    --shadow: 0 6px 24px rgba(73, 48, 45, 0.08);
+    --shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
     --shadow-lift: 0 14px 34px rgba(73, 48, 45, 0.14);
-    --ease: cubic-bezier(.2, .7, .2, 1);
+    --ease: cubic-bezier(.22, .7, .2, 1);
+}
+
+@keyframes ccPanelRise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 *, *::before, *::after {
@@ -674,7 +721,10 @@ body {
     font-family: var(--font-body);
     font-size: 16px;
     line-height: 1.6;
-    background: var(--bg);
+    background:
+        radial-gradient(circle at 12% 10%, rgba(249, 226, 216, 0.55), transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(216, 151, 146, 0.14), transparent 42%),
+        var(--bg);
     color: var(--ink);
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
@@ -685,9 +735,9 @@ button, input, select, textarea {
 }
 
 :focus-visible {
-    outline: 3px solid var(--rose);
-    outline-offset: 3px;
-    border-radius: 4px;
+    outline: none;
+    box-shadow: var(--glow-focus);
+    border-radius: 6px;
 }
 
 /* HEADER / ADMIN BRAND */
@@ -700,12 +750,12 @@ header {
     align-items: center;
     gap: 20px;
     padding: 15px 6%;
-    background: rgba(255, 250, 247, .96);
+    background: rgba(255, 250, 247, 0.86);
     color: var(--ink);
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 3px 16px rgba(59, 39, 36, .045);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(236, 212, 203, 0.85);
+    box-shadow: 0 6px 24px rgba(59, 39, 36, 0.05);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+    backdrop-filter: blur(14px) saturate(135%);
 }
 
 .brand-mark {
@@ -713,22 +763,35 @@ header {
     align-items: center;
     gap: 10px;
     text-decoration: none;
-    color: var(--ink);
+    color: var(--ink-deep);
     line-height: 1;
     white-space: nowrap;
+    transition: transform .26s var(--ease);
+}
+
+.brand-mark:hover {
+    transform: translateY(-1px);
 }
 
 .brand-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: var(--bg-soft);
-    border: 1px solid var(--line);
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #ffffff, var(--blush-mist));
+    border: 1px solid rgba(196, 124, 120, 0.3);
     color: var(--craft-color);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+    transition: all .26s var(--ease);
+}
+
+.brand-mark:hover .brand-icon {
+    border-color: var(--rose);
+    box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
+    transform: scale(1.04);
 }
 
 .brand-icon svg {
@@ -748,8 +811,8 @@ header {
     font-size: 27px;
     font-weight: 800;
     line-height: 1.1;
-    letter-spacing: -.01em;
-    color: var(--ink);
+    letter-spacing: -.015em;
+    color: var(--ink-deep);
 }
 
 .brand h2 span.brand-craft {
@@ -758,13 +821,15 @@ header {
 
 .badge {
     margin-left: 4px;
-    padding: 3px 10px;
+    padding: 4px 11px;
     border-radius: 999px;
-    background: var(--bg-soft);
+    background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
+    border: 1px solid rgba(196, 124, 120, 0.35);
     color: var(--rose-darker);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: .05em;
+    box-shadow: 0 2px 10px rgba(166, 90, 86, 0.08);
 }
 
 .header-links {
@@ -776,21 +841,24 @@ header {
 
 .header-links a {
     color: var(--ink);
-    background: var(--surface);
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(8px);
     text-decoration: none;
     font-family: var(--font-body);
     font-size: 14px;
     font-weight: 600;
     padding: 9px 18px;
-    border: 1.5px solid var(--line-strong);
+    border: 1.5px solid rgba(196, 124, 120, 0.55);
     border-radius: 999px;
-    transition: color .2s var(--ease), background .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease);
+    box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04);
+    transition: all .24s var(--ease);
 }
 
 .header-links a:hover {
     color: var(--rose-darker);
-    background: var(--bg-soft);
+    background: var(--blush-mist);
     border-color: var(--rose);
+    box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
     transform: translateY(-1px);
 }
 
@@ -801,28 +869,40 @@ header {
 }
 
 .back {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     margin-bottom: 18px;
+    padding: 7px 15px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid var(--rose-blush);
     color: var(--rose-deep);
     text-decoration: none;
     font-size: 14px;
     font-weight: 600;
+    box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
+    transition: all .22s var(--ease);
 }
 
 .back:hover {
     color: var(--rose-darker);
-    text-decoration: underline;
+    background: var(--blush-mist);
+    border-color: var(--rose);
+    box-shadow: 0 0 14px rgba(196, 124, 120, 0.2);
+    transform: translateX(-2px);
 }
 
 h1, h2, h3, h4 {
     font-family: var(--font-display);
-    color: var(--ink);
+    color: var(--ink-deep);
 }
 
 h1 {
     font-size: clamp(1.9rem, 4vw, 2.5rem);
     font-weight: 700;
     line-height: 1.15;
+    letter-spacing: -0.015em;
     margin-bottom: 10px;
 }
 
@@ -860,36 +940,39 @@ h1 {
     font-family: var(--font-body);
     font-size: 14px;
     border: 1.5px solid var(--line-strong);
-    border-radius: 10px;
-    background: var(--surface);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.9);
     color: var(--ink);
+    transition: all .22s var(--ease);
 }
 
 .search-form input:focus,
 select:focus,
 input[type=number]:focus {
-    outline: 2px solid var(--rose);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: var(--glow-focus);
     border-color: var(--rose);
+    background: var(--surface);
 }
 
 button {
-    padding: 11px 20px;
+    padding: 11px 22px;
     font-family: var(--font-body);
     font-size: 14px;
     font-weight: 700;
     color: #fff;
-    background: var(--rose-deep);
-    border: 0;
+    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+    border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 999px;
     cursor: pointer;
-    transition: background .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease);
+    box-shadow: 0 6px 16px rgba(166, 90, 86, 0.18);
+    transition: all .24s var(--ease);
 }
 
 button:hover {
-    background: var(--rose-darker);
-    box-shadow: 0 5px 14px rgba(73, 48, 45, .12);
-    transform: translateY(-1px);
+    background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+    box-shadow: var(--glow-btn);
+    transform: translateY(-1.5px);
 }
 
 .clear-search {
@@ -897,13 +980,15 @@ button:hover {
     color: var(--rose-deep);
     text-decoration: none;
     font-weight: 600;
-    padding: 0 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
     font-size: 14px;
+    transition: all .2s var(--ease);
 }
 
 .clear-search:hover {
     color: var(--rose-darker);
-    text-decoration: underline;
+    background: var(--bg-soft);
 }
 
 .filters {
@@ -911,7 +996,7 @@ button:hover {
     gap: 10px;
     margin-bottom: 26px;
     overflow-x: auto;
-    padding: 4px 2px 8px;
+    padding: 4px 2px 10px;
 }
 
 .filters a {
@@ -919,27 +1004,31 @@ button:hover {
     align-items: center;
     gap: 8px;
     white-space: nowrap;
-    padding: 9px 16px;
+    padding: 9px 17px;
     border: 1.5px solid var(--line-strong);
     border-radius: 999px;
-    background: var(--surface);
+    background: rgba(255, 255, 255, 0.85);
     color: var(--ink);
     text-decoration: none;
     font-size: 14px;
     font-weight: 600;
-    transition: color .2s, background .2s, border-color .2s;
+    box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
+    transition: all .22s var(--ease);
 }
 
 .filters a:hover {
     border-color: var(--rose);
-    background: var(--bg-soft);
+    background: var(--blush-mist);
     color: var(--rose-darker);
+    box-shadow: 0 0 14px rgba(196, 124, 120, 0.18);
+    transform: translateY(-1px);
 }
 
 .filters a.active {
-    background: var(--rose-deep);
+    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
     border-color: var(--rose-deep);
     color: #fff;
+    box-shadow: 0 6px 16px rgba(166, 90, 86, 0.22);
 }
 
 .count {
@@ -961,10 +1050,11 @@ button:hover {
 /* ORDER TYPE AND DELIVERY LABELS */
 .type-label {
     display: inline-block;
-    padding: 5px 11px;
-    background: var(--bg-soft);
+    padding: 5px 12px;
+    background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
+    border: 1px solid rgba(196, 124, 120, 0.25);
     color: var(--rose-deep);
-    border-radius: 7px;
+    border-radius: 999px;
     font-size: 12px;
     font-weight: 700;
     margin-bottom: 9px;
@@ -974,7 +1064,7 @@ button:hover {
 .delivery-method {
     display: inline-block;
     padding: 5px 12px;
-    border-radius: 8px;
+    border-radius: 999px;
     font-size: 13px;
     font-weight: 700;
 }
@@ -982,21 +1072,31 @@ button:hover {
 .delivery-method.delivery {
     background: #fce8e5;
     color: #a65a56;
+    border: 1px solid rgba(166, 90, 86, 0.2);
 }
 
 .delivery-method.pickup {
     background: #e8f3e8;
     color: #387345;
+    border: 1px solid rgba(56, 115, 69, 0.2);
 }
 
 /* ORDER CARDS */
 .card {
-    background: var(--surface);
+    background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
     border: 1px solid var(--line);
-    border-radius: 16px;
+    border-radius: 18px;
     padding: 24px;
     margin-bottom: 22px;
     box-shadow: var(--shadow);
+    animation: ccPanelRise .55s var(--ease) both;
+    transition: transform .28s var(--ease), border-color .28s var(--ease), box-shadow .28s var(--ease);
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    border-color: var(--line-glow);
+    box-shadow: var(--glow-card);
 }
 
 .card-header {
@@ -1006,7 +1106,7 @@ button:hover {
     gap: 14px;
     padding-bottom: 16px;
     margin-bottom: 18px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--rose-blush);
 }
 
 .card-header h3 {
@@ -1025,12 +1125,13 @@ button:hover {
     align-items: center;
     gap: 7px;
     white-space: nowrap;
-    padding: 6px 13px;
+    padding: 6px 14px;
     border-radius: 999px;
     font-size: 13px;
     font-weight: 600;
     background: #fff1d6;
     color: #8a5a00;
+    box-shadow: 0 2px 8px rgba(59, 39, 36, 0.04);
 }
 
 .status:before {
@@ -1103,8 +1204,9 @@ button:hover {
     gap: 16px;
     margin-top: 24px;
     padding: 17px 18px;
-    background: var(--bg-soft);
-    border-radius: 12px;
+    background: linear-gradient(135deg, var(--bg-soft), rgba(249, 226, 216, 0.45));
+    border: 1px solid var(--rose-blush);
+    border-radius: 14px;
 }
 
 .price small {
@@ -1160,23 +1262,25 @@ input[type=number] {
     font-size: 14px;
     color: var(--ink);
     border: 1.5px solid var(--line-strong);
-    border-radius: 9px;
+    border-radius: 10px;
     background: var(--surface);
+    transition: all .2s var(--ease);
 }
 
 .empty {
-    background: var(--surface);
-    border: 1px dashed var(--rose);
-    border-radius: 16px;
+    background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
+    border: 1px dashed rgba(196, 124, 120, 0.55);
+    border-radius: 18px;
     padding: 42px 22px;
     text-align: center;
     color: var(--ink-soft);
+    box-shadow: var(--shadow);
 }
 
 .empty h2 {
     font-size: 23px;
     font-weight: 700;
-    color: var(--ink);
+    color: var(--ink-deep);
     margin-bottom: 7px;
 }
 
@@ -1185,6 +1289,12 @@ input[type=number] {
     margin-top: 12px;
     color: var(--rose-deep);
     font-weight: 600;
+    text-decoration: none;
+}
+
+.empty a:hover {
+    color: var(--rose-darker);
+    text-decoration: underline;
 }
 
 /* CUSTOM REQUEST */
@@ -1207,10 +1317,17 @@ input[type=number] {
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    background: var(--bg-soft);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 7px;
+    background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
+    border: 1px solid var(--rose-blush);
+    border-radius: 16px;
+    padding: 8px;
+    box-shadow: 0 6px 18px rgba(59, 39, 36, 0.05);
+    transition: border-color .26s var(--ease), box-shadow .26s var(--ease);
+}
+
+.design-frame:hover {
+    border-color: var(--line-glow);
+    box-shadow: var(--glow-card);
 }
 
 .design {
@@ -1218,8 +1335,13 @@ input[type=number] {
     height: 100%;
     object-fit: contain;
     display: block;
-    border-radius: 9px;
+    border-radius: 10px;
     background: var(--surface);
+    transition: transform .36s var(--ease);
+}
+
+.design-frame:hover .design {
+    transform: scale(1.02);
 }
 
 .design-link {
@@ -1228,6 +1350,13 @@ input[type=number] {
     font-weight: 600;
     margin-top: 10px;
     font-size: 14px;
+    text-decoration: none;
+    transition: color .2s var(--ease);
+}
+
+.design-link:hover {
+    color: var(--rose-darker);
+    text-decoration: underline;
 }
 
 .custom-details {
@@ -1250,6 +1379,7 @@ input[type=number] {
 .quote-form label {
     font-weight: 600;
     font-size: 14px;
+    color: var(--ink-deep);
 }
 
 .quote-form input {
@@ -1267,24 +1397,29 @@ input[type=number] {
 }
 
 .archive-button {
-    background: var(--ink-soft);
+    background: linear-gradient(135deg, #7c6862, var(--ink-soft));
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 12px rgba(59, 39, 36, 0.12);
 }
 
 .archive-button:hover {
-    background: var(--ink);
+    background: linear-gradient(135deg, var(--ink-soft), var(--ink));
+    box-shadow: 0 8px 18px rgba(59, 39, 36, 0.2);
 }
 
 /* PAYMENT DETAILS - COMPACT LAYOUT */
 .payment-section {
     margin-top: 22px;
-    padding: 17px 20px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--bg);
+    padding: 18px 20px;
+    border: 1px solid var(--rose-blush);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255, 250, 247, 0.9) 0%, rgba(247, 238, 234, 0.65) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .payment-section h3 {
     font-size: 18px;
+    color: var(--ink-deep);
     margin-bottom: 14px;
 }
 
@@ -1301,6 +1436,7 @@ input[type=number] {
     border-radius: 999px;
     font-size: 13px;
     font-weight: 700;
+    box-shadow: 0 2px 8px rgba(59, 39, 36, 0.04);
 }
 
 .payment-unpaid {
@@ -1324,8 +1460,8 @@ input[type=number] {
 }
 
 .payment-reason {
-    padding: 10px 14px;
-    border-radius: 8px;
+    padding: 11px 14px;
+    border-radius: 10px;
     background: #fef2f2;
     border: 1px solid #fecaca;
     color: #991b1b;
@@ -1344,10 +1480,17 @@ input[type=number] {
     height: 110px;
     max-width: 100%;
     object-fit: cover;
-    border-radius: 8px;
+    border-radius: 10px;
     border: 1px solid var(--line-strong);
+    box-shadow: 0 4px 12px rgba(59, 39, 36, 0.06);
     display: block;
     flex-shrink: 0;
+    transition: transform .25s var(--ease), border-color .25s var(--ease);
+}
+
+.payment-proof:hover {
+    transform: scale(1.04);
+    border-color: var(--rose);
 }
 
 .payment-link {
@@ -1355,26 +1498,74 @@ input[type=number] {
     font-weight: 600;
     color: var(--rose-deep);
     text-decoration: none;
+    transition: color .2s var(--ease);
 }
 
 .payment-link:hover {
+    color: var(--rose-darker);
     text-decoration: underline;
 }
 
 .verify-payment-button {
     display: inline-block;
     margin-top: 14px;
-    padding: 9px 16px;
+    padding: 9px 18px;
     border-radius: 999px;
-    background: var(--rose-deep);
+    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+    border: 1px solid rgba(255, 255, 255, 0.25);
     color: #fff;
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
+    box-shadow: 0 5px 14px rgba(166, 90, 86, 0.18);
+    transition: all .24s var(--ease);
 }
 
 .verify-payment-button:hover {
-    background: var(--rose-darker);
+    background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+    box-shadow: var(--glow-btn);
+    transform: translateY(-1px);
+}
+
+@media (max-width: 820px) {
+    .details,
+    .custom-request-content,
+    .custom-details {
+        grid-template-columns: 1fr;
+    }
+
+    .span2,
+    .span3,
+    .custom-details .span2,
+    .custom-details .span3 {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: 14px 5%;
+        flex-wrap: wrap;
+    }
+
+    .brand h2 {
+        font-size: 24px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    .card-header {
+        flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition-duration: .01ms !important;
+    }
 }
 </style>
 </head>
@@ -1491,7 +1682,7 @@ input[type=number] {
 
 <?php if (isset($_GET["fee_error"])): ?>
 
-    <div class="empty" style="border-style:solid;margin-bottom:20px;color:#9b1c1c;">
+    <div class="empty" style="border-style:solid;margin-bottom:20px;color:#9b1c1c;background:#fde8e6;border-color:#f3c7c2;">
         Please enter a valid delivery fee (₱0.00 or higher) before approving a Delivery order.
     </div>
 
@@ -1499,7 +1690,7 @@ input[type=number] {
 
 <?php if (isset($_GET["payment_error"])): ?>
 
-    <div class="empty" style="border-style:solid;margin-bottom:20px;color:#9b1c1c;background:#fde8e6;">
+    <div class="empty" style="border-style:solid;margin-bottom:20px;color:#9b1c1c;background:#fde8e6;border-color:#f3c7c2;">
         <strong>Payment Required!</strong>
         GCash payment must be submitted and verified as Paid before the order can be marked as Ready for Pickup, Out for Delivery, or Completed.
     </div>

@@ -256,8 +256,13 @@ $old_option_prices = (
     --bg: #fffaf7;
     --bg-soft: #f7eeea;
     --bg-tint: #f4e5df;
+    --blush-mist: #f9e2d8;
+    --rose-blush: #ecd4cb;
+    --rose-petal: #d89792;
     --surface: #ffffff;
+    --surface-warm: #fff6f2;
     --ink: #3b2724;
+    --ink-deep: #2a1a17;
     --ink-soft: #6f5d57;
     --soft: #6f5d57;
     --rose: #c47c78;
@@ -266,10 +271,27 @@ $old_option_prices = (
     --rose-darker: #8c4845;
     --craft-color: #a65a56;
     --line: #efe0da;
+    --line-soft: #f5e8e2;
+    --line-glow: rgba(196, 124, 120, 0.45);
+    --glow-card: 0 16px 36px rgba(59, 39, 36, 0.1), 0 0 22px rgba(196, 124, 120, 0.18);
+    --glow-btn: 0 10px 24px rgba(166, 90, 86, 0.25), 0 0 18px rgba(216, 151, 146, 0.32);
+    --glow-focus: 0 0 0 3px rgba(196, 124, 120, 0.2), 0 6px 16px rgba(166, 90, 86, 0.14);
     --display: 'Playfair Display', Georgia, serif;
     --body: 'DM Sans', system-ui, sans-serif;
-    --shadow: 0 8px 24px rgba(59, 39, 36, 0.07);
-    --shadow-lift: 0 12px 28px rgba(59, 39, 36, 0.11);
+    --shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
+    --shadow-lift: 0 14px 32px rgba(59, 39, 36, 0.12);
+    --ease: cubic-bezier(.22, .7, .2, 1);
+}
+
+@keyframes ccPanelRise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 *, *::before, *::after {
@@ -281,15 +303,19 @@ $old_option_prices = (
 body {
     font-family: var(--body);
     line-height: 1.6;
-    background: var(--bg);
+    background:
+        radial-gradient(circle at 12% 10%, rgba(249, 226, 216, 0.55), transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(216, 151, 146, 0.14), transparent 42%),
+        var(--bg);
     color: var(--ink);
+    -webkit-font-smoothing: antialiased;
     min-height: 100vh;
 }
 
 :focus-visible {
-    outline: 3px solid var(--rose);
-    outline-offset: 3px;
-    border-radius: 4px;
+    outline: none;
+    box-shadow: var(--glow-focus);
+    border-radius: 6px;
 }
 
 /* HEADER */
@@ -301,10 +327,12 @@ header {
     justify-content: space-between;
     align-items: center;
     padding: 14px 6%;
-    background: var(--bg);
+    background: rgba(255, 250, 247, 0.86);
+    backdrop-filter: blur(14px) saturate(135%);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
     color: var(--ink);
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 2px 14px rgba(59, 39, 36, 0.05);
+    border-bottom: 1px solid rgba(236, 212, 203, 0.85);
+    box-shadow: 0 6px 24px rgba(59, 39, 36, 0.05);
 }
 
 .brand {
@@ -318,19 +346,32 @@ header {
     align-items: center;
     gap: 10px;
     line-height: 1;
+    transition: transform .26s var(--ease);
+}
+
+.brand-mark:hover {
+    transform: translateY(-1px);
 }
 
 .brand-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: var(--bg-soft);
-    border: 1px solid var(--line);
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #ffffff, var(--blush-mist));
+    border: 1px solid rgba(196, 124, 120, 0.3);
     color: var(--craft-color);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+    transition: all .26s var(--ease);
+}
+
+.brand-mark:hover .brand-icon {
+    border-color: var(--rose);
+    box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
+    transform: scale(1.04);
 }
 
 .brand-icon svg {
@@ -343,7 +384,7 @@ header {
     font-size: 25px;
     font-weight: 700;
     letter-spacing: -0.5px;
-    color: var(--ink);
+    color: var(--ink-deep);
 }
 
 .brand h2 span.brand-craft {
@@ -351,52 +392,68 @@ header {
 }
 
 .badge {
-    padding: 4px 10px;
+    padding: 4px 11px;
     border-radius: 999px;
-    background: var(--bg-soft);
-    border: 1px solid var(--line);
+    background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
+    border: 1px solid rgba(196, 124, 120, 0.35);
     color: var(--rose-deep);
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
+    box-shadow: 0 2px 10px rgba(166, 90, 86, 0.08);
 }
 
 header a {
     color: var(--ink);
     text-decoration: none;
     padding: 9px 20px;
-    border: 1.5px solid var(--rose);
+    border: 1.5px solid rgba(196, 124, 120, 0.55);
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(8px);
     border-radius: 999px;
     font-size: 13px;
     font-weight: 700;
-    transition: 0.2s ease;
+    box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04);
+    transition: all .24s var(--ease);
 }
 
 header a:hover {
-    background: var(--bg-soft);
-    border-color: var(--rose-deep);
-    color: var(--rose-deep);
+    background: var(--blush-mist);
+    border-color: var(--rose);
+    color: var(--rose-darker);
+    box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
+    transform: translateY(-1px);
 }
 
 /* PAGE */
 .container {
-    max-width: 800px;
+    max-width: 820px;
     margin: auto;
-    padding: 38px 20px 70px;
+    padding: 38px 20px 72px;
 }
 
 .back {
     display: inline-flex;
+    align-items: center;
+    gap: 6px;
     margin-bottom: 24px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid var(--rose-blush);
     color: var(--rose-deep);
     text-decoration: none;
     font-size: 14px;
     font-weight: 700;
-    transition: 0.2s ease;
+    box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
+    transition: all .22s var(--ease);
 }
 
 .back:hover {
-    color: var(--rose-dark);
+    color: var(--rose-darker);
+    background: var(--blush-mist);
+    border-color: var(--rose);
+    box-shadow: 0 0 14px rgba(196, 124, 120, 0.2);
     transform: translateX(-3px);
 }
 
@@ -405,22 +462,23 @@ h1 {
     font-size: 36px;
     line-height: 1.2;
     margin-bottom: 8px;
-    color: var(--ink);
+    color: var(--ink-deep);
 }
 
 .subtitle {
     color: var(--ink-soft);
-    font-size: 14px;
+    font-size: 14.5px;
     margin-bottom: 26px;
 }
 
 /* FORM */
 form {
-    background: var(--surface);
-    padding: 32px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, var(--surface-warm) 100%);
+    padding: 34px;
     border: 1px solid var(--line);
-    border-radius: 18px;
-    box-shadow: var(--shadow);
+    border-radius: 20px;
+    box-shadow: var(--shadow), 0 0 26px rgba(196, 124, 120, 0.09);
+    animation: ccPanelRise .55s var(--ease) both;
 }
 
 .form-group {
@@ -433,7 +491,7 @@ label,
     margin-bottom: 8px;
     font-size: 14px;
     font-weight: 700;
-    color: var(--ink);
+    color: var(--ink-deep);
 }
 
 input[type="text"],
@@ -446,19 +504,19 @@ select {
     font-family: var(--body);
     font-size: 14px;
     color: var(--ink);
-    background: var(--bg);
+    background: rgba(255, 255, 255, 0.85);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
     outline: none;
-    transition: 0.2s ease;
+    transition: all .22s var(--ease);
 }
 
 input:focus,
 textarea:focus,
 select:focus {
-    border-color: var(--rose-deep);
+    border-color: var(--rose);
     background: var(--surface);
-    box-shadow: 0 0 0 3px rgba(196, 124, 120, 0.16);
+    box-shadow: var(--glow-focus);
 }
 
 textarea {
@@ -468,25 +526,28 @@ textarea {
 
 input[type="file"] {
     padding: 10px;
-    background: var(--bg);
+    background: rgba(255, 255, 255, 0.85);
     cursor: pointer;
 }
 
 input[type="file"]::file-selector-button {
     border: none;
-    background: var(--rose);
+    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
     color: white;
-    padding: 8px 13px;
+    padding: 8px 14px;
     margin-right: 12px;
-    border-radius: 7px;
+    border-radius: 8px;
     font-family: var(--body);
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
+    box-shadow: 0 3px 10px rgba(166, 90, 86, 0.16);
+    transition: all .2s var(--ease);
 }
 
 input[type="file"]::file-selector-button:hover {
-    background: var(--rose-deep);
+    background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+    box-shadow: 0 0 14px rgba(196, 124, 120, 0.28);
 }
 
 .hint {
@@ -498,29 +559,32 @@ input[type="file"]::file-selector-button:hover {
 /* OPTIONS */
 .section-title {
     font: 600 23px var(--display);
+    color: var(--ink-deep);
     margin: 28px 0 8px;
     padding-top: 23px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--rose-blush);
 }
 
 .options-note {
-    font-size: 13px;
+    font-size: 13.5px;
     color: var(--ink-soft);
     margin-bottom: 17px;
 }
 
 .size-card {
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 16px;
     padding: 18px;
     margin-bottom: 14px;
-    background: var(--bg);
-    transition: 0.2s ease;
+    background: linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+    box-shadow: 0 4px 14px rgba(59, 39, 36, 0.04);
+    transition: all .24s var(--ease);
 }
 
 .size-card:hover {
-    border-color: #dfc2bc;
-    box-shadow: 0 5px 15px rgba(59, 39, 36, 0.04);
+    border-color: var(--line-glow);
+    box-shadow: var(--shadow), 0 0 18px rgba(196, 124, 120, 0.12);
+    transform: translateY(-2px);
 }
 
 .size-heading {
@@ -533,15 +597,16 @@ input[type="file"]::file-selector-button:hover {
 
 .size-heading h3 {
     font: 600 18px var(--display);
-    color: var(--ink);
+    color: var(--ink-deep);
 }
 
 .size-sub {
-    font-size: 11px;
+    font-size: 11.5px;
+    font-weight: 600;
     color: var(--rose-deep);
-    background: var(--bg-soft);
-    border: 1px solid var(--line);
-    padding: 5px 10px;
+    background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
+    border: 1px solid rgba(196, 124, 120, 0.28);
+    padding: 5px 11px;
     border-radius: 20px;
 }
 
@@ -554,15 +619,20 @@ input[type="file"]::file-selector-button:hover {
 .layer-choice {
     border: 1px solid var(--line);
     background: var(--surface);
-    border-radius: 11px;
+    border-radius: 12px;
     padding: 12px;
     min-width: 0;
-    transition: 0.2s ease;
+    transition: all .22s var(--ease);
+}
+
+.layer-choice:hover {
+    border-color: rgba(196, 124, 120, 0.45);
 }
 
 .layer-choice.selected {
-    border-color: var(--rose-deep);
-    background: var(--bg-soft);
+    border-color: var(--rose);
+    background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
+    box-shadow: 0 0 15px rgba(196, 124, 120, 0.16);
 }
 
 .layer-choice label {
@@ -596,8 +666,8 @@ input[type="file"]::file-selector-button:hover {
 .price-wrap span {
     position: absolute;
     left: 11px;
-    top: 9px;
-    color: var(--ink-soft);
+    top: 10px;
+    color: var(--rose-deep);
     font-weight: 700;
     font-size: 13px;
 }
@@ -615,9 +685,10 @@ input[type="file"]::file-selector-button:hover {
     align-items: center;
     margin: 18px 0 24px;
     padding: 16px;
-    border: 1px dashed var(--rose);
-    border-radius: 12px;
-    background: var(--bg-soft);
+    border: 1.5px dashed rgba(196, 124, 120, 0.55);
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
+    box-shadow: 0 0 18px rgba(196, 124, 120, 0.1);
 }
 
 .add-size-controls input {
@@ -626,33 +697,37 @@ input[type="file"]::file-selector-button:hover {
 }
 
 .add-size-button {
-    border: 0;
+    border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 999px;
-    padding: 11px 18px;
-    background: var(--rose-deep);
+    padding: 11px 20px;
+    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
     color: #fff;
     font: 700 13px var(--body);
     cursor: pointer;
-    transition: .2s ease;
+    box-shadow: 0 5px 14px rgba(166, 90, 86, 0.18);
+    transition: all .22s var(--ease);
 }
 
 .add-size-button:hover {
-    background: var(--rose-dark);
-    transform: translateY(-1px);
+    background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+    box-shadow: var(--glow-btn);
+    transform: translateY(-1.5px);
 }
 
 .size-remove {
-    border: 1px solid #e7c7c2;
-    background: #fff;
+    border: 1px solid rgba(196, 124, 120, 0.4);
+    background: rgba(255, 255, 255, 0.9);
     color: var(--rose-dark);
     border-radius: 999px;
-    padding: 5px 10px;
+    padding: 5px 11px;
     font: 600 11px var(--body);
     cursor: pointer;
+    transition: all .2s var(--ease);
 }
 
 .size-remove:hover {
     background: #f9e9e7;
+    border-color: var(--rose-deep);
 }
 
 /* CUPCAKES */
@@ -662,17 +737,23 @@ input[type="file"]::file-selector-button:hover {
     gap: 12px;
     align-items: center;
     margin-bottom: 12px;
-    padding: 13px;
+    padding: 14px;
     border: 1px solid var(--line);
-    border-radius: 11px;
-    background: var(--bg);
+    border-radius: 13px;
+    background: linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+    transition: all .22s var(--ease);
+}
+
+.cupcake-row:hover {
+    border-color: var(--line-glow);
+    box-shadow: 0 6px 16px rgba(196, 124, 120, 0.12);
 }
 
 .cupcake-row label {
     display: flex;
     align-items: center;
     margin: 0;
-    font-size: 13px;
+    font-size: 13.5px;
     cursor: pointer;
 }
 
@@ -690,19 +771,21 @@ input[type="file"]::file-selector-button:hover {
     align-items: center;
     justify-content: center;
     gap: 10px;
-    min-height: 165px;
-    padding: 22px;
+    min-height: 170px;
+    padding: 24px;
     text-align: center;
-    background: var(--bg);
-    border: 2px dashed var(--rose);
-    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, var(--bg-soft) 100%);
+    border: 2px dashed rgba(196, 124, 120, 0.55);
+    border-radius: 16px;
     overflow: hidden;
-    transition: 0.2s ease;
+    box-shadow: inset 0 0 24px rgba(249, 226, 216, 0.45);
+    transition: all .24s var(--ease);
 }
 
 .dropzone:hover {
     border-color: var(--rose-deep);
-    background: var(--bg-soft);
+    background: linear-gradient(180deg, var(--bg-soft) 0%, var(--blush-mist) 100%);
+    box-shadow: 0 0 22px rgba(196, 124, 120, 0.18);
 }
 
 .dropzone input {
@@ -712,9 +795,10 @@ input[type="file"]::file-selector-button:hover {
 .dropzone img {
     display: none;
     max-width: 100%;
-    max-height: 180px;
+    max-height: 190px;
     object-fit: contain;
-    border-radius: 10px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
 }
 
 .dropzone.has-image img {
@@ -728,44 +812,46 @@ input[type="file"]::file-selector-button:hover {
 /* BUTTON */
 .primary {
     width: 100%;
-    margin-top: 10px;
-    padding: 14px 24px;
+    margin-top: 12px;
+    padding: 15px 24px;
     font-family: var(--body);
-    font-size: 14px;
+    font-size: 14.5px;
     font-weight: 700;
     color: white;
-    background: var(--rose);
-    border: 0;
+    background: linear-gradient(135deg, var(--rose-petal) 0%, var(--rose) 48%, var(--rose-deep) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 999px;
     cursor: pointer;
-    box-shadow: 0 5px 13px rgba(166, 90, 86, 0.18);
-    transition: 0.2s ease;
+    box-shadow: 0 8px 20px rgba(166, 90, 86, 0.22);
+    transition: all .25s var(--ease);
 }
 
 .primary:hover {
-    background: var(--rose-deep);
+    background: linear-gradient(135deg, var(--rose) 0%, var(--rose-deep) 55%, var(--rose-darker) 100%);
     transform: translateY(-2px);
-    box-shadow: var(--shadow-lift);
+    box-shadow: var(--glow-btn);
 }
 
 /* MESSAGES */
 .message {
-    padding: 13px 16px;
-    margin-bottom: 20px;
-    border-radius: 10px;
-    font-size: 13px;
+    padding: 14px 18px;
+    margin-bottom: 22px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    box-shadow: var(--shadow);
+    animation: ccPanelRise .4s var(--ease) both;
 }
 
 .success {
-    background: #edf5ed;
-    color: #426c4e;
-    border: 1px solid #d7e8d8;
+    background: linear-gradient(135deg, #eef7ef, #e2f1e4);
+    color: #365f41;
+    border: 1px solid #c7e2ca;
 }
 
 .error {
-    background: #f9e9e7;
+    background: linear-gradient(135deg, #fcf0ee, #f8e2df);
     color: #963f3b;
-    border: 1px solid #efd1cd;
+    border: 1px solid #ecc9c4;
 }
 
 .hidden {
@@ -793,7 +879,7 @@ input[type="file"]::file-selector-button:hover {
     }
 
     .container {
-        padding: 28px 15px 50px;
+        padding: 28px 15px 54px;
     }
 
     h1 {
@@ -802,7 +888,7 @@ input[type="file"]::file-selector-button:hover {
 
     form {
         padding: 20px;
-        border-radius: 14px;
+        border-radius: 16px;
     }
 
     .layer-options {
@@ -817,6 +903,13 @@ input[type="file"]::file-selector-button:hover {
     .size-heading {
         align-items: flex-start;
         flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition-duration: .01ms !important;
     }
 }
 
@@ -1338,71 +1431,54 @@ function buildCupcakes() {
 
 }
 
-function buildOptions() {
+function renderOptions() {
 
     container.innerHTML = '';
 
-    if (category.value === 'Cupcakes') {
+    const val = category.value;
 
+    if (!val) {
+        help.textContent =
+            'Select a cake category first to see the available size, layer, or pack options.';
+        return;
+    }
+
+    if (val === 'Cupcakes') {
         buildCupcakes();
-
-    } else if (category.value === 'Bento Cake') {
-
+    } else if (val === 'Bento Cake') {
         buildBento();
-
-    } else if (category.value) {
-
-        help.textContent =
-            'Select only the layer options offered for each cake size. You do not need to enter prices for unselected layers.';
-
-        buildRegular();
-
     } else {
-
-        help.textContent =
-            'Select a category first to display its available options.';
-
+        buildRegular();
     }
 
 }
 
-category.addEventListener('change', buildOptions);
+category.addEventListener('change', renderOptions);
+renderOptions();
 
-buildOptions();
-
-/* IMAGE PREVIEW */
-const fileInput = document.getElementById('image');
+const imageInput = document.getElementById('image');
+const dropzone = document.getElementById('dropzone');
 const preview = document.getElementById('preview');
-const zone = document.getElementById('dropzone');
 
-let previewUrl = null;
+imageInput.addEventListener('change', () => {
+    const file = imageInput.files && imageInput.files[0];
 
-fileInput.addEventListener('change', () => {
-
-    const file = fileInput.files[0];
-
-    if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-        previewUrl = null;
-    }
-
-    if (file && file.type.startsWith('image/')) {
-
-        previewUrl = URL.createObjectURL(file);
-        preview.src = previewUrl;
-
-        zone.classList.add('has-image');
-
-    } else {
-
+    if (!file) {
         preview.removeAttribute('src');
-        zone.classList.remove('has-image');
-
+        dropzone.classList.remove('has-image');
+        return;
     }
 
+    const reader = new FileReader();
+    reader.onload = event => {
+        preview.src = event.target.result;
+        dropzone.classList.add('has-image');
+    };
+    reader.readAsDataURL(file);
 });
 
 </script>
 
 </body>
+
 </html>

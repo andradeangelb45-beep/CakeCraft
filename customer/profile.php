@@ -247,22 +247,43 @@ $joined_date = !empty($customer["created_at"])
             --bg: #fffaf7;
             --bg-soft: #f7eeea;
             --bg-tint: #f4e5df;
+            --blush-mist: #f9e2d8;
+            --rose-blush: #ecd4cb;
+            --rose-petal: #d89792;
             --surface: #ffffff;
+            --surface-warm: #fff6f2;
             --ink: #3b2724;
+            --ink-deep: #2a1a17;
             --ink-soft: #6f5d57;
             --rose: #c47c78;
             --rose-deep: #a65a56;
             --rose-darker: #8c4845;
             --craft-color: #a65a56;
             --line: #efe0da;
+            --line-soft: #f5e8e2;
             --line-strong: #dfcec7;
+            --line-glow: rgba(196, 124, 120, 0.45);
+            --glow-card: 0 18px 42px rgba(59, 39, 36, 0.11), 0 0 26px rgba(196, 124, 120, 0.18);
+            --glow-btn: 0 12px 26px rgba(166, 90, 86, 0.32), 0 0 18px rgba(216, 151, 146, 0.35);
+            --glow-focus: 0 0 0 3.5px rgba(196, 124, 120, 0.24), 0 6px 16px rgba(166, 90, 86, 0.15);
             --font-body: 'DM Sans', system-ui, sans-serif;
             --font-display: 'Playfair Display', Georgia, serif;
             --gutter: max(6%, calc((100vw - 1180px) / 2));
-            --radius: 14px;
-            --shadow: 0 6px 24px rgba(73, 48, 45, 0.08);
+            --radius: 18px;
+            --shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
             --shadow-hover: 0 14px 34px rgba(73, 48, 45, 0.14);
-            --ease: cubic-bezier(.2, .7, .2, 1);
+            --ease: cubic-bezier(.22, .7, .2, 1);
+        }
+
+        @keyframes ccPanelRise {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         *, *::before, *::after {
@@ -280,7 +301,10 @@ $joined_date = !empty($customer["created_at"])
             display: flex;
             flex-direction: column;
             color: var(--ink);
-            background: var(--bg);
+            background:
+                radial-gradient(circle at 12% 10%, rgba(249, 226, 216, 0.55), transparent 38%),
+                radial-gradient(circle at 88% 18%, rgba(216, 151, 146, 0.14), transparent 42%),
+                var(--bg);
             font-family: var(--font-body);
             font-size: 16px;
             line-height: 1.6;
@@ -288,7 +312,7 @@ $joined_date = !empty($customer["created_at"])
         }
 
         h1, h2, h3, h4 {
-            color: var(--ink);
+            color: var(--ink-deep);
             font-family: var(--font-display);
         }
 
@@ -297,9 +321,9 @@ $joined_date = !empty($customer["created_at"])
         }
 
         :focus-visible {
-            outline: 3px solid var(--rose);
-            outline-offset: 3px;
-            border-radius: 4px;
+            outline: none;
+            box-shadow: var(--glow-focus);
+            border-radius: 6px;
         }
 
         /* NAVIGATION */
@@ -308,11 +332,11 @@ $joined_date = !empty($customer["created_at"])
             top: 0;
             z-index: 100;
             width: 100%;
-            background: rgba(255, 250, 247, 0.96);
-            border-bottom: 1px solid var(--line);
-            box-shadow: 0 2px 14px rgba(59, 39, 36, 0.05);
-            -webkit-backdrop-filter: blur(10px);
-            backdrop-filter: blur(10px);
+            background: rgba(255, 250, 247, 0.88);
+            border-bottom: 1px solid rgba(236, 212, 203, 0.85);
+            box-shadow: 0 6px 24px rgba(59, 39, 36, 0.05);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            backdrop-filter: blur(14px) saturate(135%);
         }
 
         .nav-container {
@@ -332,23 +356,36 @@ $joined_date = !empty($customer["created_at"])
             align-items: center;
             gap: 10px;
             text-decoration: none;
-            color: var(--ink);
+            color: var(--ink-deep);
             line-height: 1;
             white-space: nowrap;
             flex: none;
+            transition: transform 0.24s var(--ease);
+        }
+
+        .brand-mark:hover {
+            transform: translateY(-1px);
         }
 
         .brand-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: var(--bg-soft);
-            border: 1px solid var(--line);
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: linear-gradient(145deg, #ffffff, var(--blush-mist));
+            border: 1px solid rgba(196, 124, 120, 0.3);
             color: var(--craft-color);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+            transition: all 0.24s var(--ease);
+        }
+
+        .brand-mark:hover .brand-icon {
+            border-color: var(--rose);
+            box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
+            transform: scale(1.04);
         }
 
         .brand-icon svg {
@@ -357,11 +394,11 @@ $joined_date = !empty($customer["created_at"])
         }
 
         .logo {
-            color: var(--ink);
+            color: var(--ink-deep);
             font-family: var(--font-display);
             font-size: 28px;
             font-weight: 800;
-            letter-spacing: -0.01em;
+            letter-spacing: -0.015em;
         }
 
         .logo span.brand-craft {
@@ -413,12 +450,14 @@ $joined_date = !empty($customer["created_at"])
 
         .nav-links a.logout {
             padding: 9px 20px;
-            border: 1.5px solid var(--rose-deep);
+            border: 1.5px solid rgba(196, 124, 120, 0.55);
             border-radius: 999px;
+            background: rgba(255, 255, 255, 0.82);
             color: var(--rose-deep);
             font-size: 14px;
             font-weight: 600;
-            transition: color 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease);
+            box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04);
+            transition: all 0.22s var(--ease);
         }
 
         .nav-links a.logout::after {
@@ -427,8 +466,10 @@ $joined_date = !empty($customer["created_at"])
 
         .nav-links a.logout:hover {
             color: #ffffff;
-            background: var(--rose-deep);
+            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
             border-color: var(--rose-deep);
+            box-shadow: var(--glow-btn);
+            transform: translateY(-1px);
         }
 
         /* MAIN CONTAINER */
@@ -443,6 +484,14 @@ $joined_date = !empty($customer["created_at"])
         /* PAGE HEADING */
         .page-heading {
             margin-bottom: 28px;
+            padding: 28px 32px;
+            border-radius: var(--radius);
+            background:
+                radial-gradient(circle at 88% 25%, rgba(249, 226, 216, 0.85), transparent 55%),
+                linear-gradient(180deg, var(--bg-soft) 0%, rgba(244, 229, 223, 0.55) 100%);
+            border: 1px solid var(--rose-blush);
+            box-shadow: var(--shadow);
+            animation: ccPanelRise 0.45s var(--ease) both;
         }
 
         .page-heading h1 {
@@ -451,7 +500,7 @@ $joined_date = !empty($customer["created_at"])
             font-size: clamp(2rem, 4.4vw, 2.6rem);
             font-weight: 700;
             line-height: 1.2;
-            letter-spacing: -0.01em;
+            letter-spacing: -0.015em;
         }
 
         .page-heading p {
@@ -464,9 +513,10 @@ $joined_date = !empty($customer["created_at"])
         .message {
             margin-bottom: 25px;
             padding: 15px 18px;
-            border-radius: 10px;
+            border-radius: 12px;
             font-size: 14px;
             line-height: 1.6;
+            box-shadow: 0 4px 14px rgba(59, 39, 36, 0.05);
         }
 
         .message.success {
@@ -495,10 +545,17 @@ $joined_date = !empty($customer["created_at"])
         .profile-sidebar {
             padding: 30px 24px;
             text-align: center;
-            background: var(--surface);
+            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
             border: 1px solid var(--line);
             border-radius: var(--radius);
-            box-shadow: var(--shadow);
+            box-shadow: var(--shadow), 0 0 20px rgba(196, 124, 120, 0.06);
+            animation: ccPanelRise 0.5s var(--ease) both;
+            transition: border-color 0.28s var(--ease), box-shadow 0.28s var(--ease);
+        }
+
+        .profile-sidebar:hover {
+            border-color: var(--line-glow);
+            box-shadow: var(--glow-card);
         }
 
         .avatar {
@@ -508,18 +565,19 @@ $joined_date = !empty($customer["created_at"])
             width: 100px;
             height: 100px;
             margin: 0 auto 18px;
-            border: 5px solid var(--bg);
+            border: 4px solid var(--rose-blush);
             border-radius: 50%;
             color: var(--rose-deep);
-            background: var(--bg-soft);
+            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
             font-family: var(--font-display);
             font-size: 38px;
             font-weight: 700;
+            box-shadow: 0 8px 20px rgba(166, 90, 86, 0.14), 0 0 18px rgba(196, 124, 120, 0.18);
         }
 
         .profile-sidebar h2 {
             margin-bottom: 8px;
-            color: var(--ink);
+            color: var(--ink-deep);
             font-family: var(--font-display);
             font-size: 21px;
             font-weight: 700;
@@ -537,7 +595,7 @@ $joined_date = !empty($customer["created_at"])
         .profile-divider {
             height: 1px;
             margin: 25px 0;
-            background: var(--line);
+            background: var(--rose-blush);
         }
 
         .profile-details {
@@ -554,8 +612,8 @@ $joined_date = !empty($customer["created_at"])
 
         .detail-label {
             margin-bottom: 7px;
-            color: var(--ink-soft);
-            opacity: 0.85;
+            color: var(--rose-deep);
+            opacity: 0.9;
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 1px;
@@ -563,8 +621,9 @@ $joined_date = !empty($customer["created_at"])
         }
 
         .detail-value {
-            color: var(--ink-soft);
+            color: var(--ink);
             font-size: 14px;
+            font-weight: 500;
             line-height: 1.6;
             overflow-wrap: anywhere;
         }
@@ -580,15 +639,17 @@ $joined_date = !empty($customer["created_at"])
         /* CARDS */
         .content-card {
             overflow: hidden;
-            background: var(--surface);
+            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
             border: 1px solid var(--line);
             border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            transition: box-shadow 0.25s var(--ease);
+            box-shadow: var(--shadow), 0 0 20px rgba(196, 124, 120, 0.06);
+            animation: ccPanelRise 0.55s var(--ease) both;
+            transition: border-color 0.28s var(--ease), box-shadow 0.28s var(--ease);
         }
 
         .content-card:hover {
-            box-shadow: var(--shadow-hover);
+            border-color: var(--line-glow);
+            box-shadow: var(--glow-card);
         }
 
         .card-header {
@@ -596,8 +657,8 @@ $joined_date = !empty($customer["created_at"])
             align-items: center;
             gap: 14px;
             padding: 23px 27px;
-            border-bottom: 1px solid var(--line);
-            background: var(--bg);
+            border-bottom: 1px solid var(--rose-blush);
+            background: linear-gradient(135deg, var(--bg-soft), rgba(249, 226, 216, 0.45));
         }
 
         .header-icon {
@@ -608,18 +669,20 @@ $joined_date = !empty($customer["created_at"])
             width: 43px;
             height: 43px;
             border-radius: 12px;
+            border: 1px solid var(--rose-blush);
             color: var(--rose-deep);
-            background: var(--bg-soft);
+            background: linear-gradient(145deg, #ffffff, var(--blush-mist));
             font-size: 21px;
+            box-shadow: 0 3px 10px rgba(166, 90, 86, 0.08);
         }
 
         .header-icon.password-icon {
-            background: var(--bg-tint);
+            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
         }
 
         .header-title h2 {
             margin-bottom: 5px;
-            color: var(--ink);
+            color: var(--ink-deep);
             font-family: var(--font-display);
             font-size: 19px;
             font-weight: 700;
@@ -655,7 +718,7 @@ $joined_date = !empty($customer["created_at"])
 
         .form-group label {
             margin-bottom: 9px;
-            color: var(--ink);
+            color: var(--ink-deep);
             font-size: 14px;
             font-weight: 600;
         }
@@ -663,19 +726,26 @@ $joined_date = !empty($customer["created_at"])
         .form-group input {
             width: 100%;
             padding: 13px 14px;
-            border: 1px solid var(--line-strong);
-            border-radius: 10px;
+            border: 1.5px solid var(--line-strong);
+            border-radius: 12px;
             outline: none;
             color: var(--ink);
-            background: var(--surface);
+            background: rgba(255, 255, 255, 0.92);
             font-family: var(--font-body);
             font-size: 15px;
-            transition: border-color 0.2s, box-shadow 0.2s;
+            box-shadow: inset 0 1px 2px rgba(59, 39, 36, 0.03);
+            transition: border-color 0.22s var(--ease), box-shadow 0.22s var(--ease), background 0.22s var(--ease);
+        }
+
+        .form-group input:hover {
+            border-color: var(--rose);
+            background: var(--surface);
         }
 
         .form-group input:focus {
-            border-color: var(--rose);
-            box-shadow: 0 0 0 3px rgba(196, 124, 120, 0.16);
+            border-color: var(--rose-deep);
+            background: var(--surface);
+            box-shadow: var(--glow-focus);
         }
 
         .form-group input::placeholder {
@@ -696,27 +766,32 @@ $joined_date = !empty($customer["created_at"])
             justify-content: flex-end;
             margin-top: 25px;
             padding-top: 22px;
-            border-top: 1px solid var(--line);
+            border-top: 1px solid var(--rose-blush);
         }
 
         .save-button {
             padding: 13px 25px;
-            border: 1.5px solid var(--rose-deep);
+            border: 1px solid rgba(255, 255, 255, 0.25);
             border-radius: 999px;
             color: #ffffff;
-            background: var(--rose-deep);
+            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
             font-family: var(--font-body);
             font-size: 14px;
             font-weight: 700;
             cursor: pointer;
-            transition: background 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+            box-shadow: 0 8px 20px rgba(166, 90, 86, 0.24);
+            transition: background 0.22s var(--ease), border-color 0.22s var(--ease), transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
         }
 
         .save-button:hover {
-            background: var(--rose-darker);
-            border-color: var(--rose-darker);
-            transform: translateY(-1px);
-            box-shadow: 0 8px 20px rgba(166, 90, 86, 0.2);
+            background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+            border-color: rgba(255, 255, 255, 0.35);
+            transform: translateY(-1.5px);
+            box-shadow: var(--glow-btn);
+        }
+
+        .save-button:active {
+            transform: translateY(0);
         }
 
         /* PASSWORD SECTION */
@@ -732,26 +807,32 @@ $joined_date = !empty($customer["created_at"])
             align-items: center;
             gap: 8px;
             margin-top: 28px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid var(--rose-blush);
             color: var(--rose-deep);
             font-size: 14px;
             font-weight: 700;
             text-decoration: none;
-            transition: color 0.2s;
+            box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
+            transition: all 0.22s var(--ease);
         }
 
         .back-link:hover {
+            background: var(--blush-mist);
             color: var(--rose-darker);
-            text-decoration: underline;
-            text-underline-offset: 3px;
+            border-color: var(--rose);
+            transform: translateX(-2px);
         }
 
         /* FOOTER */
         footer {
             margin-top: 45px;
             padding: 28px 20px;
-            border-top: 1px solid var(--line);
+            border-top: 1px solid var(--rose-blush);
             color: var(--ink-soft);
-            background: var(--bg-soft);
+            background: linear-gradient(180deg, var(--bg-soft) 0%, rgba(244, 229, 223, 0.55) 100%);
             font-size: 13px;
             text-align: center;
         }
@@ -796,6 +877,10 @@ $joined_date = !empty($customer["created_at"])
 
             .main-container {
                 padding: 36px 6% 52px;
+            }
+
+            .page-heading {
+                padding: 22px 20px;
             }
         }
 
@@ -864,6 +949,7 @@ $joined_date = !empty($customer["created_at"])
             *,
             *::before,
             *::after {
+                animation: none !important;
                 transition-duration: 0.01ms !important;
             }
         }
@@ -1073,10 +1159,13 @@ $joined_date = !empty($customer["created_at"])
                     </form>
                 </div>
             </section>
+
         </div>
+
     </div>
 
     <a href="dashboard.php" class="back-link">← Back to Dashboard</a>
+
 </main>
 
 <footer>

@@ -524,7 +524,7 @@ if ($payment_result) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/brand-system.css">
 
 <style>
@@ -532,8 +532,14 @@ if ($payment_result) {
 :root {
     --bg: #fffaf7;
     --bg-soft: #f7eeea;
+    --bg-tint: #f4e5df;
+    --blush-mist: #f9e2d8;
+    --rose-blush: #ecd4cb;
+    --rose-petal: #d89792;
     --surface: #ffffff;
+    --surface-warm: #fff6f2;
     --ink: #3b2724;
+    --ink-deep: #2a1a17;
     --ink-soft: #6f5d57;
     --rose: #c47c78;
     --rose-deep: #a65a56;
@@ -541,31 +547,73 @@ if ($payment_result) {
     --craft-color: #a65a56;
     --line: #efe0da;
     --line-strong: #e0cbc3;
-    --body: 'DM Sans', sans-serif;
-    --display: 'Playfair Display', Georgia, serif;
+    --line-glow: rgba(196, 124, 120, 0.45);
+    --glow-card: 0 18px 42px rgba(59, 39, 36, 0.11), 0 0 26px rgba(196, 124, 120, 0.18);
+    --glow-btn: 0 12px 26px rgba(166, 90, 86, 0.32), 0 0 18px rgba(216, 151, 146, 0.35);
+    --glow-focus: 0 0 0 3.5px rgba(196, 124, 120, 0.24), 0 6px 16px rgba(166, 90, 86, 0.15);
+    --font-body: 'DM Sans', system-ui, sans-serif;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
+    --ease: cubic-bezier(.22, .7, .2, 1);
 }
 
-* {
+@keyframes ccPanelRise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+*, *::before, *::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: var(--body);
 }
 
 body {
-    background: var(--bg);
+    font-family: var(--font-body);
+    background:
+        radial-gradient(circle at 12% 10%, rgba(249, 226, 216, 0.55), transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(216, 151, 146, 0.14), transparent 42%),
+        var(--bg);
     color: var(--ink);
     min-height: 100vh;
     line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    color: var(--ink-deep);
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+:focus-visible {
+    outline: none;
+    box-shadow: var(--glow-focus);
+    border-radius: 6px;
 }
 
 header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 16px 6%;
-    background: rgba(255,250,247,.95);
-    border-bottom: 1px solid var(--line);
+    padding: 15px 6%;
+    background: rgba(255, 250, 247, .88);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+    backdrop-filter: blur(14px) saturate(135%);
+    border-bottom: 1px solid rgba(236, 212, 203, 0.85);
+    box-shadow: 0 6px 24px rgba(59, 39, 36, 0.05);
 }
 
 .brand-mark {
@@ -573,22 +621,35 @@ header {
     align-items: center;
     gap: 10px;
     text-decoration: none;
-    color: var(--ink);
+    color: var(--ink-deep);
     line-height: 1;
     white-space: nowrap;
+    transition: transform .24s var(--ease);
+}
+
+.brand-mark:hover {
+    transform: translateY(-1px);
 }
 
 .brand-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: var(--bg-soft);
-    border: 1px solid var(--line);
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #ffffff, var(--blush-mist));
+    border: 1px solid rgba(196, 124, 120, 0.3);
     color: var(--craft-color);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+    transition: all .24s var(--ease);
+}
+
+.brand-mark:hover .brand-icon {
+    border-color: var(--rose);
+    box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
+    transform: scale(1.04);
 }
 
 .brand-icon svg {
@@ -597,34 +658,62 @@ header {
 }
 
 .logo {
-    font-family: var(--display);
+    font-family: var(--font-display);
     font-size: 28px;
-    font-weight: 700;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: var(--ink-deep);
 }
 
 .logo span.brand-craft {
     color: var(--craft-color);
 }
 
-header a {
+header > a:not(.brand-mark) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid var(--rose-blush);
     text-decoration: none;
-    color: var(--ink);
+    color: var(--ink-deep);
+    font-size: 14px;
     font-weight: 600;
+    box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
+    transition: all .22s var(--ease);
+}
+
+header > a:not(.brand-mark):hover {
+    background: var(--blush-mist);
+    color: var(--rose-darker);
+    border-color: var(--rose);
+    box-shadow: 0 0 14px rgba(196, 124, 120, 0.2);
+    transform: translateY(-1px);
 }
 
 .page-heading {
     padding: 40px 6%;
-    background: var(--bg-soft);
-    border-bottom: 1px solid var(--line);
+    background:
+        radial-gradient(circle at 85% 25%, rgba(249, 226, 216, 0.85), transparent 52%),
+        linear-gradient(180deg, var(--bg-soft) 0%, rgba(244, 229, 223, 0.55) 100%);
+    border-bottom: 1px solid var(--rose-blush);
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.7);
 }
 
 .page-heading h1 {
-    font-family: var(--display);
+    font-family: var(--font-display);
     font-size: clamp(30px, 4vw, 42px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    animation: ccPanelRise .45s var(--ease) both;
 }
 
 .page-heading p {
     color: var(--ink-soft);
+    animation: ccPanelRise .55s var(--ease) both;
 }
 
 .container {
@@ -634,18 +723,28 @@ header a {
 }
 
 .card {
-    background: white;
+    background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
     border: 1px solid var(--line);
-    border-radius: 16px;
+    border-radius: 18px;
     padding: 28px;
     margin-bottom: 22px;
-    box-shadow: 0 6px 24px rgba(73,48,45,.06);
+    box-shadow: var(--shadow), 0 0 20px rgba(196, 124, 120, 0.06);
+    animation: ccPanelRise .55s var(--ease) both;
+    transition: border-color .28s var(--ease), box-shadow .28s var(--ease);
+}
+
+.card:hover {
+    border-color: var(--line-glow);
+    box-shadow: var(--glow-card);
 }
 
 .card h2 {
-    font-family: var(--display);
+    font-family: var(--font-display);
     font-size: 24px;
+    font-weight: 700;
     margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rose-blush);
 }
 
 .order-info {
@@ -654,7 +753,7 @@ header a {
     gap: 15px;
     flex-wrap: wrap;
     padding-bottom: 18px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--rose-blush);
     margin-bottom: 18px;
 }
 
@@ -663,11 +762,17 @@ header a {
     font-size: 14px;
 }
 
+.order-info strong {
+    color: var(--ink-deep);
+}
+
 .amount-box {
-    background: var(--bg-soft);
+    background: linear-gradient(135deg, var(--bg-soft), rgba(249, 226, 216, 0.65));
+    border: 1px solid var(--rose-blush);
     padding: 20px;
-    border-radius: 12px;
+    border-radius: 14px;
     margin-top: 20px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .amount-box .label {
@@ -676,7 +781,7 @@ header a {
 }
 
 .amount {
-    font-family: var(--display);
+    font-family: var(--font-display);
     font-size: 36px;
     font-weight: 700;
     color: var(--rose-deep);
@@ -687,14 +792,15 @@ header a {
     max-width: 320px;
     min-height: 320px;
     margin: 20px auto;
-    border: 2px dashed var(--line-strong);
+    border: 2px dashed rgba(196, 124, 120, 0.6);
     border-radius: 16px;
-    background: #fffaf7;
+    background: linear-gradient(145deg, var(--bg), var(--blush-mist));
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
     padding: 20px;
+    box-shadow: 0 6px 20px rgba(59, 39, 36, 0.05);
 }
 
 .qr-placeholder-inner {
@@ -708,17 +814,20 @@ header a {
     width: 90px;
     height: 90px;
     border: 5px solid var(--rose);
-    border-radius: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.85);
     display: flex;
     justify-content: center;
     align-items: center;
     font-size: 35px;
     color: var(--rose-deep);
     font-weight: 700;
+    box-shadow: 0 0 18px rgba(196, 124, 120, 0.2);
 }
 
 .qr-placeholder strong {
     font-size: 17px;
+    color: var(--ink-deep);
 }
 
 .qr-placeholder p {
@@ -752,21 +861,33 @@ header a {
     display: block;
     margin-bottom: 8px;
     font-weight: 600;
+    color: var(--ink-deep);
 }
 
 .form-group input[type="text"],
 .form-group input[type="file"] {
     width: 100%;
     padding: 13px 15px;
-    border: 1px solid var(--line-strong);
-    border-radius: 10px;
-    background: white;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.92);
     font-size: 15px;
+    color: var(--ink);
+    box-shadow: inset 0 1px 2px rgba(59, 39, 36, 0.03);
+    transition: border-color .22s var(--ease), box-shadow .22s var(--ease), background .22s var(--ease);
+}
+
+.form-group input[type="text"]:hover,
+.form-group input[type="file"]:hover {
+    border-color: var(--rose);
+    background: var(--surface);
 }
 
 .form-group input:focus {
-    outline: 2px solid var(--rose);
-    outline-offset: 2px;
+    outline: none;
+    background: var(--surface);
+    border-color: var(--rose-deep);
+    box-shadow: var(--glow-focus);
 }
 
 .hint {
@@ -783,58 +904,87 @@ header a {
     object-fit: contain;
     margin-top: 15px;
     border-radius: 12px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--rose-blush);
+    background: var(--bg-soft);
+    box-shadow: 0 6px 18px rgba(59, 39, 36, 0.08);
 }
 
 .btn {
     display: inline-block;
     width: 100%;
-    border: none;
+    border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 999px;
     padding: 14px 22px;
-    background: var(--rose-deep);
+    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
     color: white;
     font-size: 15px;
     font-weight: 700;
     cursor: pointer;
     text-decoration: none;
     text-align: center;
-    transition: .2s;
+    box-shadow: 0 8px 20px rgba(166, 90, 86, 0.25);
+    transition: background .22s var(--ease), transform .22s var(--ease), box-shadow .22s var(--ease);
 }
 
 .btn:hover {
-    background: var(--rose-darker);
+    background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+    transform: translateY(-1.5px);
+    box-shadow: var(--glow-btn);
+}
+
+.btn:active {
+    transform: translateY(0);
 }
 
 .btn:disabled {
     opacity: .6;
     cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
 .back-btn {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid var(--rose-blush);
     text-decoration: none;
     color: var(--rose-deep);
     font-weight: 600;
     margin-top: 18px;
+    box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
+    transition: all .22s var(--ease);
+}
+
+.back-btn:hover {
+    background: var(--blush-mist);
+    color: var(--rose-darker);
+    border-color: var(--rose);
+    transform: translateX(-2px);
 }
 
 .alert {
     padding: 15px 18px;
-    border-radius: 10px;
+    border-radius: 12px;
     margin-bottom: 20px;
     font-size: 14px;
+    box-shadow: 0 4px 14px rgba(59, 39, 36, 0.05);
 }
 
 .alert.error {
     background: #fdecea;
     border: 1px solid #f3c7c2;
+    border-left: 4px solid #9b1c1c;
     color: #9b1c1c;
 }
 
 .alert.success {
     background: #e8f6ec;
     border: 1px solid #bfe3cb;
+    border-left: 4px solid #17602f;
     color: #17602f;
 }
 
@@ -867,10 +1017,11 @@ header a {
 }
 
 .rejection {
-    padding: 13px;
+    padding: 13px 15px;
     background: #fdecea;
     color: #9b1c1c;
     border: 1px solid #f3c7c2;
+    border-left: 4px solid #9b1c1c;
     border-radius: 10px;
     margin: 15px 0;
 }
@@ -897,6 +1048,13 @@ header a {
         min-height: 260px;
     }
 
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 </style>

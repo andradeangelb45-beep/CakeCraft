@@ -422,14 +422,24 @@ function display_order_details(array $row, $is_custom = false) {
     --bg: #fffaf7;
     --bg-soft: #f7eeea;
     --bg-tint: #f4e5df;
+    --blush-mist: #f9e2d8;
+    --rose-blush: #ecd4cb;
+    --rose-petal: #d89792;
     --surface: #ffffff;
+    --surface-warm: #fff6f2;
     --ink: #3b2724;
+    --ink-deep: #2a1a17;
     --ink-soft: #6f5d57;
     --rose: #c47c78;
     --rose-deep: #a65a56;
     --rose-darker: #8c4845;
     --craft-color: #a65a56;
     --line: #efe0da;
+    --line-soft: #f5e8e2;
+    --line-glow: rgba(196, 124, 120, 0.45);
+    --glow-card: 0 16px 36px rgba(59, 39, 36, 0.1), 0 0 22px rgba(196, 124, 120, 0.18);
+    --glow-btn: 0 10px 24px rgba(166, 90, 86, 0.25), 0 0 18px rgba(216, 151, 146, 0.32);
+    --glow-focus: 0 0 0 3px rgba(196, 124, 120, 0.2), 0 6px 16px rgba(166, 90, 86, 0.14);
     --brand-cream: #fffaf7;
     --brand-blush: #f7eeea;
     --brand-tint: #f4e5df;
@@ -439,12 +449,23 @@ function display_order_details(array $row, $is_custom = false) {
     --brand-muted: #6f5d57;
     --brand-line: #efe0da;
     --brand-white: #ffffff;
-    --brand-green: #426c4e;
+    --brand-green: #365f41;
     --brand-green-bg: #edf5ed;
     --brand-red: #963f3b;
     --brand-red-bg: #f9e9e7;
-    --brand-shadow: 0 6px 24px rgba(73, 48, 45, 0.08);
-    --ease: cubic-bezier(.2, .7, .2, 1);
+    --brand-shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
+    --ease: cubic-bezier(.22, .7, .2, 1);
+}
+
+@keyframes ccPanelRise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -452,7 +473,10 @@ function display_order_details(array $row, $is_custom = false) {
 body {
     margin: 0;
     min-height: 100vh;
-    background: var(--bg);
+    background:
+        radial-gradient(circle at 12% 10%, rgba(249, 226, 216, 0.55), transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(216, 151, 146, 0.14), transparent 42%),
+        var(--bg);
     color: var(--ink);
     font-family: 'DM Sans', system-ui, sans-serif;
     font-size: 16px;
@@ -461,9 +485,9 @@ body {
 }
 
 :focus-visible {
-    outline: 3px solid var(--rose);
-    outline-offset: 3px;
-    border-radius: 4px;
+    outline: none;
+    box-shadow: var(--glow-focus);
+    border-radius: 6px;
 }
 
 header {
@@ -476,10 +500,11 @@ header {
     gap: 18px;
     flex-wrap: wrap;
     padding: 14px 5%;
-    background: rgba(255, 250, 247, 0.96);
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 2px 14px rgba(59, 39, 36, 0.05);
-    backdrop-filter: blur(12px);
+    background: rgba(255, 250, 247, 0.86);
+    border-bottom: 1px solid rgba(236, 212, 203, 0.85);
+    box-shadow: 0 6px 24px rgba(59, 39, 36, 0.05);
+    backdrop-filter: blur(14px) saturate(135%);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
 }
 
 .brand-wrap {
@@ -492,25 +517,36 @@ header {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    color: var(--ink);
+    color: var(--ink-deep);
     font-family: 'Playfair Display', Georgia, serif;
     font-size: 24px;
     font-weight: 800;
     line-height: 1;
     text-decoration: none;
+    transition: transform .26s var(--ease);
 }
 
+.brand:hover { transform: translateY(-1px); }
+
 .brand-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: var(--bg-soft);
-    border: 1px solid var(--line);
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #ffffff, var(--blush-mist));
+    border: 1px solid rgba(196, 124, 120, 0.3);
     color: var(--craft-color);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+    transition: all .26s var(--ease);
+}
+
+.brand:hover .brand-icon {
+    border-color: var(--rose);
+    box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
+    transform: scale(1.04);
 }
 
 .brand-icon svg {
@@ -523,15 +559,16 @@ header {
 .admin-badge {
     display: inline-flex;
     align-items: center;
-    padding: 4px 10px;
-    border: 1px solid var(--line);
+    padding: 4px 11px;
+    border: 1px solid rgba(196, 124, 120, 0.35);
     border-radius: 999px;
-    background: var(--bg-soft);
+    background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
     color: var(--rose-deep);
     font-family: 'DM Sans', system-ui, sans-serif;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
+    box-shadow: 0 2px 10px rgba(166, 90, 86, 0.08);
 }
 
 .header-links {
@@ -546,32 +583,36 @@ header {
     align-items: center;
     justify-content: center;
     min-height: 40px;
-    padding: 8px 16px;
-    border: 1.5px solid var(--rose);
+    padding: 8px 18px;
+    border: 1.5px solid rgba(196, 124, 120, 0.55);
     border-radius: 999px;
     color: var(--ink);
-    background: transparent;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(8px);
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
-    transition: background .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease);
+    box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04);
+    transition: all .24s var(--ease);
 }
 
 .header-links a:hover {
-    border-color: var(--rose-deep);
-    background: var(--bg-soft);
-    color: var(--rose-deep);
+    border-color: var(--rose);
+    background: var(--blush-mist);
+    color: var(--rose-darker);
+    box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
+    transform: translateY(-1px);
 }
 
 main {
     width: min(1200px, 92%);
-    margin: 34px auto 48px;
+    margin: 34px auto 52px;
 }
 
 .page-heading { margin-bottom: 24px; }
 
 h1, .section-title {
-    color: var(--ink);
+    color: var(--ink-deep);
     font-family: 'Playfair Display', Georgia, serif;
     font-weight: 700;
 }
@@ -586,54 +627,65 @@ h1 {
     max-width: 760px;
     margin: 0;
     color: var(--ink-soft);
-    font-size: 14px;
+    font-size: 14.5px;
 }
 
 .notice {
     margin: 0 0 20px;
-    padding: 12px 15px;
-    border: 1px solid #d7e8d8;
-    border-radius: 10px;
-    background: var(--brand-green-bg);
+    padding: 13px 16px;
+    border: 1px solid #c7e2ca;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #eef7ef, #e2f1e4);
     color: var(--brand-green);
     font-size: 14px;
     font-weight: 600;
+    box-shadow: var(--brand-shadow);
+    animation: ccPanelRise .4s var(--ease) both;
 }
 
 .notice.error {
-    border-color: #efd1cd;
-    background: var(--brand-red-bg);
+    border-color: #ecc9c4;
+    background: linear-gradient(135deg, #fcf0ee, #f8e2df);
     color: var(--brand-red);
 }
 
 .stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 15px;
-    margin-bottom: 22px;
+    gap: 16px;
+    margin-bottom: 24px;
 }
 
 .stat {
     min-width: 0;
-    padding: 19px 20px;
+    padding: 20px 22px;
     border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--surface);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
     box-shadow: var(--brand-shadow);
+    animation: ccPanelRise .5s var(--ease) both;
+    transition: transform .26s var(--ease), box-shadow .26s var(--ease), border-color .26s var(--ease);
+}
+
+.stat:hover {
+    transform: translateY(-3px);
+    border-color: var(--line-glow);
+    box-shadow: var(--glow-card);
 }
 
 .stat .label {
     color: var(--ink-soft);
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
 }
 
 .stat .number {
     margin-top: 4px;
     color: var(--rose-deep);
-    font-size: 28px;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 30px;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.25;
     font-variant-numeric: tabular-nums;
 }
 
@@ -641,33 +693,34 @@ h1 {
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
-    margin-bottom: 27px;
-    padding: 14px;
+    margin-bottom: 28px;
+    padding: 15px;
     border: 1px solid var(--line);
-    border-radius: 13px;
-    background: var(--surface);
-    box-shadow: var(--brand-shadow);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--brand-shadow), 0 0 18px rgba(196, 124, 120, 0.08);
 }
 
 .toolbar input {
     flex: 1;
     min-width: 220px;
     min-height: 43px;
-    padding: 10px 13px;
+    padding: 10px 14px;
     border: 1px solid var(--line);
-    border-radius: 9px;
+    border-radius: 11px;
     outline: none;
-    background: var(--bg);
+    background: rgba(255, 255, 255, 0.85);
     color: var(--ink);
     font: inherit;
     font-size: 14px;
-    transition: border-color .2s ease, box-shadow .2s ease;
+    transition: all .22s var(--ease);
 }
 
 .toolbar input:focus {
-    border-color: var(--rose-deep);
+    border-color: var(--rose);
     background: var(--surface);
-    box-shadow: 0 0 0 3px rgba(196, 124, 120, 0.16);
+    box-shadow: var(--glow-focus);
 }
 
 .btn {
@@ -675,7 +728,7 @@ h1 {
     align-items: center;
     justify-content: center;
     min-height: 40px;
-    padding: 9px 16px;
+    padding: 9px 18px;
     border: 0;
     border-radius: 999px;
     cursor: pointer;
@@ -684,47 +737,61 @@ h1 {
     font-weight: 700;
     line-height: 1.3;
     text-decoration: none;
-    transition: background .2s var(--ease), transform .2s var(--ease);
+    transition: all .24s var(--ease);
 }
 
-.btn:hover { transform: translateY(-1px); }
+.btn:hover { transform: translateY(-1.5px); }
 
 .btn-primary {
-    background: var(--rose-deep);
+    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+    border: 1px solid rgba(255, 255, 255, 0.25);
     color: #fff;
+    box-shadow: 0 5px 14px rgba(166, 90, 86, 0.18);
 }
 
-.btn-primary:hover { background: var(--rose-darker); }
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+    box-shadow: var(--glow-btn);
+}
 
 .btn-secondary {
-    background: var(--bg-soft);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), var(--bg-soft));
     color: var(--ink);
-    border: 1px solid var(--line);
+    border: 1px solid rgba(196, 124, 120, 0.35);
 }
 
-.btn-secondary:hover { background: var(--bg-tint); }
+.btn-secondary:hover {
+    background: var(--blush-mist);
+    border-color: var(--rose);
+}
 
 .btn-restore {
-    background: var(--brand-green-bg);
+    background: linear-gradient(135deg, #eef7ef, #e2f1e4);
     color: var(--brand-green);
-    border: 1px solid #d7e8d8;
+    border: 1px solid #c7e2ca;
+    box-shadow: 0 3px 10px rgba(54, 95, 65, 0.08);
 }
 
-.btn-restore:hover { background: #dcecdc; }
+.btn-restore:hover {
+    background: #dcecdc;
+    box-shadow: 0 6px 14px rgba(54, 95, 65, 0.14);
+}
 
 .btn-delete {
-    background: var(--brand-red-bg);
+    background: linear-gradient(135deg, #fcf0ee, #f8e2df);
     color: var(--brand-red);
-    border: 1px solid #efd1cd;
+    border: 1px solid #ecc9c4;
+    box-shadow: 0 3px 10px rgba(150, 63, 59, 0.08);
 }
 
 .btn-delete:hover {
     background: #f3d9d6;
     border-color: var(--brand-red);
+    box-shadow: 0 0 14px rgba(150, 63, 59, 0.18);
 }
 
 .section-title {
-    margin: 28px 0 13px;
+    margin: 28px 0 14px;
     font-size: 23px;
     line-height: 1.3;
 }
@@ -732,22 +799,24 @@ h1 {
 .cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 15px;
+    gap: 16px;
 }
 
 .card {
     min-width: 0;
-    padding: 18px;
+    padding: 19px;
     border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--surface);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
     box-shadow: var(--brand-shadow);
-    transition: border-color .2s ease, box-shadow .2s ease;
+    animation: ccPanelRise .55s var(--ease) both;
+    transition: transform .26s var(--ease), border-color .26s var(--ease), box-shadow .26s var(--ease);
 }
 
 .card:hover {
-    border-color: #dfc2bc;
-    box-shadow: 0 10px 26px rgba(73, 48, 45, 0.08);
+    transform: translateY(-3px);
+    border-color: var(--line-glow);
+    box-shadow: var(--glow-card);
 }
 
 .card-head {
@@ -760,7 +829,7 @@ h1 {
 
 .card h3 {
     margin: 0;
-    color: var(--ink);
+    color: var(--ink-deep);
     font-family: 'Playfair Display', Georgia, serif;
     font-size: 18px;
     font-weight: 700;
@@ -772,9 +841,10 @@ h1 {
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;
-    padding: 5px 10px;
+    padding: 5px 11px;
     border-radius: 999px;
-    background: var(--bg-soft);
+    background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
+    border: 1px solid rgba(196, 124, 120, 0.28);
     color: var(--rose-darker);
     font-size: 11px;
     font-weight: 700;
@@ -783,12 +853,14 @@ h1 {
 }
 
 .tag.status-completed {
-    background: var(--brand-green-bg);
+    background: #edf5ed;
+    border-color: #c7e2ca;
     color: var(--brand-green);
 }
 
 .tag.status-cancelled {
-    background: var(--brand-red-bg);
+    background: #f9e9e7;
+    border-color: #ecc9c4;
     color: var(--brand-red);
 }
 
@@ -797,12 +869,12 @@ h1 {
     gap: 7px;
     margin: 12px 0;
     color: var(--ink-soft);
-    font-size: 13px;
+    font-size: 13.5px;
     overflow-wrap: anywhere;
 }
 
 .meta b, .details b {
-    color: var(--ink);
+    color: var(--ink-deep);
     font-weight: 700;
 }
 
@@ -811,10 +883,10 @@ h1 {
     flex-direction: column;
     gap: 6px;
     margin: 11px 0 0;
-    padding: 12px 13px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--bg);
+    padding: 12px 14px;
+    border: 1px solid var(--rose-blush);
+    border-radius: 12px;
+    background: rgba(255, 250, 247, 0.85);
     color: var(--ink-soft);
     font-size: 13px;
     overflow-wrap: anywhere;
@@ -828,7 +900,7 @@ h1 {
     flex-wrap: wrap;
     margin-top: 14px;
     padding-top: 13px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--rose-blush);
 }
 
 .card-actions {
@@ -842,14 +914,15 @@ h1 {
 
 .archived-date {
     color: var(--ink-soft);
-    font-size: 11px;
+    font-size: 11.5px;
 }
 
 .empty {
-    padding: 27px 20px;
-    border: 1px dashed var(--line);
-    border-radius: 13px;
-    background: var(--surface);
+    padding: 30px 20px;
+    border: 1px dashed rgba(196, 124, 120, 0.45);
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), var(--blush-mist));
+    box-shadow: var(--brand-shadow), 0 0 18px rgba(196, 124, 120, 0.08);
     color: var(--ink-soft);
     font-size: 14px;
     text-align: center;
@@ -880,7 +953,10 @@ h1 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition-duration: .01ms !important; }
+    *, *::before, *::after {
+        animation: none !important;
+        transition-duration: .01ms !important;
+    }
 }
 </style>
 </head>
@@ -1146,7 +1222,7 @@ h1 {
                         <!-- RESTORE -->
                         <form
                             method="POST"
-                            onsubmit="return confirm('Restore custom request #<?= $request_id ?> to Manage Orders?');"
+                            onsubmit="return confirm('Restore custom cake request #<?= $request_id ?> to Manage Orders?');"
                         >
                             <input type="hidden" name="csrf_token" value="<?= e($_SESSION["archive_csrf"]) ?>">
                             <input type="hidden" name="request_id" value="<?= $request_id ?>">
@@ -1160,7 +1236,7 @@ h1 {
                         <?php if ($can_remove): ?>
                             <form
                                 method="POST"
-                                onsubmit="return confirm('PERMANENTLY DELETE custom request #<?= $request_id ?> AND its uploaded design image? This action cannot be undone.');"
+                                onsubmit="return confirm('PERMANENTLY DELETE custom cake request #<?= $request_id ?> and its uploaded design image? This action cannot be undone.');"
                             >
                                 <input type="hidden" name="csrf_token" value="<?= e($_SESSION["archive_csrf"]) ?>">
                                 <input type="hidden" name="request_id" value="<?= $request_id ?>">

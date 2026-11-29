@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 require_once "../database.php";
@@ -260,19 +259,41 @@ function is_delivery_method($method) {
     --bg: #fffaf7;
     --bg-soft: #f7eeea;
     --bg-tint: #f4e5df;
+    --blush-mist: #f9e2d8;
+    --rose-blush: #ecd4cb;
+    --rose-petal: #d89792;
     --surface: #ffffff;
+    --surface-warm: #fff6f2;
     --ink: #3b2724;
+    --ink-deep: #2a1a17;
     --ink-soft: #6f5d57;
     --rose: #c47c78;
     --rose-deep: #a65a56;
     --rose-darker: #8c4845;
     --craft-color: #a65a56;
     --line: #efe0da;
+    --line-soft: #f5e8e2;
     --line-strong: #e0cbc3;
+    --line-glow: rgba(196, 124, 120, 0.45);
+    --glow-card: 0 18px 38px rgba(59, 39, 36, 0.11), 0 0 24px rgba(196, 124, 120, 0.18);
+    --glow-btn: 0 12px 26px rgba(166, 90, 86, 0.3), 0 0 18px rgba(216, 151, 146, 0.34);
+    --glow-focus: 0 0 0 3px rgba(196, 124, 120, 0.22), 0 6px 16px rgba(166, 90, 86, 0.14);
     --font-body: 'DM Sans', system-ui, sans-serif;
     --font-display: 'Playfair Display', Georgia, serif;
     --gutter: max(6%, calc((100vw - 1180px) / 2));
-    --shadow: 0 6px 24px rgba(73, 48, 45, 0.08);
+    --shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
+    --ease: cubic-bezier(.22, .7, .2, 1);
+}
+
+@keyframes ccPanelRise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 *, *::before, *::after {
@@ -289,7 +310,10 @@ body {
     font-family: var(--font-body);
     font-size: 16px;
     line-height: 1.6;
-    background: var(--bg);
+    background:
+        radial-gradient(circle at 12% 10%, rgba(249, 226, 216, 0.55), transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(216, 151, 146, 0.14), transparent 42%),
+        var(--bg);
     color: var(--ink);
     min-height: 100vh;
     display: flex;
@@ -299,6 +323,7 @@ body {
 
 h1, h2, h3, h4 {
     font-family: var(--font-display);
+    color: var(--ink-deep);
 }
 
 button, input, select, textarea {
@@ -306,9 +331,9 @@ button, input, select, textarea {
 }
 
 :focus-visible {
-    outline: 3px solid var(--rose);
-    outline-offset: 3px;
-    border-radius: 4px;
+    outline: none;
+    box-shadow: var(--glow-focus);
+    border-radius: 6px;
 }
 
 header {
@@ -319,11 +344,11 @@ header {
     justify-content: space-between;
     align-items: center;
     padding: 14px var(--gutter);
-    background: rgba(255, 250, 247, .96);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 2px 14px rgba(59, 39, 36, 0.05);
+    background: rgba(255, 250, 247, .86);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+    backdrop-filter: blur(14px) saturate(135%);
+    border-bottom: 1px solid rgba(236, 212, 203, 0.85);
+    box-shadow: 0 6px 24px rgba(59, 39, 36, 0.05);
 }
 
 .brand-mark {
@@ -331,22 +356,35 @@ header {
     align-items: center;
     gap: 10px;
     text-decoration: none;
-    color: var(--ink);
+    color: var(--ink-deep);
     line-height: 1;
     white-space: nowrap;
+    transition: transform .24s var(--ease);
+}
+
+.brand-mark:hover {
+    transform: translateY(-1px);
 }
 
 .brand-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: var(--bg-soft);
-    border: 1px solid var(--line);
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #ffffff, var(--blush-mist));
+    border: 1px solid rgba(196, 124, 120, 0.3);
     color: var(--craft-color);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+    transition: all .24s var(--ease);
+}
+
+.brand-mark:hover .brand-icon {
+    border-color: var(--rose);
+    box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
+    transform: scale(1.04);
 }
 
 .brand-icon svg {
@@ -358,8 +396,8 @@ header {
     font-family: var(--font-display);
     font-size: 28px;
     font-weight: 800;
-    letter-spacing: -.01em;
-    color: var(--ink);
+    letter-spacing: -.015em;
+    color: var(--ink-deep);
 }
 
 .logo span.brand-craft {
@@ -379,7 +417,7 @@ nav a {
     font-size: 15px;
     font-weight: 500;
     padding: 6px 0;
-    transition: color .2s;
+    transition: color .2s var(--ease);
 }
 
 nav a::after {
@@ -392,7 +430,7 @@ nav a::after {
     background: var(--rose);
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform .25s;
+    transition: transform .25s var(--ease);
 }
 
 nav a:hover,
@@ -407,11 +445,13 @@ nav a.active::after {
 
 nav a.logout {
     padding: 9px 20px;
-    border: 1.5px solid var(--rose);
+    border: 1.5px solid rgba(196, 124, 120, 0.55);
     border-radius: 999px;
+    background: rgba(255, 255, 255, 0.82);
     font-size: 14px;
     font-weight: 600;
-    transition: background .2s, color .2s, border-color .2s;
+    box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04);
+    transition: all .22s var(--ease);
 }
 
 nav a.logout::after {
@@ -419,15 +459,20 @@ nav a.logout::after {
 }
 
 nav a.logout:hover {
-    background: var(--bg-soft);
-    color: var(--rose-deep);
-    border-color: var(--rose-deep);
+    background: var(--blush-mist);
+    color: var(--rose-darker);
+    border-color: var(--rose);
+    box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
+    transform: translateY(-1px);
 }
 
 .page-heading {
     padding: 56px var(--gutter) 48px;
-    background: var(--bg-soft);
-    border-bottom: 1px solid var(--line);
+    background:
+        radial-gradient(circle at 85% 25%, rgba(249, 226, 216, 0.85), transparent 52%),
+        linear-gradient(180deg, var(--bg-soft) 0%, rgba(244, 229, 223, 0.55) 100%);
+    border-bottom: 1px solid var(--rose-blush);
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.7);
 }
 
 .page-heading h1 {
@@ -435,12 +480,15 @@ nav a.logout:hover {
     font-size: clamp(2rem, 4.4vw, 3rem);
     font-weight: 700;
     line-height: 1.15;
+    letter-spacing: -0.015em;
     margin-bottom: 12px;
+    animation: ccPanelRise .5s var(--ease) both;
 }
 
 .subtitle {
     color: var(--ink-soft);
     font-size: 16px;
+    animation: ccPanelRise .6s var(--ease) both;
 }
 
 .jump-links {
@@ -457,17 +505,21 @@ nav a.logout:hover {
     padding: 9px 18px;
     border: 1.5px solid var(--line-strong);
     border-radius: 999px;
-    background: var(--surface);
+    background: rgba(255, 255, 255, 0.88);
     color: var(--ink);
     text-decoration: none;
     font-size: 14px;
     font-weight: 600;
-    transition: border-color .2s, background .2s;
+    box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
+    transition: all .22s var(--ease);
 }
 
 .jump-links a:hover {
     border-color: var(--rose);
-    background: var(--bg);
+    background: var(--blush-mist);
+    color: var(--rose-darker);
+    box-shadow: 0 0 14px rgba(196, 124, 120, 0.18);
+    transform: translateY(-1px);
 }
 
 .count {
@@ -475,8 +527,9 @@ nav a.logout:hover {
     padding: 0 7px;
     border-radius: 999px;
     background: var(--bg-soft);
-    color: var(--ink-soft);
+    color: var(--rose-deep);
     font-size: 12px;
+    font-weight: 700;
     text-align: center;
 }
 
@@ -513,12 +566,19 @@ nav a.logout:hover {
 }
 
 .order-card {
-    background: var(--surface);
+    background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
     border: 1px solid var(--line);
-    border-radius: 16px;
+    border-radius: 18px;
     padding: 28px 30px;
     margin-bottom: 26px;
-    box-shadow: var(--shadow);
+    box-shadow: var(--shadow), 0 0 20px rgba(196, 124, 120, 0.06);
+    animation: ccPanelRise .55s var(--ease) both;
+    transition: border-color .28s var(--ease), box-shadow .28s var(--ease);
+}
+
+.order-card:hover {
+    border-color: var(--line-glow);
+    box-shadow: var(--glow-card);
 }
 
 .order-header {
@@ -528,7 +588,7 @@ nav a.logout:hover {
     gap: 14px;
     padding-bottom: 20px;
     margin-bottom: 22px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--rose-blush);
 }
 
 .order-header h2 {
@@ -557,6 +617,7 @@ nav a.logout:hover {
     white-space: nowrap;
     background: #fff1d6;
     color: #8a5a00;
+    box-shadow: 0 2px 8px rgba(59, 39, 36, 0.04);
 }
 
 .status::before {
@@ -576,11 +637,11 @@ nav a.logout:hover {
 .status-notice {
     margin: 0 0 22px;
     padding: 15px 18px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--rose-blush);
     border-left: 4px solid var(--rose-deep);
-    background: var(--bg);
+    background: linear-gradient(135deg, var(--bg-soft), rgba(249, 226, 216, 0.55));
     color: var(--ink);
-    border-radius: 10px;
+    border-radius: 12px;
     font-size: 14px;
     line-height: 1.6;
 }
@@ -633,15 +694,16 @@ nav a.logout:hover {
     font-size: 15px;
     font-weight: 600;
     line-height: 1.5;
+    color: var(--ink-deep);
     overflow-wrap: anywhere;
 }
 
 .price-breakdown {
     margin-top: 26px;
     padding: 18px 22px;
-    background: var(--bg-soft);
-    border: 1px solid var(--line);
-    border-radius: 12px;
+    background: linear-gradient(135deg, var(--bg-soft), rgba(249, 226, 216, 0.5));
+    border: 1px solid var(--rose-blush);
+    border-radius: 14px;
 }
 
 .price-row {
@@ -669,10 +731,10 @@ nav a.logout:hover {
     justify-content: space-between;
     align-items: center;
     gap: 14px;
-    background: var(--bg-soft);
-    border: 1px solid var(--line);
+    background: linear-gradient(135deg, var(--bg-soft), rgba(249, 226, 216, 0.55));
+    border: 1px solid var(--rose-blush);
     padding: 18px 22px;
-    border-radius: 12px;
+    border-radius: 14px;
     margin-top: 26px;
     font-weight: 500;
 }
@@ -681,7 +743,7 @@ nav a.logout:hover {
     margin: 14px -22px -18px;
     border: none;
     border-top: 1px solid var(--line-strong);
-    border-radius: 0 0 12px 12px;
+    border-radius: 0 0 14px 14px;
 }
 
 .total span {
@@ -722,15 +784,16 @@ nav a.logout:hover {
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    transition: background .2s, border-color .2s;
+    box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
+    transition: all .22s var(--ease);
 }
 
 .cancel-btn:hover {
     background: #fde8e6;
     border-color: #e6a8a2;
+    transform: translateY(-1px);
 }
 
-/* DELETE BUTTON */
 .delete-btn {
     border: 1.5px solid #e6a8a2;
     background: #fde8e6;
@@ -740,20 +803,22 @@ nav a.logout:hover {
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    transition: background .2s, border-color .2s;
+    box-shadow: 0 3px 10px rgba(155, 28, 28, 0.06);
+    transition: all .22s var(--ease);
 }
 
 .delete-btn:hover {
     background: #fbd6d2;
     border-color: #d98982;
+    transform: translateY(-1px);
 }
 
 .payment-section {
     margin-top: 20px;
     padding: 20px;
-    border: 1px solid var(--line);
-    background: var(--bg);
-    border-radius: 12px;
+    border: 1px solid var(--rose-blush);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, var(--bg-soft) 100%);
+    border-radius: 14px;
 }
 
 .payment-section h3 {
@@ -803,24 +868,28 @@ nav a.logout:hover {
     display: inline-block;
     text-decoration: none;
     text-align: center;
-    background: var(--rose-deep);
+    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+    border: 1px solid rgba(255, 255, 255, 0.25);
     color: #fff;
     padding: 12px 24px;
     border-radius: 999px;
     font-size: 14px;
     font-weight: 600;
-    transition: background .2s, transform .2s;
+    box-shadow: 0 6px 16px rgba(166, 90, 86, 0.2);
+    transition: all .22s var(--ease);
 }
 
 .pay-btn:hover {
-    background: var(--rose-darker);
-    transform: translateY(-1px);
+    background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+    box-shadow: var(--glow-btn);
+    transform: translateY(-1.5px);
 }
 
 .payment-rejection {
     margin: 10px 0 15px;
     padding: 12px 15px;
     border: 1px solid #f3c7c2;
+    border-left: 4px solid #9b1c1c;
     background: #fdecea;
     color: #9b1c1c;
     border-radius: 10px;
@@ -831,6 +900,7 @@ nav a.logout:hover {
     margin: 12px 0 0;
     padding: 13px 15px;
     border: 1px solid #f1d28b;
+    border-left: 4px solid #b57c00;
     background: #fff5dc;
     color: #805500;
     border-radius: 10px;
@@ -848,11 +918,12 @@ nav a.logout:hover {
     gap: 10px;
     align-items: flex-start;
     padding: 13px 16px;
-    border-radius: 10px;
+    border-radius: 12px;
     margin-bottom: 28px;
     font-size: 14px;
     font-weight: 500;
     line-height: 1.6;
+    box-shadow: 0 4px 14px rgba(59, 39, 36, 0.05);
 }
 
 .alert svg {
@@ -877,12 +948,13 @@ nav a.logout:hover {
 }
 
 .empty {
-    background: var(--surface);
-    border: 1px dashed var(--rose);
-    border-radius: 16px;
+    background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
+    border: 1px dashed rgba(196, 124, 120, 0.55);
+    border-radius: 18px;
     text-align: center;
     padding: 56px 24px;
     margin-bottom: 30px;
+    box-shadow: var(--shadow);
 }
 
 .empty h2 {
@@ -902,20 +974,22 @@ nav a.logout:hover {
 .browse-btn {
     display: inline-block;
     margin-top: 24px;
-    background: var(--rose-deep);
+    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+    border: 1px solid rgba(255, 255, 255, 0.25);
     color: #fff;
     text-decoration: none;
     font-size: 14px;
     font-weight: 600;
     padding: 14px 30px;
     border-radius: 999px;
-    box-shadow: 0 8px 20px rgba(166, 90, 86, .28);
-    transition: background .2s, transform .2s;
+    box-shadow: 0 8px 20px rgba(166, 90, 86, .24);
+    transition: all .22s var(--ease);
 }
 
 .browse-btn:hover {
-    background: var(--rose-darker);
-    transform: translateY(-1px);
+    background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+    box-shadow: var(--glow-btn);
+    transform: translateY(-1.5px);
 }
 
 .custom-content-grid {
@@ -938,10 +1012,10 @@ nav a.logout:hover {
     width: 100%;
     height: 250px;
     object-fit: contain;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--bg-soft);
-    transition: box-shadow .25s;
+    border: 1px solid var(--rose-blush);
+    border-radius: 14px;
+    background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
+    transition: all .25s var(--ease);
 }
 
 .image-container a {
@@ -949,7 +1023,8 @@ nav a.logout:hover {
 }
 
 .image-container a:hover .design-image {
-    box-shadow: 0 8px 20px rgba(73, 48, 45, .14);
+    border-color: var(--line-glow);
+    box-shadow: 0 8px 22px rgba(73, 48, 45, .14), 0 0 16px rgba(196, 124, 120, 0.18);
 }
 
 .custom-details-grid {
@@ -968,9 +1043,9 @@ nav a.logout:hover {
 .notice {
     margin-top: 18px;
     padding: 14px 16px;
-    background: var(--bg-soft);
-    border: 1px solid var(--line);
-    border-radius: 10px;
+    background: linear-gradient(135deg, var(--bg-soft), rgba(249, 226, 216, 0.5));
+    border: 1px solid var(--rose-blush);
+    border-radius: 12px;
     color: var(--ink-soft);
     font-size: 14px;
     line-height: 1.6;
@@ -1629,6 +1704,7 @@ nav a.logout:hover {
             <div class="order-card">
 
                 <div class="order-header">
+
                     <div>
                         <h2>Custom cake request</h2>
 
@@ -1640,6 +1716,7 @@ nav a.logout:hover {
                     <span class="status <?php echo htmlspecialchars($custom_status_class); ?>">
                         <?php echo htmlspecialchars(order_status_label($custom_status_raw)); ?>
                     </span>
+
                 </div>
 
 

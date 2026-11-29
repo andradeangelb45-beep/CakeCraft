@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 require_once "../database.php";
@@ -86,20 +85,41 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             --bg: #fffaf7;
             --bg-soft: #f7eeea;
             --bg-tint: #f4e5df;
+            --blush-mist: #f9e2d8;
+            --rose-blush: #ecd4cb;
+            --rose-petal: #d89792;
             --surface: #ffffff;
+            --surface-warm: #fff6f2;
             --ink: #3b2724;
+            --ink-deep: #2a1a17;
             --ink-soft: #6f5d57;
             --rose: #c47c78;
             --rose-deep: #a65a56;
             --rose-darker: #8c4845;
             --craft-color: #a65a56;
             --line: #efe0da;
+            --line-soft: #f5e8e2;
+            --line-glow: rgba(196, 124, 120, 0.45);
+            --glow-card: 0 16px 36px rgba(59, 39, 36, 0.1), 0 0 22px rgba(196, 124, 120, 0.18);
+            --glow-btn: 0 10px 24px rgba(166, 90, 86, 0.25), 0 0 18px rgba(216, 151, 146, 0.32);
+            --glow-focus: 0 0 0 3px rgba(196, 124, 120, 0.2), 0 6px 16px rgba(166, 90, 86, 0.14);
             --font-body: 'DM Sans', system-ui, sans-serif;
             --font-display: 'Playfair Display', Georgia, serif;
             --gutter: max(6%, calc((100vw - 1180px) / 2));
-            --shadow: 0 6px 24px rgba(73, 48, 45, 0.08);
-            --shadow-lift: 0 14px 34px rgba(73, 48, 45, 0.14);
-            --ease: cubic-bezier(.2, .7, .2, 1);
+            --shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
+            --shadow-lift: 0 16px 36px rgba(59, 39, 36, 0.12);
+            --ease: cubic-bezier(.22, .7, .2, 1);
+        }
+
+        @keyframes ccPanelRise {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -108,16 +128,19 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             font-family: var(--font-body);
             font-size: 16px;
             line-height: 1.6;
-            background: var(--bg);
+            background:
+                radial-gradient(circle at 12% 10%, rgba(249, 226, 216, 0.55), transparent 38%),
+                radial-gradient(circle at 88% 18%, rgba(216, 151, 146, 0.14), transparent 42%),
+                var(--bg);
             color: var(--ink);
             -webkit-font-smoothing: antialiased;
             min-height: 100vh;
         }
 
         :focus-visible {
-            outline: 3px solid var(--rose);
-            outline-offset: 3px;
-            border-radius: 4px;
+            outline: none;
+            box-shadow: var(--glow-focus);
+            border-radius: 6px;
         }
 
         /* HEADER */
@@ -130,10 +153,12 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             align-items: center;
             gap: 20px;
             padding: 14px var(--gutter);
-            background: var(--bg);
+            background: rgba(255, 250, 247, 0.86);
+            backdrop-filter: blur(14px) saturate(135%);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
             color: var(--ink);
-            border-bottom: 1px solid var(--line);
-            box-shadow: 0 2px 14px rgba(59, 39, 36, 0.05);
+            border-bottom: 1px solid rgba(236, 212, 203, 0.85);
+            box-shadow: 0 6px 24px rgba(59, 39, 36, 0.05);
         }
 
         .brand {
@@ -150,19 +175,30 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             align-items: center;
             gap: 10px;
             line-height: 1;
+            transition: transform .28s var(--ease);
         }
 
+        .brand-mark:hover { transform: translateY(-1px); }
+
         .brand-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: var(--bg-soft);
-            border: 1px solid var(--line);
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: linear-gradient(145deg, #ffffff, var(--blush-mist));
+            border: 1px solid rgba(196, 124, 120, 0.3);
             color: var(--craft-color);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+            transition: all .28s var(--ease);
+        }
+
+        .brand-mark:hover .brand-icon {
+            border-color: var(--rose);
+            box-shadow: 0 0 18px rgba(196, 124, 120, 0.28);
+            transform: scale(1.04);
         }
 
         .brand-icon svg {
@@ -171,24 +207,25 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
         }
 
         .brand h2 {
-            color: var(--ink);
+            color: var(--ink-deep);
             font-family: var(--font-display);
             font-size: 28px;
             font-weight: 800;
-            letter-spacing: -0.01em;
+            letter-spacing: -0.015em;
         }
 
         .brand h2 span.brand-craft { color: var(--craft-color); }
 
         .brand .badge {
-            padding: 3px 11px;
+            padding: 4px 12px;
             border-radius: 999px;
-            background: var(--bg-soft);
-            border: 1px solid var(--line);
+            background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
+            border: 1px solid rgba(196, 124, 120, 0.35);
             color: var(--rose-deep);
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
-            letter-spacing: .04em;
+            letter-spacing: .06em;
+            box-shadow: 0 2px 10px rgba(166, 90, 86, 0.08);
         }
 
         .header-actions {
@@ -196,7 +233,7 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             align-items: center;
             justify-content: flex-end;
             flex-wrap: wrap;
-            gap: 22px;
+            gap: 14px;
         }
 
         /* SETTINGS DROPDOWN */
@@ -207,29 +244,33 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             align-items: center;
             justify-content: center;
             gap: 9px;
-            padding: 10px 22px;
-            border: 1.5px solid var(--rose);
+            padding: 10px 20px;
+            border: 1.5px solid rgba(196, 124, 120, 0.55);
             border-radius: 999px;
             color: var(--ink);
-            background: transparent;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
             font-family: var(--font-body);
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
-            transition: background .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease);
+            box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04);
+            transition: all .24s var(--ease);
         }
 
         .settings-toggle:hover,
         .settings-toggle[aria-expanded="true"] {
-            color: var(--rose-deep);
-            border-color: var(--rose-deep);
-            background: var(--bg-soft);
+            color: var(--rose-darker);
+            border-color: var(--rose);
+            background: var(--blush-mist);
+            box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
+            transform: translateY(-1px);
         }
 
         .settings-toggle svg {
             width: 17px;
             height: 17px;
-            transition: transform .2s var(--ease);
+            transition: transform .24s var(--ease);
         }
 
         .settings-toggle[aria-expanded="true"] svg {
@@ -240,23 +281,24 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             position: absolute;
             top: calc(100% + 12px);
             right: 0;
-            width: 220px;
+            width: 228px;
             padding: 8px;
-            background: var(--surface);
-            border: 1px solid var(--line);
-            border-radius: 14px;
-            box-shadow: var(--shadow-lift);
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--rose-blush);
+            border-radius: 16px;
+            box-shadow: var(--glow-card);
             opacity: 0;
             visibility: hidden;
-            transform: translateY(-8px);
-            transition: opacity .2s var(--ease), visibility .2s var(--ease), transform .2s var(--ease);
+            transform: translateY(-8px) scale(0.98);
+            transition: opacity .22s var(--ease), visibility .22s var(--ease), transform .22s var(--ease);
             z-index: 100;
         }
 
         .settings-dropdown.open .settings-menu {
             opacity: 1;
             visibility: visible;
-            transform: translateY(0);
+            transform: translateY(0) scale(1);
         }
 
         header .settings-menu a {
@@ -265,17 +307,18 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             gap: 11px;
             width: 100%;
             padding: 12px;
-            border-radius: 9px;
+            border-radius: 11px;
             color: var(--ink);
             text-decoration: none;
             font-size: 14px;
             font-weight: 500;
-            transition: background .2s var(--ease), color .2s var(--ease);
+            transition: background .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
         }
 
         header .settings-menu a:hover {
-            color: var(--rose-deep);
+            color: var(--rose-darker);
             background: var(--bg-soft);
+            transform: translateX(2px);
         }
 
         .settings-menu svg {
@@ -287,45 +330,54 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
 
         header .header-actions .logout-btn {
             padding: 10px 22px;
-            border: 1.5px solid var(--rose-deep);
+            border: 1px solid rgba(255, 255, 255, 0.25);
             border-radius: 999px;
             color: #fff;
-            background: var(--rose-deep);
+            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
             font-size: 14px;
             font-weight: 600;
             text-decoration: none;
-            transition: background .2s var(--ease), border-color .2s var(--ease);
+            box-shadow: 0 6px 16px rgba(166, 90, 86, 0.2);
+            transition: all .24s var(--ease);
         }
 
         header .header-actions .logout-btn:hover {
             color: #fff;
-            border-color: var(--rose-darker);
-            background: var(--rose-darker);
+            background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+            box-shadow: var(--glow-btn);
+            transform: translateY(-1.5px);
         }
-
-        header :focus-visible { outline-color: var(--rose-deep); }
 
         /* MAIN */
         .container {
             max-width: 1400px;
             margin: 0 auto;
-            padding: 48px var(--gutter) 64px;
+            padding: 48px var(--gutter) 68px;
         }
 
-        .welcome { margin-bottom: 38px; }
+        .welcome {
+            margin-bottom: 38px;
+            padding: 28px 32px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(249, 226, 216, 0.65));
+            border: 1px solid var(--rose-blush);
+            border-radius: 20px;
+            box-shadow: var(--shadow), 0 0 26px rgba(196, 124, 120, 0.12);
+            animation: ccPanelRise .55s var(--ease) both;
+        }
 
         .welcome h1 {
             font-family: var(--font-display);
-            font-size: clamp(1.9rem, 4vw, 2.6rem);
-            font-weight: 600;
+            font-size: clamp(1.9rem, 4vw, 2.55rem);
+            font-weight: 700;
+            color: var(--ink-deep);
             line-height: 1.15;
             letter-spacing: -.015em;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .welcome p {
             color: var(--ink-soft);
-            font-size: 16px;
+            font-size: 15.5px;
         }
 
         /* GENERAL STATISTICS */
@@ -337,20 +389,23 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
         }
 
         .stat-card {
+            position: relative;
             display: flex;
             align-items: center;
             gap: 20px;
-            background: var(--surface);
+            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
             padding: 28px;
             border: 1px solid var(--line);
-            border-radius: 16px;
+            border-radius: 18px;
             box-shadow: var(--shadow);
-            transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+            animation: ccPanelRise .6s var(--ease) both;
+            transition: transform .28s var(--ease), box-shadow .28s var(--ease), border-color .28s var(--ease);
         }
 
         .stat-card:hover {
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-lift);
+            transform: translateY(-4px);
+            border-color: var(--line-glow);
+            box-shadow: var(--glow-card);
         }
 
         .stat-card .icon {
@@ -360,8 +415,16 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             width: 58px;
             height: 58px;
             border-radius: 16px;
-            background: var(--bg-soft);
+            background: linear-gradient(145deg, var(--blush-mist), var(--bg-soft));
+            border: 1px solid rgba(196, 124, 120, 0.25);
             color: var(--rose-deep);
+            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.08);
+            transition: transform .28s var(--ease), box-shadow .28s var(--ease);
+        }
+
+        .stat-card:hover .icon {
+            transform: scale(1.06);
+            box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
         }
 
         .stat-card .icon svg {
@@ -379,7 +442,8 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
         .stat-card p {
             font-family: var(--font-display);
             font-size: 36px;
-            font-weight: 600;
+            font-weight: 700;
+            color: var(--ink-deep);
             line-height: 1.1;
         }
 
@@ -391,13 +455,14 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
         .orders-heading h2 {
             font-family: var(--font-display);
             font-size: 28px;
-            font-weight: 600;
+            font-weight: 700;
+            color: var(--ink-deep);
             margin-bottom: 5px;
         }
 
         .orders-heading p {
             color: var(--ink-soft);
-            font-size: 14px;
+            font-size: 14.5px;
         }
 
         .order-group { margin-bottom: 30px; }
@@ -406,20 +471,20 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
         .group-heading {
             display: flex;
             align-items: center;
-            gap: 10px;
-            margin-bottom: 15px;
+            gap: 12px;
+            margin-bottom: 16px;
         }
 
         .group-heading h3 {
-            font-size: 16px;
+            font-size: 15.5px;
             font-weight: 700;
-            color: var(--ink);
+            color: var(--ink-deep);
         }
 
         .group-line {
             flex: 1;
             height: 1px;
-            background: var(--line);
+            background: linear-gradient(90deg, var(--rose-blush), transparent);
         }
 
         /* ORDER CARDS */
@@ -437,17 +502,18 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             display: flex;
             align-items: center;
             gap: 16px;
-            background: var(--surface);
+            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
             padding: 22px;
             border: 1px solid var(--line);
-            border-radius: 14px;
+            border-radius: 16px;
             box-shadow: var(--shadow);
-            transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+            transition: transform .26s var(--ease), box-shadow .26s var(--ease), border-color .26s var(--ease);
         }
 
         .order-card:hover {
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-lift);
+            transform: translateY(-4px);
+            border-color: var(--line-glow);
+            box-shadow: var(--glow-card);
         }
 
         .order-card .order-icon {
@@ -456,9 +522,16 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             height: 48px;
             display: grid;
             place-items: center;
-            border-radius: 13px;
-            background: var(--bg-soft);
+            border-radius: 14px;
+            background: linear-gradient(145deg, var(--blush-mist), var(--bg-soft));
+            border: 1px solid rgba(196, 124, 120, 0.24);
             color: var(--rose-deep);
+            transition: transform .26s var(--ease), box-shadow .26s var(--ease);
+        }
+
+        .order-card:hover .order-icon {
+            transform: scale(1.06);
+            box-shadow: 0 0 14px rgba(196, 124, 120, 0.24);
         }
 
         .order-card .order-icon svg {
@@ -467,7 +540,7 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
         }
 
         .order-card h3 {
-            font-size: 13px;
+            font-size: 13.5px;
             font-weight: 500;
             color: var(--ink-soft);
             margin-bottom: 5px;
@@ -476,7 +549,8 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
         .order-card p {
             font-family: var(--font-display);
             font-size: 32px;
-            font-weight: 600;
+            font-weight: 700;
+            color: var(--ink-deep);
             line-height: 1.1;
         }
 
@@ -486,23 +560,25 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
         .section-title {
             font-family: var(--font-display);
             font-size: 28px;
-            font-weight: 600;
+            font-weight: 700;
+            color: var(--ink-deep);
             margin-bottom: 6px;
         }
 
         .management-intro {
             color: var(--ink-soft);
-            font-size: 14px;
+            font-size: 14.5px;
             margin-bottom: 28px;
         }
 
         .management-group {
             margin-bottom: 34px;
-            padding: 22px;
-            background: var(--surface);
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(10px);
             border: 1px solid var(--line);
-            border-radius: 18px;
-            box-shadow: var(--shadow);
+            border-radius: 20px;
+            box-shadow: var(--shadow), 0 0 22px rgba(196, 124, 120, 0.08);
         }
 
         .management-group:last-child { margin-bottom: 0; }
@@ -517,14 +593,14 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
         .management-heading h3 {
             font-size: 16px;
             font-weight: 700;
-            color: var(--ink);
+            color: var(--ink-deep);
             white-space: nowrap;
         }
 
         .management-heading .heading-line {
             flex: 1;
             height: 1px;
-            background: var(--line);
+            background: linear-gradient(90deg, var(--rose-blush), transparent);
         }
 
         .management-heading-icon {
@@ -534,7 +610,8 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             height: 36px;
             flex: none;
             border-radius: 11px;
-            background: var(--bg-soft);
+            background: linear-gradient(145deg, var(--blush-mist), var(--bg-soft));
+            border: 1px solid rgba(196, 124, 120, 0.25);
             color: var(--rose-deep);
         }
 
@@ -553,19 +630,19 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            background: var(--bg);
+            background: linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
             padding: 26px;
             border: 1px solid var(--line);
-            border-radius: 15px;
-            box-shadow: 0 3px 14px rgba(73, 48, 45, 0.045);
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(59, 39, 36, 0.045);
             min-height: 245px;
             transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s var(--ease);
         }
 
         .menu-card:hover {
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-lift);
-            border-color: #dfc2bc;
+            transform: translateY(-4px);
+            box-shadow: var(--glow-card);
+            border-color: var(--line-glow);
         }
 
         .menu-icon {
@@ -573,10 +650,18 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             place-items: center;
             width: 52px;
             height: 52px;
-            border-radius: 14px;
-            background: var(--bg-soft);
+            border-radius: 15px;
+            background: linear-gradient(145deg, var(--blush-mist), var(--bg-soft));
+            border: 1px solid rgba(196, 124, 120, 0.28);
             color: var(--rose-deep);
             margin-bottom: 18px;
+            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.08);
+            transition: transform .28s var(--ease), box-shadow .28s var(--ease);
+        }
+
+        .menu-card:hover .menu-icon {
+            transform: scale(1.06);
+            box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
         }
 
         .menu-icon svg {
@@ -587,7 +672,8 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
         .menu-card h3 {
             font-family: var(--font-display);
             font-size: 22px;
-            font-weight: 600;
+            font-weight: 700;
+            color: var(--ink-deep);
             margin-bottom: 10px;
         }
 
@@ -603,37 +689,45 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: var(--rose-deep);
+            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
             color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
             padding: 12px 24px;
             border-radius: 999px;
             text-decoration: none;
             font-size: 14px;
             font-weight: 600;
-            transition: background .2s var(--ease);
+            box-shadow: 0 6px 16px rgba(166, 90, 86, 0.18);
+            transition: all .24s var(--ease);
         }
 
-        .menu-card a:hover { background: var(--rose-darker); }
+        .menu-card a:hover {
+            background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+            box-shadow: var(--glow-btn);
+            transform: translateY(-2px);
+        }
 
         .menu-card a span {
             font-size: 17px;
             line-height: 1;
-            transition: transform .2s var(--ease);
+            transition: transform .22s var(--ease);
         }
 
-        .menu-card a:hover span { transform: translateX(3px); }
+        .menu-card a:hover span { transform: translateX(4px); }
 
         .payment-note {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: var(--bg-soft);
+            background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
+            border: 1px solid rgba(196, 124, 120, 0.32);
             color: var(--rose-darker);
-            padding: 8px 12px;
-            border-radius: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
             font-size: 13px;
             font-weight: 600;
             margin-bottom: 20px;
+            box-shadow: 0 0 14px rgba(196, 124, 120, 0.16);
         }
 
         .payment-note svg {
@@ -663,10 +757,11 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
 
             .header-actions {
                 margin-left: auto;
-                gap: 14px;
+                gap: 10px;
             }
 
             .container { padding: 36px 6% 48px; }
+            .welcome { padding: 22px; }
             .management-group { padding: 18px; }
             .menu-card { min-height: 225px; }
         }
@@ -739,6 +834,7 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
 
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
+                animation: none !important;
                 transition-duration: .01ms !important;
             }
         }
@@ -1000,22 +1096,18 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             </div>
 
             <div class="menu">
-
-                <article class="menu-card">
+                <div class="menu-card">
                     <div class="menu-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M4 20v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7"/>
-                            <path d="M4 16c1.5 1.2 3 1.2 4 0 1 1.2 3 1.2 4 0 1.2 1.2 3 0 4 0 .5.5 1 .8 2 .8"/>
-                            <path d="M12 11V8"/>
-                            <path d="M12 5.5c.9-.9.9-1.6 0-2.5-.9.9-.9 1.6 0 2.5z"/>
+                            <path d="M4 7h16M4 12h16M4 17h10"/>
                         </svg>
                     </div>
                     <h3>Manage Cakes</h3>
-                    <p>Add new cakes, update cake information, and manage the cakes available on your website.</p>
-                    <a href="manage_cakes.php">Manage cakes <span aria-hidden="true">&rarr;</span></a>
-                </article>
+                    <p>Add, view, update, or archive cakes in your CakeCraft menu.</p>
+                    <a href="manage_cakes.php">Manage Cakes <span>→</span></a>
+                </div>
 
-                <article class="menu-card">
+                <div class="menu-card">
                     <div class="menu-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="9" cy="8" r="3.5"/>
@@ -1023,11 +1115,10 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
                             <path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>
                         </svg>
                     </div>
-                    <h3>View Customers</h3>
-                    <p>View customer accounts and information of users registered on CakeCraft.</p>
-                    <a href="customers.php">View customers <span aria-hidden="true">&rarr;</span></a>
-                </article>
-
+                    <h3>Customers</h3>
+                    <p>View registered customer accounts and order activity.</p>
+                    <a href="customers.php">Customers <span>→</span></a>
+                </div>
             </div>
         </div>
 
@@ -1036,8 +1127,9 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             <div class="management-heading">
                 <span class="management-heading-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="5" y="3" width="14" height="18" rx="2"/>
-                        <path d="M9 8h6M9 12h6M9 16h3"/>
+                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                        <path d="M3 6h18"/>
+                        <path d="M16 10a4 4 0 0 1-8 0"/>
                     </svg>
                 </span>
                 <h3>Order Management</h3>
@@ -1045,33 +1137,30 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             </div>
 
             <div class="menu">
-
-                <article class="menu-card">
+                <div class="menu-card">
                     <div class="menu-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="5" y="4" width="14" height="17" rx="2"/>
-                            <path d="M9 4.5h6v2H9z"/>
-                            <path d="M9 12h6M9 16h4"/>
+                            <rect x="4" y="4" width="16" height="16" rx="2"/>
+                            <path d="M8 9h8M8 13h8M8 17h5"/>
                         </svg>
                     </div>
                     <h3>Manage Orders</h3>
-                    <p>View regular orders and customized cake requests. Manage order details, delivery information, and order status.</p>
-                    <a href="orders.php">View orders <span aria-hidden="true">&rarr;</span></a>
-                </article>
+                    <p>Review, approve, update progress, or manage regular orders and custom cake requests.</p>
+                    <a href="orders.php">Manage Orders <span>→</span></a>
+                </div>
 
-                <article class="menu-card">
+                <div class="menu-card">
                     <div class="menu-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 7h18M5 7V4h14v3M5 7v13h14V7"/>
-                            <path d="M9 11h6M9 15h6"/>
-                            <path d="m9 18 2 2 4-4"/>
+                            <path d="M21 8v13H3V8"/>
+                            <path d="M1 3h22v5H1z"/>
+                            <path d="M10 12h4"/>
                         </svg>
                     </div>
                     <h3>Archived Orders</h3>
-                    <p>View archived regular orders and custom cake requests, and restore them when needed.</p>
-                    <a href="archive_orders.php">View archive <span aria-hidden="true">&rarr;</span></a>
-                </article>
-
+                    <p>Review archived orders and custom cake records for reference.</p>
+                    <a href="archive_orders.php">Archived Orders <span>→</span></a>
+                </div>
             </div>
         </div>
 
@@ -1080,8 +1169,8 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             <div class="management-heading">
                 <span class="management-heading-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="2.5" y="5" width="19" height="14" rx="2"/>
-                        <path d="M2.5 10h19M7 15h3"/>
+                        <rect x="2" y="5" width="20" height="14" rx="2"/>
+                        <path d="M2 10h20"/>
                     </svg>
                 </span>
                 <h3>Payment Management</h3>
@@ -1089,40 +1178,38 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             </div>
 
             <div class="menu">
-
-                <article class="menu-card">
+                <div class="menu-card">
                     <div class="menu-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="3" width="18" height="18" rx="2"/>
-                            <path d="M7 7h4v4H7zM16 7h1M16 10h1M7 16h1M10 16h1M14 14h3v3h-3z"/>
+                            <rect x="2" y="5" width="20" height="14" rx="2"/>
+                            <path d="M2 10h20"/>
                         </svg>
                     </div>
                     <h3>Verify Payments</h3>
-                    <p>Review uploaded payment proofs for regular orders and custom cake requests, and confirm or reject payments.</p>
+                    <p>Check uploaded payment proofs and verify customer payments for orders.</p>
+                    <?php if ($total_pending_payments > 0): ?>
+                        <div class="payment-note">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 8v4M12 16h.01"/>
+                            </svg>
+                            <?php echo number_format($total_pending_payments); ?> pending verification
+                        </div>
+                    <?php endif; ?>
+                    <a href="verify_payments.php">Verify Payments <span>→</span></a>
+                </div>
 
-                    <div class="payment-note">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="9"/>
-                            <path d="M12 8v4m0 4h.01"/>
-                        </svg>
-                        <span><?php echo number_format($total_pending_payments); ?> Pending Verification</span>
-                    </div>
-
-                    <a href="verify_payments.php">Verify payments <span aria-hidden="true">&rarr;</span></a>
-                </article>
-
-                <article class="menu-card">
+                <div class="menu-card">
                     <div class="menu-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="2.5" y="5" width="19" height="14" rx="2"/>
-                            <path d="M2.5 10h19M15 15h3"/>
+                            <rect x="2" y="5" width="20" height="14" rx="2"/>
+                            <path d="M12 9v6M9 12h6"/>
                         </svg>
                     </div>
                     <h3>Payment Settings</h3>
-                    <p>Update GCash account details, QR code, and payment instructions shown to customers during checkout.</p>
-                    <a href="payment_settings.php">Payment settings <span aria-hidden="true">&rarr;</span></a>
-                </article>
-
+                    <p>Manage GCash details, QR code, and payment instructions.</p>
+                    <a href="payment_settings.php">Payment Settings <span>→</span></a>
+                </div>
             </div>
         </div>
     </section>
@@ -1130,37 +1217,36 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
 </div>
 
 <script>
-    (function () {
-        const dropdown = document.getElementById("settingsDropdown");
-        const toggle = document.getElementById("settingsToggle");
-        const menu = document.getElementById("settingsMenu");
+(function () {
+    const dropdown = document.getElementById("settingsDropdown");
+    const toggle = document.getElementById("settingsToggle");
+    const menu = document.getElementById("settingsMenu");
 
-        if (dropdown && toggle && menu) {
-            toggle.addEventListener("click", function (event) {
-                event.stopPropagation();
+    if (!dropdown || !toggle || !menu) return;
 
-                const isOpen = dropdown.classList.toggle("open");
+    function closeMenu() {
+        dropdown.classList.remove("open");
+        toggle.setAttribute("aria-expanded", "false");
+    }
 
-                toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
-            });
+    toggle.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const isOpen = dropdown.classList.toggle("open");
+        toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    });
 
-            document.addEventListener("click", function (event) {
-                if (!dropdown.contains(event.target)) {
-                    dropdown.classList.remove("open");
-                    toggle.setAttribute("aria-expanded", "false");
-                }
-            });
-
-            document.addEventListener("keydown", function (event) {
-                if (event.key === "Escape" && dropdown.classList.contains("open")) {
-                    dropdown.classList.remove("open");
-                    toggle.setAttribute("aria-expanded", "false");
-                    toggle.focus();
-                }
-            });
+    document.addEventListener("click", function (e) {
+        if (!dropdown.contains(e.target)) {
+            closeMenu();
         }
-    })();
-</script>
+    });
 
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+            closeMenu();
+        }
+    });
+})();
+</script>
 </body>
 </html>
