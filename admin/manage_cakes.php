@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 require_once "../database.php";
@@ -40,8 +41,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["delete_cake"])) {
                 $message_type = "error";
             } else {
                 /*
-- Check all regular orders connected to this cake.
-- Only Completed and Cancelled orders are allowed.
+                 * Check all regular orders connected to this cake.
+                 * Only Completed and Cancelled orders are allowed.
                  */
                 $check_orders = $conn->prepare(
                     "SELECT COUNT(*) AS active_orders
@@ -124,6 +125,7 @@ if ($result && $result->num_rows > 0) {
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -235,7 +237,9 @@ if ($result && $result->num_rows > 0) {
             transition: transform .28s var(--ease);
         }
 
-        .brand-mark:hover { transform: translateY(-1px); }
+        .brand-mark:hover {
+            transform: translateY(-1px);
+        }
 
         .brand-icon {
             width: 36px;
@@ -300,22 +304,6 @@ if ($result && $result->num_rows > 0) {
             padding: 9px 19px;
             border-radius: 999px;
             transition: all .24s var(--ease);
-        }
-
-        .dashboard-btn {
-            color: var(--ink);
-            border: 1.5px solid rgba(196, 124, 120, 0.55);
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(8px);
-            box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04);
-        }
-
-        .dashboard-btn:hover {
-            color: var(--rose-darker);
-            background: var(--blush-mist);
-            border-color: var(--rose);
-            box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
-            transform: translateY(-1px);
         }
 
         .logout-btn {
@@ -708,8 +696,8 @@ if ($result && $result->num_rows > 0) {
         <span class="badge">ADMIN</span>
     </div>
 
+    <!-- Dashboard button removed; Logout remains -->
     <nav class="header-actions" aria-label="Admin navigation">
-        <a href="dashboard.php" class="dashboard-btn">Dashboard</a>
         <a href="logout.php" class="logout-btn">Logout</a>
     </nav>
 </header>

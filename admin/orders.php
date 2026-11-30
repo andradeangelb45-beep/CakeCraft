@@ -1594,7 +1594,6 @@ input[type=number] {
 
     <nav class="header-links" aria-label="Admin navigation">
         <a href="archive_orders.php">Archived Orders</a>
-        <a href="dashboard.php">Dashboard</a>
     </nav>
 </header>
 

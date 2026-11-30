@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 require_once "../database.php";
@@ -34,7 +35,11 @@ $old_base_size = "";
 $old_regular_size = "";
 $old_layers = "";
 $old_size = "";
+
 $old_flavor = "";
+$old_flavor_choice = "";
+$old_custom_flavor = "";
+
 $old_color = "";
 $old_quantity = "1";
 $old_date = "";
@@ -51,7 +56,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $old_regular_size = trim($_POST["regular_size"] ?? "");
     $old_layers = trim($_POST["layers"] ?? "");
 
-    $old_flavor = trim($_POST["flavor"] ?? "");
+    $old_flavor_choice = trim($_POST["flavor"] ?? "");
+    $old_custom_flavor = trim($_POST["custom_flavor"] ?? "");
+
+    // Save the actual flavor instead of "Other"
+    $old_flavor = ($old_flavor_choice === "Other")
+        ? $old_custom_flavor
+        : $old_flavor_choice;
+
     $old_color = trim($_POST["color"] ?? "");
     $old_quantity = trim($_POST["quantity"] ?? "1");
     $old_date = trim($_POST["preferred_date"] ?? "");
@@ -65,17 +77,50 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     // Construct cake size value
     if ($old_type === "regular") {
 
-        // Accept any positive size, including decimal values
+        // Accept round sizes (12) and rectangular sizes (8x8, 12x10)
         if (
-            preg_match('/^\d+(\.\d{1,2})?$/', $old_regular_size) &&
-            (float)$old_regular_size > 0 &&
-            preg_match('/^[1-9]\d*$/', $old_layers)
+            preg_match(
+                '/^(\d+(?:\.\d{1,2})?)(?:\s*[xX×]\s*(\d+(?:\.\d{1,2})?))?$/',
+                $old_regular_size,
+                $matches
+            )
         ) {
-            $size_value = (string)(float)$old_regular_size;
 
-            $old_size = $size_value . " inches - " .
-                $old_layers . " " .
-                ((int)$old_layers === 1 ? "Layer" : "Layers");
+            $dimension1 = (float) $matches[1];
+            $dimension2 = isset($matches[2])
+                ? (float) $matches[2]
+                : null;
+
+            if (
+                $dimension1 > 0 &&
+                $dimension1 <= 100 &&
+                (
+                    $dimension2 === null ||
+                    ($dimension2 > 0 && $dimension2 <= 100)
+                ) &&
+                preg_match('/^[1-3]$/', $old_layers)
+            ) {
+
+                $format_dimension = function ($value) {
+                    return rtrim(
+                        rtrim(
+                            number_format((float) $value, 2, '.', ''),
+                            '0'
+                        ),
+                        '.'
+                    );
+                };
+
+                $size_value = $format_dimension($dimension1);
+
+                if ($dimension2 !== null) {
+                    $size_value .= " x " . $format_dimension($dimension2);
+                }
+
+                $old_size = $size_value . " inches - " .
+                    $old_layers . " " .
+                    ((int) $old_layers === 1 ? "Layer" : "Layers");
+            }
         }
 
     } elseif ($old_type === "bento") {
@@ -99,7 +144,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     } elseif ($old_type === "regular" && $old_size === "") {
 
-        $message = "Please enter a valid cake size and number of layers.";
+        $message = "Please enter a valid cake size and number of layers (1 to 3).";
 
     } elseif (
         $old_type === "bento" &&
@@ -115,9 +160,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         $message = "Please select a valid cupcake quantity.";
 
-    } elseif (!in_array($old_flavor, $allowed_flavors, true)) {
+    } elseif (!in_array($old_flavor_choice, $allowed_flavors, true)) {
 
         $message = "Please select a valid cake flavor.";
+
+    } elseif (
+        $old_flavor_choice === "Other" &&
+        $old_custom_flavor === ""
+    ) {
+
+        $message = "Please enter your preferred cake flavor.";
+
+    } elseif (strlen($old_flavor) > 100) {
+
+        $message = "Cake flavor must not exceed 100 characters.";
 
     } elseif ($old_color === "") {
 
@@ -125,8 +181,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     } elseif (
         !filter_var($old_quantity, FILTER_VALIDATE_INT) ||
-        (int)$old_quantity < 1 ||
-        (int)$old_quantity > 50
+        (int) $old_quantity < 1 ||
+        (int) $old_quantity > 50
     ) {
 
         $message = "Quantity must be between 1 and 50.";
@@ -239,7 +295,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending')"
                         );
 
-                        $quantity = (int)$old_quantity;
+                        $quantity = (int) $old_quantity;
 
                         $stmt->bind_param(
                             "issssisssss",
@@ -272,7 +328,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         $old_regular_size = "";
                         $old_layers = "";
                         $old_size = "";
+
                         $old_flavor = "";
+                        $old_flavor_choice = "";
+                        $old_custom_flavor = "";
+
                         $old_color = "";
                         $old_date = "";
                         $old_delivery_method = "Delivery";
@@ -298,6 +358,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -376,10 +437,7 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-button,
-input,
-select,
-textarea {
+button, input, select, textarea {
     font: inherit;
 }
 
@@ -567,10 +625,7 @@ header nav a.logout:hover {
     transform: translateX(-2px);
 }
 
-h1,
-h2,
-h3,
-h4 {
+h1, h2, h3, h4 {
     color: var(--ink-deep);
 }
 
@@ -663,9 +718,7 @@ label {
     margin-bottom: 8px;
 }
 
-input,
-select,
-textarea {
+input, select, textarea {
     width: 100%;
     padding: 12px 14px;
     border: 1.5px solid var(--line-strong);
@@ -678,23 +731,18 @@ textarea {
     transition: border-color .22s ease, box-shadow .22s ease, background-color .22s ease;
 }
 
-input:hover,
-select:hover,
-textarea:hover {
+input:hover, select:hover, textarea:hover {
     border-color: var(--rose);
 }
 
-input:focus,
-select:focus,
-textarea:focus {
+input:focus, select:focus, textarea:focus {
     outline: none;
     background: var(--surface);
     border-color: var(--rose-deep);
     box-shadow: var(--glow-focus);
 }
 
-input::placeholder,
-textarea::placeholder {
+input::placeholder, textarea::placeholder {
     color: var(--ink-soft);
     opacity: 0.7;
 }
@@ -904,9 +952,7 @@ textarea {
         scroll-behavior: auto;
     }
 
-    *,
-    *::before,
-    *::after {
+    *, *::before, *::after {
         animation: none !important;
         transition-duration: 0.01ms !important;
     }
@@ -1006,16 +1052,19 @@ textarea {
 
                     <!-- Custom size for Regular Cake -->
                     <input
-                        type="number"
+                        type="text"
                         id="regular_size"
                         name="regular_size"
-                        min="0.1"
-                        step="0.1"
-                        placeholder="Enter size in inches"
+                        inputmode="decimal"
+                        placeholder="e.g. 12 or 8x8"
                         value="<?php echo htmlspecialchars($old_regular_size); ?>"
                         style="display:none;"
                         disabled
                     >
+
+                    <p class="hint" id="regular_size_hint" style="display:none;">
+                        Enter a round size (e.g. 12) or rectangular size (e.g. 8x8 or 12x10).
+                    </p>
 
                     <!-- Preset sizes for Bento Cake and Cupcakes -->
                     <select
@@ -1036,6 +1085,7 @@ textarea {
                         id="layers"
                         name="layers"
                         min="1"
+                        max="3"
                         step="1"
                         placeholder="Enter number of layers"
                         value="<?php echo htmlspecialchars($old_layers); ?>"
@@ -1049,17 +1099,41 @@ textarea {
             <!-- Flavor -->
             <div class="field">
                 <label for="flavor">Flavor *</label>
+
                 <select id="flavor" name="flavor" required>
                     <option value="">Select flavor</option>
+
                     <?php foreach ($allowed_flavors as $flavor): ?>
                         <option
                             value="<?php echo htmlspecialchars($flavor); ?>"
-                            <?php echo $old_flavor === $flavor ? "selected" : ""; ?>
+                            <?php echo $old_flavor_choice === $flavor ? "selected" : ""; ?>
                         >
                             <?php echo htmlspecialchars($flavor); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
+
+                <!-- Custom Flavor -->
+                <div
+                    id="custom_flavor_field"
+                    style="<?php echo $old_flavor_choice === 'Other' ? '' : 'display:none;'; ?> margin-top: 14px;"
+                >
+                    <label for="custom_flavor">Enter your preferred flavor *</label>
+
+                    <input
+                        type="text"
+                        id="custom_flavor"
+                        name="custom_flavor"
+                        maxlength="100"
+                        placeholder="e.g. Cookies and Cream, Mango, Caramel"
+                        value="<?php echo htmlspecialchars($old_custom_flavor); ?>"
+                        <?php echo $old_flavor_choice === "Other" ? "required" : "disabled"; ?>
+                    >
+
+                    <p class="hint">
+                        Please specify the flavor you want.
+                    </p>
+                </div>
             </div>
 
             <!-- Color and Quantity -->
@@ -1227,9 +1301,15 @@ const cakeTypeSelect = document.getElementById("cake_type");
 
 const sizeSelect = document.getElementById("base_size");
 const regularSizeInput = document.getElementById("regular_size");
+const regularSizeHint = document.getElementById("regular_size_hint");
 
 const layersInput = document.getElementById("layers");
 const layersField = document.getElementById("layers_field");
+
+// Flavor fields
+const flavorSelect = document.getElementById("flavor");
+const customFlavorField = document.getElementById("custom_flavor_field");
+const customFlavorInput = document.getElementById("custom_flavor");
 
 const previousType = <?php echo json_encode($old_type); ?>;
 const previousSize = <?php echo json_encode($old_base_size); ?>;
@@ -1277,6 +1357,30 @@ deliveryRadios.forEach(radio => {
 updateDeliveryFields();
 
 
+// Show custom flavor input when Other is selected
+function updateCustomFlavor() {
+
+    if (flavorSelect.value === "Other") {
+
+        customFlavorField.style.display = "";
+        customFlavorInput.disabled = false;
+        customFlavorInput.required = true;
+
+    } else {
+
+        customFlavorField.style.display = "none";
+        customFlavorInput.disabled = true;
+        customFlavorInput.required = false;
+        customFlavorInput.value = "";
+    }
+}
+
+flavorSelect.addEventListener("change", updateCustomFlavor);
+
+// Initialize custom flavor field
+updateCustomFlavor();
+
+
 // Update size and layer fields based on cake type
 function updateSizes(selectedSize = "") {
 
@@ -1296,6 +1400,8 @@ function updateSizes(selectedSize = "") {
         regularSizeInput.disabled = true;
         regularSizeInput.required = false;
 
+        regularSizeHint.style.display = "none";
+
         layersField.style.display = "none";
         layersInput.style.display = "none";
         layersInput.disabled = true;
@@ -1307,7 +1413,6 @@ function updateSizes(selectedSize = "") {
     // REGULAR CAKE
     if (cakeType === "regular") {
 
-        // Show custom size input
         sizeSelect.style.display = "none";
         sizeSelect.disabled = true;
         sizeSelect.required = false;
@@ -1316,7 +1421,8 @@ function updateSizes(selectedSize = "") {
         regularSizeInput.disabled = false;
         regularSizeInput.required = true;
 
-        // Show custom layers input
+        regularSizeHint.style.display = "";
+
         layersField.style.display = "";
         layersInput.style.display = "";
         layersInput.disabled = false;
@@ -1330,6 +1436,8 @@ function updateSizes(selectedSize = "") {
     regularSizeInput.disabled = true;
     regularSizeInput.required = false;
     regularSizeInput.value = "";
+
+    regularSizeHint.style.display = "none";
 
     layersField.style.display = "none";
     layersInput.style.display = "none";

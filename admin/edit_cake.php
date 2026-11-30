@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 require_once "../database.php";
@@ -136,10 +137,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             } else {
 
-                // Accept custom diameters with 1 to 3 layers.
-                $is_allowed_option = (bool)preg_match(
-                    '/^[1-9][0-9]*(?:\.[0-9]+)? inches - [1-3] Layers?$/',
-                    $option_name
+                // Round cake sizes.
+                $round_pattern =
+                    '/^[1-9][0-9]*(?:\.[0-9]+)? inches - [1-3] Layers?$/';
+
+                // Rectangular cake sizes.
+                $rectangle_pattern =
+                    '/^[1-9][0-9]*(?:\.[0-9]+)? x [1-9][0-9]*(?:\.[0-9]+)? inches - [1-3] Layers?$/';
+
+                $is_allowed_option = (
+                    preg_match($round_pattern, $option_name) ||
+                    preg_match($rectangle_pattern, $option_name)
                 );
             }
 
@@ -1333,9 +1341,10 @@ function isOptionExisting(name) {
            existingNames.includes(legacyNameFor(name));
 }
 
-function addLayerChoice(card, diameter, layer) {
+/* CREATE LAYER CHOICE */
+function addLayerChoice(card, sizeName, layer) {
 
-    const name = diameter + ' inches - ' + layer +
+    const name = sizeName + ' - ' + layer +
         (layer === 1 ? ' Layer' : ' Layers');
 
     const choice = document.createElement('div');
@@ -1399,16 +1408,15 @@ function addLayerChoice(card, diameter, layer) {
     choice.classList.toggle('selected', check.checked);
 
     card.append(choice);
-
 }
 
 /* CREATE REGULAR SIZE CARD */
-function createRegularSizeCard(diameter, isCustom = false) {
+function createRegularSizeCard(sizeName, isCustom = false) {
 
     const card = document.createElement('section');
 
     card.className = 'size-card';
-    card.dataset.diameter = String(diameter);
+    card.dataset.size = sizeName;
 
     const heading = document.createElement('div');
     heading.className = 'size-heading';
@@ -1416,16 +1424,16 @@ function createRegularSizeCard(diameter, isCustom = false) {
     const h = document.createElement('h3');
 
     const standardNames = {
-        '6': 'Small',
-        '8': 'Medium',
-        '10': 'Large'
+        '6 inches': 'Small',
+        '8 inches': 'Medium',
+        '10 inches': 'Large'
     };
 
-    const standardName = standardNames[String(diameter)];
+    const standardName = standardNames[sizeName];
 
     h.textContent =
         (standardName ? standardName + ' — ' : '') +
-        diameter + ' inches';
+        sizeName;
 
     const headingRight = document.createElement('div');
 
@@ -1462,7 +1470,7 @@ function createRegularSizeCard(diameter, isCustom = false) {
     options.className = 'layer-options';
 
     [1, 2, 3].forEach(layer => {
-        addLayerChoice(options, diameter, layer);
+        addLayerChoice(options, sizeName, layer);
     });
 
     card.append(options);
@@ -1474,30 +1482,37 @@ function createRegularSizeCard(diameter, isCustom = false) {
 function buildRegular() {
 
     help.textContent =
-        'Select the available layers and enter a price for each selected option. You can also add your own cake sizes below.';
+        'Select the available layers and enter a price for each selected option. You can add round or rectangular cake sizes below.';
 
-    const diameters = ['6', '8', '10'];
+    const sizeNames = [
+        '6 inches',
+        '8 inches',
+        '10 inches'
+    ];
 
-    // Automatically include existing custom sizes.
+    // Detect and load existing round and rectangular custom sizes.
     existingNames.forEach(name => {
 
         const match = String(name).match(
-            /^([1-9][0-9]*(?:\.[0-9]+)?) inches - [1-3] Layers?$/
+            /^((?:[1-9][0-9]*(?:\.[0-9]+)? inches)|(?:[1-9][0-9]*(?:\.[0-9]+)? x [1-9][0-9]*(?:\.[0-9]+)? inches)) - [1-3] Layers?$/
         );
 
-        if (match && !diameters.includes(match[1])) {
-            diameters.push(match[1]);
+        if (match && !sizeNames.includes(match[1])) {
+            sizeNames.push(match[1]);
         }
-
     });
 
     // Display standard and existing custom sizes.
-    diameters.forEach(diameter => {
+    sizeNames.forEach(sizeName => {
 
         container.append(
             createRegularSizeCard(
-                diameter,
-                !['6', '8', '10'].includes(String(diameter))
+                sizeName,
+                ![
+                    '6 inches',
+                    '8 inches',
+                    '10 inches'
+                ].includes(sizeName)
             )
         );
 
@@ -1510,15 +1525,11 @@ function buildRegular() {
 
     const sizeInput = document.createElement('input');
 
-    sizeInput.type = 'number';
-    sizeInput.min = '1';
-    sizeInput.max = '100';
-    sizeInput.step = '0.5';
-    sizeInput.placeholder = 'Enter size in inches (e.g. 12)';
-
+    sizeInput.type = 'text';
+    sizeInput.placeholder = 'Enter size (e.g. 12, 8x8, 12x10)';
     sizeInput.setAttribute(
         'aria-label',
-        'New cake size in inches'
+        'New round or rectangular cake size'
     );
 
     const addButton = document.createElement('button');
@@ -1529,26 +1540,78 @@ function buildRegular() {
 
     function addCustomSize() {
 
-        const diameter = Number(sizeInput.value);
+        let rawSize = sizeInput.value.trim();
 
-        if (
-            !Number.isFinite(diameter) ||
-            diameter <= 0 ||
-            diameter > 100
-        ) {
+        // Normalize multiplication symbols and remove spaces.
+        rawSize = rawSize
+            .replace(/[×✕]/g, 'x')
+            .replace(/\s+/g, '');
+
+        let sizeName = '';
+
+        // Round size: 12, 8, 10.5, etc.
+        const roundMatch = rawSize.match(
+            /^([0-9]+(?:\.[0-9]+)?)$/
+        );
+
+        // Rectangular size: 8x8, 12x10, etc.
+        const rectangleMatch = rawSize.match(
+            /^([0-9]+(?:\.[0-9]+)?)x([0-9]+(?:\.[0-9]+)?)$/i
+        );
+
+        if (roundMatch) {
+
+            const width = Number(roundMatch[1]);
+
+            if (
+                !Number.isFinite(width) ||
+                width < 1 ||
+                width > 100
+            ) {
+
+                alert('Please enter a size between 1 and 100 inches.');
+                sizeInput.focus();
+                return;
+            }
+
+            sizeName = width + ' inches';
+
+        } else if (rectangleMatch) {
+
+            const width = Number(rectangleMatch[1]);
+            const height = Number(rectangleMatch[2]);
+
+            if (
+                !Number.isFinite(width) ||
+                !Number.isFinite(height) ||
+                width < 1 ||
+                height < 1 ||
+                width > 100 ||
+                height > 100
+            ) {
+
+                alert('Please enter rectangular dimensions between 1 and 100 inches.');
+                sizeInput.focus();
+                return;
+            }
+
+            sizeName = width + ' x ' + height + ' inches';
+
+        } else {
 
             alert(
-                'Please enter a valid cake size between 1 and 100 inches.'
+                'Invalid size. Use a round size (12) or rectangular size (8x8 or 12x10).'
             );
 
             sizeInput.focus();
             return;
         }
 
+        // Prevent duplicate sizes.
         const exists = Array.from(
-            container.querySelectorAll('.size-card[data-diameter]')
+            container.querySelectorAll('.size-card[data-size]')
         ).some(card => {
-            return Number(card.dataset.diameter) === diameter;
+            return card.dataset.size === sizeName;
         });
 
         if (exists) {
@@ -1560,7 +1623,7 @@ function buildRegular() {
         }
 
         const newCard = createRegularSizeCard(
-            String(diameter),
+            sizeName,
             true
         );
 
@@ -1586,7 +1649,6 @@ function buildRegular() {
     controls.append(sizeInput, addButton);
 
     container.append(controls);
-
 }
 
 /* BENTO CAKES */
@@ -1687,9 +1749,7 @@ function buildBento() {
         card.append(choice);
 
         container.append(card);
-
     });
-
 }
 
 /* CUPCAKES */
@@ -1758,9 +1818,7 @@ function buildCupcakes() {
         row.append(left, hidden, priceField);
 
         container.append(row);
-
     });
-
 }
 
 /* BUILD OPTIONS BASED ON CATEGORY */
@@ -1779,7 +1837,7 @@ function buildOptions() {
     } else if (category.value) {
 
         help.textContent =
-            'Select only the layer options offered for each cake size. You can also add custom sizes.';
+            'Select only the layer options offered for each cake size. You can also add custom round or rectangular sizes.';
 
         buildRegular();
 
@@ -1789,7 +1847,6 @@ function buildOptions() {
             'Select a category to show the available options.';
 
     }
-
 }
 
 category.addEventListener('change', buildOptions);

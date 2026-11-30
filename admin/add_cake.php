@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 require_once "../database.php";
@@ -19,25 +20,61 @@ $allowed_categories = [
     "All-Occasion Cakes"
 ];
 
-// Regular cake sizes are now flexible. The admin may add custom diameters
-// and the selected options will be saved in cake_sizes.size_name.
-
 $bento_option_names = [
     "4 inches - 1 Layer",
     "5 inches - 1 Layer"
 ];
 
-$cupcake_option_names = ["6 Pieces", "12 Pieces", "24 Pieces"];
+$cupcake_option_names = [
+    "6 Pieces",
+    "12 Pieces",
+    "24 Pieces"
+];
+
+/*
+|--------------------------------------------------------------------------
+| VALIDATE CAKE SIZE FORMAT
+|--------------------------------------------------------------------------
+| Supported:
+| 6 inches - 1 Layer
+| 12 inches - 2 Layers
+| 8 x 8 inches - 1 Layer
+| 12 x 10 inches - 2 Layers
+|--------------------------------------------------------------------------
+*/
+
+function isValidCakeSize($name) {
+
+    $round_pattern =
+        '/^[1-9][0-9]*(?:\.[0-9]+)? inches - [1-3] Layers?$/';
+
+    $rectangle_pattern =
+        '/^[1-9][0-9]*(?:\.[0-9]+)? x [1-9][0-9]*(?:\.[0-9]+)? inches - [1-3] Layers?$/';
+
+    return preg_match($round_pattern, $name) ||
+           preg_match($rectangle_pattern, $name);
+}
+
+/*
+|--------------------------------------------------------------------------
+| SAVE CAKE
+|--------------------------------------------------------------------------
+*/
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $cake_name = trim($_POST["cake_name"] ?? "");
     $description = trim($_POST["description"] ?? "");
     $category = trim($_POST["category"] ?? "");
+
     $option_names = $_POST["option_name"] ?? [];
     $option_prices = $_POST["option_price"] ?? [];
 
-    if ($cake_name === "" || $description === "" || !in_array($category, $allowed_categories, true)) {
+    if (
+        $cake_name === "" ||
+        $description === "" ||
+        !in_array($category, $allowed_categories, true)
+    ) {
 
         $message = "Please complete the cake name, category, and description.";
 
@@ -62,16 +99,25 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $price = $option_prices[$i] ?? "";
 
             if ($category === "Cupcakes") {
-                $is_allowed_option = in_array($name, $cupcake_option_names, true);
-            } elseif ($category === "Bento Cake") {
-                $is_allowed_option = in_array($name, $bento_option_names, true);
-            } else {
-                // Accept any positive cake diameter with 1 to 3 layers.
-                // Example: 12 inches - 2 Layers
-                $is_allowed_option = (bool) preg_match(
-                    '/^[1-9][0-9]*(?:\\.[0-9]+)? inches - [1-3] Layers?$/',
-                    $name
+
+                $is_allowed_option = in_array(
+                    $name,
+                    $cupcake_option_names,
+                    true
                 );
+
+            } elseif ($category === "Bento Cake") {
+
+                $is_allowed_option = in_array(
+                    $name,
+                    $bento_option_names,
+                    true
+                );
+
+            } else {
+
+                $is_allowed_option = isValidCakeSize($name);
+
             }
 
             if (
@@ -80,6 +126,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 !is_numeric($price) ||
                 (float)$price <= 0
             ) {
+
                 $valid_options = false;
                 break;
             }
@@ -107,14 +154,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             $upload_dir = "../assets/images/";
 
-            if (!is_dir($upload_dir) && !mkdir($upload_dir, 0755, true)) {
+            if (
+                !is_dir($upload_dir) &&
+                !mkdir($upload_dir, 0755, true)
+            ) {
 
                 $message = "Unable to create the image folder.";
 
             } else {
 
                 $image_info = getimagesize($_FILES["image"]["tmp_name"]);
-                $allowed_types = ["image/jpeg", "image/png", "image/webp"];
+
+                $allowed_types = [
+                    "image/jpeg",
+                    "image/png",
+                    "image/webp"
+                ];
 
                 if (
                     $image_info === false ||
@@ -138,7 +193,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $image_name = uniqid("cake_", true) . "." . $extension;
                     $image_path = $upload_dir . $image_name;
 
-                    if (!move_uploaded_file($_FILES["image"]["tmp_name"], $image_path)) {
+                    if (!move_uploaded_file(
+                        $_FILES["image"]["tmp_name"],
+                        $image_path
+                    )) {
 
                         $message = "Image upload failed.";
 
@@ -148,7 +206,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                             $conn->begin_transaction();
 
-                            $base_price = min(array_column($options, "price"));
+                            $base_price = min(
+                                array_column($options, "price")
+                            );
 
                             $stmt = $conn->prepare("
                                 INSERT INTO cake_options
@@ -219,18 +279,37 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
-$is_post_error = ($_SERVER["REQUEST_METHOD"] === "POST" && !$is_success);
+/*
+|--------------------------------------------------------------------------
+| RESTORE FORM VALUES AFTER VALIDATION ERROR
+|--------------------------------------------------------------------------
+*/
 
-$old_name = $is_post_error ? trim($_POST["cake_name"] ?? "") : "";
-$old_description = $is_post_error ? trim($_POST["description"] ?? "") : "";
-$old_category = $is_post_error ? trim($_POST["category"] ?? "") : "";
+$is_post_error = (
+    $_SERVER["REQUEST_METHOD"] === "POST" &&
+    !$is_success
+);
+
+$old_name = $is_post_error
+    ? trim($_POST["cake_name"] ?? "")
+    : "";
+
+$old_description = $is_post_error
+    ? trim($_POST["description"] ?? "")
+    : "";
+
+$old_category = $is_post_error
+    ? trim($_POST["category"] ?? "")
+    : "";
 
 $old_option_names = (
-    $is_post_error && is_array($_POST["option_name"] ?? null)
+    $is_post_error &&
+    is_array($_POST["option_name"] ?? null)
 ) ? array_values($_POST["option_name"]) : [];
 
 $old_option_prices = (
-    $is_post_error && is_array($_POST["option_price"] ?? null)
+    $is_post_error &&
+    is_array($_POST["option_price"] ?? null)
 ) ? array_values($_POST["option_price"]) : [];
 
 ?>
@@ -264,37 +343,19 @@ $old_option_prices = (
     --ink: #3b2724;
     --ink-deep: #2a1a17;
     --ink-soft: #6f5d57;
-    --soft: #6f5d57;
     --rose: #c47c78;
     --rose-deep: #a65a56;
     --rose-dark: #8c4845;
-    --rose-darker: #8c4845;
-    --craft-color: #a65a56;
     --line: #efe0da;
-    --line-soft: #f5e8e2;
     --line-glow: rgba(196, 124, 120, 0.45);
-    --glow-card: 0 16px 36px rgba(59, 39, 36, 0.1), 0 0 22px rgba(196, 124, 120, 0.18);
-    --glow-btn: 0 10px 24px rgba(166, 90, 86, 0.25), 0 0 18px rgba(216, 151, 146, 0.32);
-    --glow-focus: 0 0 0 3px rgba(196, 124, 120, 0.2), 0 6px 16px rgba(166, 90, 86, 0.14);
     --display: 'Playfair Display', Georgia, serif;
     --body: 'DM Sans', system-ui, sans-serif;
     --shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
-    --shadow-lift: 0 14px 32px rgba(59, 39, 36, 0.12);
+    --glow-focus: 0 0 0 3px rgba(196, 124, 120, 0.2);
     --ease: cubic-bezier(.22, .7, .2, 1);
 }
 
-@keyframes ccPanelRise {
-    from {
-        opacity: 0;
-        transform: translateY(12px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-*, *::before, *::after {
+* {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -304,21 +365,15 @@ body {
     font-family: var(--body);
     line-height: 1.6;
     background:
-        radial-gradient(circle at 12% 10%, rgba(249, 226, 216, 0.55), transparent 38%),
-        radial-gradient(circle at 88% 18%, rgba(216, 151, 146, 0.14), transparent 42%),
+        radial-gradient(circle at 12% 10%, rgba(249,226,216,.55), transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(216,151,146,.14), transparent 42%),
         var(--bg);
     color: var(--ink);
-    -webkit-font-smoothing: antialiased;
     min-height: 100vh;
 }
 
-:focus-visible {
-    outline: none;
-    box-shadow: var(--glow-focus);
-    border-radius: 6px;
-}
-
 /* HEADER */
+
 header {
     position: sticky;
     top: 0;
@@ -327,12 +382,10 @@ header {
     justify-content: space-between;
     align-items: center;
     padding: 14px 6%;
-    background: rgba(255, 250, 247, 0.86);
-    backdrop-filter: blur(14px) saturate(135%);
-    -webkit-backdrop-filter: blur(14px) saturate(135%);
-    color: var(--ink);
-    border-bottom: 1px solid rgba(236, 212, 203, 0.85);
-    box-shadow: 0 6px 24px rgba(59, 39, 36, 0.05);
+    background: rgba(255,250,247,.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(236,212,203,.85);
+    box-shadow: 0 6px 24px rgba(59,39,36,.05);
 }
 
 .brand {
@@ -342,36 +395,22 @@ header {
 }
 
 .brand-mark {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 10px;
-    line-height: 1;
-    transition: transform .26s var(--ease);
-}
-
-.brand-mark:hover {
-    transform: translateY(-1px);
 }
 
 .brand-icon {
     width: 36px;
     height: 36px;
     border-radius: 11px;
-    background: linear-gradient(145deg, #ffffff, var(--blush-mist));
-    border: 1px solid rgba(196, 124, 120, 0.3);
-    color: var(--craft-color);
-    display: inline-flex;
+    background: linear-gradient(145deg,#fff,var(--blush-mist));
+    border: 1px solid rgba(196,124,120,.3);
+    color: var(--rose-deep);
+    display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
-    transition: all .26s var(--ease);
-}
-
-.brand-mark:hover .brand-icon {
-    border-color: var(--rose);
-    box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
-    transform: scale(1.04);
+    box-shadow: 0 4px 12px rgba(166,90,86,.1);
 }
 
 .brand-icon svg {
@@ -382,50 +421,43 @@ header {
 .brand h2 {
     font-family: var(--display);
     font-size: 25px;
-    font-weight: 700;
-    letter-spacing: -0.5px;
     color: var(--ink-deep);
 }
 
-.brand h2 span.brand-craft {
-    color: var(--craft-color);
+.brand-craft {
+    color: var(--rose-deep);
 }
 
 .badge {
     padding: 4px 11px;
     border-radius: 999px;
-    background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
-    border: 1px solid rgba(196, 124, 120, 0.35);
+    background: linear-gradient(135deg,var(--bg-soft),var(--blush-mist));
+    border: 1px solid rgba(196,124,120,.35);
     color: var(--rose-deep);
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.05em;
-    box-shadow: 0 2px 10px rgba(166, 90, 86, 0.08);
 }
 
 header a {
     color: var(--ink);
     text-decoration: none;
     padding: 9px 20px;
-    border: 1.5px solid rgba(196, 124, 120, 0.55);
-    background: rgba(255, 255, 255, 0.8);
-    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(196,124,120,.55);
+    background: rgba(255,255,255,.8);
     border-radius: 999px;
     font-size: 13px;
     font-weight: 700;
-    box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04);
-    transition: all .24s var(--ease);
+    transition: .22s;
 }
 
 header a:hover {
     background: var(--blush-mist);
     border-color: var(--rose);
-    color: var(--rose-darker);
-    box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
-    transform: translateY(-1px);
+    color: var(--rose-dark);
 }
 
 /* PAGE */
+
 .container {
     max-width: 820px;
     margin: auto;
@@ -434,27 +466,19 @@ header a:hover {
 
 .back {
     display: inline-flex;
-    align-items: center;
-    gap: 6px;
     margin-bottom: 24px;
     padding: 6px 14px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.78);
+    background: rgba(255,255,255,.78);
     border: 1px solid var(--rose-blush);
     color: var(--rose-deep);
     text-decoration: none;
     font-size: 14px;
     font-weight: 700;
-    box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
-    transition: all .22s var(--ease);
 }
 
 .back:hover {
-    color: var(--rose-darker);
     background: var(--blush-mist);
-    border-color: var(--rose);
-    box-shadow: 0 0 14px rgba(196, 124, 120, 0.2);
-    transform: translateX(-3px);
 }
 
 h1 {
@@ -472,13 +496,13 @@ h1 {
 }
 
 /* FORM */
+
 form {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, var(--surface-warm) 100%);
+    background: linear-gradient(180deg,rgba(255,255,255,.96),var(--surface-warm));
     padding: 34px;
     border: 1px solid var(--line);
     border-radius: 20px;
-    box-shadow: var(--shadow), 0 0 26px rgba(196, 124, 120, 0.09);
-    animation: ccPanelRise .55s var(--ease) both;
+    box-shadow: var(--shadow),0 0 26px rgba(196,124,120,.09);
 }
 
 .form-group {
@@ -504,18 +528,17 @@ select {
     font-family: var(--body);
     font-size: 14px;
     color: var(--ink);
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255,255,255,.9);
     border: 1px solid var(--line);
     border-radius: 12px;
     outline: none;
-    transition: all .22s var(--ease);
+    transition: .22s;
 }
 
 input:focus,
 textarea:focus,
 select:focus {
     border-color: var(--rose);
-    background: var(--surface);
     box-shadow: var(--glow-focus);
 }
 
@@ -526,28 +549,19 @@ textarea {
 
 input[type="file"] {
     padding: 10px;
-    background: rgba(255, 255, 255, 0.85);
     cursor: pointer;
 }
 
 input[type="file"]::file-selector-button {
     border: none;
-    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+    background: linear-gradient(135deg,var(--rose),var(--rose-deep));
     color: white;
     padding: 8px 14px;
     margin-right: 12px;
     border-radius: 8px;
     font-family: var(--body);
-    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 3px 10px rgba(166, 90, 86, 0.16);
-    transition: all .2s var(--ease);
-}
-
-input[type="file"]::file-selector-button:hover {
-    background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
-    box-shadow: 0 0 14px rgba(196, 124, 120, 0.28);
 }
 
 .hint {
@@ -556,7 +570,8 @@ input[type="file"]::file-selector-button:hover {
     margin-top: 5px;
 }
 
-/* OPTIONS */
+/* SIZE SECTION */
+
 .section-title {
     font: 600 23px var(--display);
     color: var(--ink-deep);
@@ -576,14 +591,14 @@ input[type="file"]::file-selector-button:hover {
     border-radius: 16px;
     padding: 18px;
     margin-bottom: 14px;
-    background: linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
-    box-shadow: 0 4px 14px rgba(59, 39, 36, 0.04);
-    transition: all .24s var(--ease);
+    background: linear-gradient(180deg,#fff,var(--bg));
+    box-shadow: 0 4px 14px rgba(59,39,36,.04);
+    transition: .24s;
 }
 
 .size-card:hover {
     border-color: var(--line-glow);
-    box-shadow: var(--shadow), 0 0 18px rgba(196, 124, 120, 0.12);
+    box-shadow: var(--shadow),0 0 18px rgba(196,124,120,.12);
     transform: translateY(-2px);
 }
 
@@ -604,15 +619,15 @@ input[type="file"]::file-selector-button:hover {
     font-size: 11.5px;
     font-weight: 600;
     color: var(--rose-deep);
-    background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
-    border: 1px solid rgba(196, 124, 120, 0.28);
+    background: linear-gradient(135deg,var(--bg-soft),var(--blush-mist));
+    border: 1px solid rgba(196,124,120,.28);
     padding: 5px 11px;
     border-radius: 20px;
 }
 
 .layer-options {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3,minmax(0,1fr));
     gap: 10px;
 }
 
@@ -622,17 +637,17 @@ input[type="file"]::file-selector-button:hover {
     border-radius: 12px;
     padding: 12px;
     min-width: 0;
-    transition: all .22s var(--ease);
+    transition: .22s;
 }
 
 .layer-choice:hover {
-    border-color: rgba(196, 124, 120, 0.45);
+    border-color: rgba(196,124,120,.45);
 }
 
 .layer-choice.selected {
     border-color: var(--rose);
-    background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
-    box-shadow: 0 0 15px rgba(196, 124, 120, 0.16);
+    background: linear-gradient(145deg,var(--bg-soft),var(--blush-mist));
+    box-shadow: 0 0 15px rgba(196,124,120,.16);
 }
 
 .layer-choice label {
@@ -644,7 +659,8 @@ input[type="file"]::file-selector-button:hover {
     cursor: pointer;
 }
 
-.layer-choice input[type="checkbox"] {
+.layer-choice input[type="checkbox"],
+.cupcake-row input[type="checkbox"] {
     width: auto;
     accent-color: var(--rose-deep);
     cursor: pointer;
@@ -678,6 +694,7 @@ input[type="file"]::file-selector-button:hover {
 }
 
 /* ADD CUSTOM SIZE */
+
 .add-size-controls {
     display: flex;
     flex-wrap: wrap;
@@ -685,10 +702,10 @@ input[type="file"]::file-selector-button:hover {
     align-items: center;
     margin: 18px 0 24px;
     padding: 16px;
-    border: 1.5px dashed rgba(196, 124, 120, 0.55);
+    border: 1.5px dashed rgba(196,124,120,.55);
     border-radius: 14px;
-    background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
-    box-shadow: 0 0 18px rgba(196, 124, 120, 0.1);
+    background: linear-gradient(135deg,var(--bg-soft),var(--blush-mist));
+    box-shadow: 0 0 18px rgba(196,124,120,.1);
 }
 
 .add-size-controls input {
@@ -697,40 +714,38 @@ input[type="file"]::file-selector-button:hover {
 }
 
 .add-size-button {
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255,255,255,.25);
     border-radius: 999px;
     padding: 11px 20px;
-    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+    background: linear-gradient(135deg,var(--rose),var(--rose-deep));
     color: #fff;
     font: 700 13px var(--body);
     cursor: pointer;
-    box-shadow: 0 5px 14px rgba(166, 90, 86, 0.18);
-    transition: all .22s var(--ease);
+    transition: .22s;
 }
 
 .add-size-button:hover {
-    background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
-    box-shadow: var(--glow-btn);
-    transform: translateY(-1.5px);
+    background: linear-gradient(135deg,var(--rose-deep),var(--rose-dark));
+    box-shadow: 0 0 18px rgba(196,124,120,.3);
+    transform: translateY(-1px);
 }
 
 .size-remove {
-    border: 1px solid rgba(196, 124, 120, 0.4);
-    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(196,124,120,.4);
+    background: rgba(255,255,255,.9);
     color: var(--rose-dark);
     border-radius: 999px;
     padding: 5px 11px;
     font: 600 11px var(--body);
     cursor: pointer;
-    transition: all .2s var(--ease);
 }
 
 .size-remove:hover {
     background: #f9e9e7;
-    border-color: var(--rose-deep);
 }
 
 /* CUPCAKES */
+
 .cupcake-row {
     display: grid;
     grid-template-columns: 1.2fr 1fr;
@@ -740,13 +755,7 @@ input[type="file"]::file-selector-button:hover {
     padding: 14px;
     border: 1px solid var(--line);
     border-radius: 13px;
-    background: linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
-    transition: all .22s var(--ease);
-}
-
-.cupcake-row:hover {
-    border-color: var(--line-glow);
-    box-shadow: 0 6px 16px rgba(196, 124, 120, 0.12);
+    background: linear-gradient(180deg,#fff,var(--bg));
 }
 
 .cupcake-row label {
@@ -758,14 +767,12 @@ input[type="file"]::file-selector-button:hover {
 }
 
 .cupcake-row input[type="checkbox"] {
-    width: auto;
     margin-right: 9px;
-    accent-color: var(--rose-deep);
 }
 
-/* IMAGE UPLOAD */
+/* IMAGE */
+
 .dropzone {
-    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -774,18 +781,17 @@ input[type="file"]::file-selector-button:hover {
     min-height: 170px;
     padding: 24px;
     text-align: center;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, var(--bg-soft) 100%);
-    border: 2px dashed rgba(196, 124, 120, 0.55);
+    background: linear-gradient(180deg,rgba(255,255,255,.85),var(--bg-soft));
+    border: 2px dashed rgba(196,124,120,.55);
     border-radius: 16px;
     overflow: hidden;
-    box-shadow: inset 0 0 24px rgba(249, 226, 216, 0.45);
-    transition: all .24s var(--ease);
+    transition: .24s;
 }
 
 .dropzone:hover {
     border-color: var(--rose-deep);
-    background: linear-gradient(180deg, var(--bg-soft) 0%, var(--blush-mist) 100%);
-    box-shadow: 0 0 22px rgba(196, 124, 120, 0.18);
+    background: linear-gradient(180deg,var(--bg-soft),var(--blush-mist));
+    box-shadow: 0 0 22px rgba(196,124,120,.18);
 }
 
 .dropzone input {
@@ -798,7 +804,6 @@ input[type="file"]::file-selector-button:hover {
     max-height: 190px;
     object-fit: contain;
     border-radius: 12px;
-    box-shadow: var(--shadow);
 }
 
 .dropzone.has-image img {
@@ -810,6 +815,7 @@ input[type="file"]::file-selector-button:hover {
 }
 
 /* BUTTON */
+
 .primary {
     width: 100%;
     margin-top: 12px;
@@ -818,47 +824,43 @@ input[type="file"]::file-selector-button:hover {
     font-size: 14.5px;
     font-weight: 700;
     color: white;
-    background: linear-gradient(135deg, var(--rose-petal) 0%, var(--rose) 48%, var(--rose-deep) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: linear-gradient(135deg,var(--rose-petal),var(--rose),var(--rose-deep));
+    border: 1px solid rgba(255,255,255,.25);
     border-radius: 999px;
     cursor: pointer;
-    box-shadow: 0 8px 20px rgba(166, 90, 86, 0.22);
-    transition: all .25s var(--ease);
+    box-shadow: 0 8px 20px rgba(166,90,86,.22);
+    transition: .25s;
 }
 
 .primary:hover {
-    background: linear-gradient(135deg, var(--rose) 0%, var(--rose-deep) 55%, var(--rose-darker) 100%);
+    background: linear-gradient(135deg,var(--rose),var(--rose-deep),var(--rose-dark));
     transform: translateY(-2px);
-    box-shadow: var(--glow-btn);
+    box-shadow: 0 10px 24px rgba(166,90,86,.25);
 }
 
 /* MESSAGES */
+
 .message {
     padding: 14px 18px;
     margin-bottom: 22px;
     border-radius: 14px;
     font-size: 13.5px;
-    box-shadow: var(--shadow);
-    animation: ccPanelRise .4s var(--ease) both;
 }
 
 .success {
-    background: linear-gradient(135deg, #eef7ef, #e2f1e4);
+    background: linear-gradient(135deg,#eef7ef,#e2f1e4);
     color: #365f41;
     border: 1px solid #c7e2ca;
 }
 
 .error {
-    background: linear-gradient(135deg, #fcf0ee, #f8e2df);
+    background: linear-gradient(135deg,#fcf0ee,#f8e2df);
     color: #963f3b;
     border: 1px solid #ecc9c4;
 }
 
-.hidden {
-    display: none;
-}
-
 /* RESPONSIVE */
+
 @media (max-width: 600px) {
 
     header {
@@ -897,19 +899,20 @@ input[type="file"]::file-selector-button:hover {
 
     .cupcake-row {
         grid-template-columns: 1fr;
-        gap: 10px;
     }
 
     .size-heading {
         align-items: flex-start;
         flex-direction: column;
     }
-}
 
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation: none !important;
-        transition-duration: .01ms !important;
+    .add-size-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .add-size-button {
+        width: 100%;
     }
 }
 
@@ -922,19 +925,27 @@ input[type="file"]::file-selector-button:hover {
 <header>
 
     <div class="brand">
+
         <div class="brand-mark">
+
             <span class="brand-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 3v3" />
-                    <path d="M12 6c-1.1 0-2 .7-2 1.6 0 .5.2.9.5 1.4" />
+                    <path d="M12 6c-1.1 0-2 .7-2 1.6.0.5.2.9.5 1.4" />
                     <path d="M5 12h14a2 2 0 0 1 2 2v5H3v-5a2 2 0 0 1 2-2Z" />
                     <path d="M3 16c1.5 0 2.5-1 4-1s2.5 1 4 1 2.5-1 4-1 2.5 1 4 1 2-.5 2-1" />
                     <path d="M3 19h18" />
                 </svg>
             </span>
+
             <h2>Cake<span class="brand-craft">Craft</span></h2>
+
         </div>
+
         <span class="badge">ADMIN</span>
+
     </div>
 
     <a href="dashboard.php">Dashboard</a>
@@ -1021,7 +1032,7 @@ input[type="file"]::file-selector-button:hover {
         </h2>
 
         <p class="options-note" id="option-help">
-            Select only the layer options you offer for each size. Unselected options will not be saved.
+            Select a cake category first to see the available options.
         </p>
 
         <div id="options-container"></div>
@@ -1079,16 +1090,29 @@ const oldPrices = <?php echo json_encode(
     JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
 ); ?>;
 
+/*
+|--------------------------------------------------------------------------
+| GET PREVIOUS PRICE
+|--------------------------------------------------------------------------
+*/
+
 function oldPriceFor(name) {
 
     const i = oldNames.indexOf(name);
 
     return i >= 0 ? (oldPrices[i] || '') : '';
+
 }
 
-function addLayerChoice(card, diameter, layer) {
+/*
+|--------------------------------------------------------------------------
+| CREATE LAYER OPTION
+|--------------------------------------------------------------------------
+*/
 
-    const name = diameter + ' inches - ' + layer +
+function addLayerChoice(card, sizeName, layer) {
+
+    const name = sizeName + ' - ' + layer +
         (layer === 1 ? ' Layer' : ' Layers');
 
     const choice = document.createElement('div');
@@ -1122,6 +1146,7 @@ function addLayerChoice(card, diameter, layer) {
     input.placeholder = 'Price';
     input.value = oldPriceFor(name);
     input.required = check.checked;
+    input.disabled = !check.checked;
 
     const hidden = document.createElement('input');
     hidden.type = 'hidden';
@@ -1140,8 +1165,6 @@ function addLayerChoice(card, diameter, layer) {
 
     });
 
-    input.disabled = !check.checked;
-
     price.append(peso, input);
 
     choice.append(label, hidden, price);
@@ -1152,21 +1175,35 @@ function addLayerChoice(card, diameter, layer) {
 
 }
 
-function createRegularSizeCard(diameter, isCustom = false) {
+/*
+|--------------------------------------------------------------------------
+| CREATE ROUND OR RECTANGULAR SIZE CARD
+|--------------------------------------------------------------------------
+*/
+
+function createRegularSizeCard(sizeName, isCustom = false) {
 
     const card = document.createElement('section');
     card.className = 'size-card';
-    card.dataset.diameter = String(diameter);
+    card.dataset.size = sizeName;
 
     const heading = document.createElement('div');
     heading.className = 'size-heading';
 
     const h = document.createElement('h3');
-    const standardNames = {'6': 'Small', '8': 'Medium', '10': 'Large'};
-    const standardName = standardNames[String(diameter)];
-    h.textContent = (standardName ? standardName + ' — ' : '') + diameter + ' inches';
+
+    const standardNames = {
+        '6 inches': 'Small',
+        '8 inches': 'Medium',
+        '10 inches': 'Large'
+    };
+
+    const standardName = standardNames[sizeName];
+
+    h.textContent = (standardName ? standardName + ' — ' : '') + sizeName;
 
     const headingRight = document.createElement('div');
+
     headingRight.style.display = 'flex';
     headingRight.style.alignItems = 'center';
     headingRight.style.gap = '8px';
@@ -1174,15 +1211,23 @@ function createRegularSizeCard(diameter, isCustom = false) {
     const note = document.createElement('span');
     note.className = 'size-sub';
     note.textContent = 'Choose available layers';
+
     headingRight.append(note);
 
     if (isCustom) {
+
         const remove = document.createElement('button');
+
         remove.type = 'button';
         remove.className = 'size-remove';
         remove.textContent = 'Remove size';
-        remove.addEventListener('click', () => card.remove());
+
+        remove.addEventListener('click', () => {
+            card.remove();
+        });
+
         headingRight.append(remove);
+
     }
 
     heading.append(h, headingRight);
@@ -1190,83 +1235,255 @@ function createRegularSizeCard(diameter, isCustom = false) {
 
     const options = document.createElement('div');
     options.className = 'layer-options';
-    [1, 2, 3].forEach(layer => addLayerChoice(options, diameter, layer));
+
+    [1, 2, 3].forEach(layer => {
+        addLayerChoice(options, sizeName, layer);
+    });
+
     card.append(options);
 
     return card;
+
 }
+
+/*
+|--------------------------------------------------------------------------
+| BUILD REGULAR CAKE OPTIONS
+|--------------------------------------------------------------------------
+*/
 
 function buildRegular() {
 
     help.textContent =
-        'Choose the available layers and enter a price for each selected option. You can also add your own cake sizes below.';
+        'Choose the available layers and enter a price for each selected option. You can add round or rectangular cake sizes below.';
 
-    const diameters = ['6', '8', '10'];
+    const sizes = [
+        '6 inches',
+        '8 inches',
+        '10 inches'
+    ];
 
-    // Recreate custom sizes if the form was submitted with an error.
+    /*
+    |--------------------------------------------------------------------------
+    | RESTORE CUSTOM SIZES AFTER VALIDATION ERROR
+    |--------------------------------------------------------------------------
+    */
+
     oldNames.forEach(name => {
-        const match = String(name).match(/^([1-9][0-9]*(?:\.[0-9]+)?) inches - [1-3] Layers?$/);
-        if (match && !diameters.includes(match[1])) diameters.push(match[1]);
+
+        const roundMatch = String(name).match(
+            /^([1-9][0-9]*(?:\.[0-9]+)?) inches - [1-3] Layers?$/
+        );
+
+        const rectangleMatch = String(name).match(
+            /^([1-9][0-9]*(?:\.[0-9]+)?) x ([1-9][0-9]*(?:\.[0-9]+)?) inches - [1-3] Layers?$/
+        );
+
+        if (roundMatch) {
+
+            const size = roundMatch[1] + ' inches';
+
+            if (!sizes.includes(size)) {
+                sizes.push(size);
+            }
+
+        } else if (rectangleMatch) {
+
+            const size =
+                rectangleMatch[1] + ' x ' +
+                rectangleMatch[2] + ' inches';
+
+            if (!sizes.includes(size)) {
+                sizes.push(size);
+            }
+
+        }
+
     });
 
-    diameters.forEach(diameter => {
-        container.append(createRegularSizeCard(
-            diameter,
-            !['6', '8', '10'].includes(String(diameter))
-        ));
+    sizes.forEach(sizeName => {
+
+        const isStandard = [
+            '6 inches',
+            '8 inches',
+            '10 inches'
+        ].includes(sizeName);
+
+        container.append(
+            createRegularSizeCard(sizeName, !isStandard)
+        );
+
     });
+
+    /*
+    |--------------------------------------------------------------------------
+    | ADD NEW SIZE INPUT
+    |--------------------------------------------------------------------------
+    */
 
     const controls = document.createElement('div');
     controls.className = 'add-size-controls';
 
     const sizeInput = document.createElement('input');
-    sizeInput.type = 'number';
-    sizeInput.min = '1';
-    sizeInput.max = '100';
-    sizeInput.step = '0.5';
-    sizeInput.placeholder = 'Enter size in inches (e.g. 12)';
-    sizeInput.setAttribute('aria-label', 'New cake size in inches');
+
+    sizeInput.type = 'text';
+    sizeInput.placeholder = 'Enter size (e.g. 12, 8x8, or 12x10)';
+    sizeInput.setAttribute(
+        'aria-label',
+        'New cake size in inches'
+    );
 
     const addButton = document.createElement('button');
+
     addButton.type = 'button';
     addButton.className = 'add-size-button';
     addButton.textContent = '+ Add New Size';
 
-    function addCustomSize() {
-        const diameter = Number(sizeInput.value);
+    /*
+    |--------------------------------------------------------------------------
+    | VALIDATE AND ADD CUSTOM SIZE
+    |--------------------------------------------------------------------------
+    */
 
-        if (!Number.isFinite(diameter) || diameter <= 0 || diameter > 100) {
-            alert('Please enter a valid cake size between 1 and 100 inches.');
+    function addCustomSize() {
+
+        let rawSize = sizeInput.value.trim().toLowerCase();
+
+        rawSize = rawSize.replace(/×/g, 'x');
+        rawSize = rawSize.replace(/\s+/g, '');
+
+        let formattedSize = '';
+
+        /*
+        | ROUND SIZE
+        | Example: 12
+        */
+
+        const roundMatch = rawSize.match(
+            /^([1-9][0-9]*(?:\.[0-9]+)?)$/
+        );
+
+        /*
+        | RECTANGULAR SIZE
+        | Example: 12x10
+        */
+
+        const rectangleMatch = rawSize.match(
+            /^([1-9][0-9]*(?:\.[0-9]+)?)x([1-9][0-9]*(?:\.[0-9]+)?)$/
+        );
+
+        if (roundMatch) {
+
+            const diameter = Number(roundMatch[1]);
+
+            if (
+                !Number.isFinite(diameter) ||
+                diameter <= 0 ||
+                diameter > 100
+            ) {
+
+                alert('Please enter a valid size between 1 and 100 inches.');
+                sizeInput.focus();
+                return;
+
+            }
+
+            formattedSize = diameter + ' inches';
+
+        } else if (rectangleMatch) {
+
+            const width = Number(rectangleMatch[1]);
+            const length = Number(rectangleMatch[2]);
+
+            if (
+                !Number.isFinite(width) ||
+                !Number.isFinite(length) ||
+                width <= 0 ||
+                length <= 0 ||
+                width > 100 ||
+                length > 100
+            ) {
+
+                alert('Please enter valid dimensions between 1 and 100 inches.');
+                sizeInput.focus();
+                return;
+
+            }
+
+            formattedSize = width + ' x ' + length + ' inches';
+
+        } else {
+
+            alert(
+                'Invalid size format. Use examples like 12, 8x8, or 12x10.'
+            );
+
             sizeInput.focus();
             return;
+
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | CHECK DUPLICATE SIZE
+        |--------------------------------------------------------------------------
+        */
 
         const exists = Array.from(
-            container.querySelectorAll('.size-card[data-diameter]')
-        ).some(card => Number(card.dataset.diameter) === diameter);
+            container.querySelectorAll('.size-card[data-size]')
+        ).some(card => card.dataset.size === formattedSize);
 
         if (exists) {
+
             alert('This cake size is already listed.');
+
             sizeInput.focus();
             return;
+
         }
 
-        container.insertBefore(createRegularSizeCard(String(diameter), true), controls);
+        /*
+        |--------------------------------------------------------------------------
+        | ADD NEW SIZE CARD
+        |--------------------------------------------------------------------------
+        */
+
+        const newCard = createRegularSizeCard(
+            formattedSize,
+            true
+        );
+
+        container.insertBefore(newCard, controls);
+
         sizeInput.value = '';
         sizeInput.focus();
+
     }
 
     addButton.addEventListener('click', addCustomSize);
+
     sizeInput.addEventListener('keydown', event => {
+
         if (event.key === 'Enter') {
+
             event.preventDefault();
             addCustomSize();
+
         }
+
     });
 
     controls.append(sizeInput, addButton);
+
     container.append(controls);
+
 }
+
+/*
+|--------------------------------------------------------------------------
+| BENTO CAKE OPTIONS
+|--------------------------------------------------------------------------
+*/
 
 function buildBento() {
 
@@ -1364,6 +1581,12 @@ function buildBento() {
 
 }
 
+/*
+|--------------------------------------------------------------------------
+| CUPCAKE OPTIONS
+|--------------------------------------------------------------------------
+*/
+
 function buildCupcakes() {
 
     help.textContent =
@@ -1378,15 +1601,16 @@ function buildCupcakes() {
 
         const label = document.createElement('label');
 
-        label.textContent = name;
-
         const check = document.createElement('input');
         check.type = 'checkbox';
         check.value = name;
         check.checked = oldNames.includes(name);
         check.style.marginRight = '8px';
 
-        label.prepend(check);
+        label.append(
+            check,
+            document.createTextNode(name)
+        );
 
         left.append(label);
 
@@ -1431,6 +1655,12 @@ function buildCupcakes() {
 
 }
 
+/*
+|--------------------------------------------------------------------------
+| RENDER OPTIONS BASED ON CATEGORY
+|--------------------------------------------------------------------------
+*/
+
 function renderOptions() {
 
     container.innerHTML = '';
@@ -1438,47 +1668,71 @@ function renderOptions() {
     const val = category.value;
 
     if (!val) {
+
         help.textContent =
             'Select a cake category first to see the available size, layer, or pack options.';
+
         return;
+
     }
 
     if (val === 'Cupcakes') {
+
         buildCupcakes();
+
     } else if (val === 'Bento Cake') {
+
         buildBento();
+
     } else {
+
         buildRegular();
+
     }
 
 }
 
 category.addEventListener('change', renderOptions);
+
 renderOptions();
+
+/*
+|--------------------------------------------------------------------------
+| IMAGE PREVIEW
+|--------------------------------------------------------------------------
+*/
 
 const imageInput = document.getElementById('image');
 const dropzone = document.getElementById('dropzone');
 const preview = document.getElementById('preview');
 
 imageInput.addEventListener('change', () => {
+
     const file = imageInput.files && imageInput.files[0];
 
     if (!file) {
+
         preview.removeAttribute('src');
         dropzone.classList.remove('has-image');
+
         return;
+
     }
 
     const reader = new FileReader();
+
     reader.onload = event => {
+
         preview.src = event.target.result;
         dropzone.classList.add('has-image');
+
     };
+
     reader.readAsDataURL(file);
+
 });
 
 </script>
 
 </body>
-
 </html>

@@ -355,14 +355,27 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
             padding: 48px var(--gutter) 68px;
         }
 
+        /* COLORED WELCOME ADMINISTRATOR CARD */
         .welcome {
+            position: relative;
+            overflow: hidden;
             margin-bottom: 38px;
             padding: 28px 32px;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(249, 226, 216, 0.65));
-            border: 1px solid var(--rose-blush);
+            background:
+                radial-gradient(circle at 92% 20%, rgba(216, 151, 146, 0.34), transparent 48%),
+                linear-gradient(135deg, var(--blush-mist) 0%, var(--bg-tint) 55%, var(--surface-warm) 100%);
+            border: 1px solid rgba(196, 124, 120, 0.42);
+            border-left: 5px solid var(--rose-deep);
             border-radius: 20px;
-            box-shadow: var(--shadow), 0 0 26px rgba(196, 124, 120, 0.12);
+            box-shadow: 0 14px 32px rgba(166, 90, 86, 0.14), 0 0 26px rgba(196, 124, 120, 0.22);
             animation: ccPanelRise .55s var(--ease) both;
+            transition: transform .26s var(--ease), box-shadow .26s var(--ease), border-color .26s var(--ease);
+        }
+
+        .welcome:hover {
+            transform: translateY(-2px);
+            border-color: var(--rose-deep);
+            box-shadow: 0 18px 38px rgba(166, 90, 86, 0.18), 0 0 32px rgba(196, 124, 120, 0.28);
         }
 
         .welcome h1 {
@@ -376,8 +389,9 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
         }
 
         .welcome p {
-            color: var(--ink-soft);
+            color: var(--rose-darker);
             font-size: 15.5px;
+            font-weight: 500;
         }
 
         /* GENERAL STATISTICS */
@@ -972,7 +986,7 @@ $total_pending_payments = (int)$payment_query->fetch_assoc()["total"];
                     <div class="order-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="9"/>
-                            <path d="M12 7v5l3 2"/>
+                            <path d="M12 7v5l3 3"/>
                         </svg>
                     </div>
                     <div>

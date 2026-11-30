@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 require_once "../database.php";
@@ -202,6 +203,7 @@ if (!$result) {
         .header-actions {
             display: flex;
             align-items: center;
+            justify-content: flex-end;
             gap: 10px;
         }
 
@@ -386,13 +388,8 @@ if (!$result) {
 
             .header-inner {
                 flex-wrap: wrap;
-                justify-content: center;
+                justify-content: space-between;
                 gap: 14px;
-            }
-
-            .header-actions {
-                width: 100%;
-                justify-content: center;
             }
 
             .container {
@@ -443,6 +440,7 @@ if (!$result) {
 
 <header>
     <div class="header-inner">
+
         <div class="brand-wrap">
             <a href="dashboard.php" class="brand" aria-label="CakeCraft Admin Dashboard">
                 <span class="brand-icon" aria-hidden="true">
@@ -454,19 +452,22 @@ if (!$result) {
                         <path d="M3 19h18" />
                     </svg>
                 </span>
+
                 <span class="brand-name">Cake<span class="brand-craft">Craft</span></span>
             </a>
+
             <span class="admin-badge">ADMIN</span>
         </div>
 
         <div class="header-actions">
-            <a href="dashboard.php">Dashboard</a>
+            <!-- Dashboard button removed -->
             <a href="logout.php" class="logout">Logout</a>
         </div>
+
     </div>
 </header>
 
-<div class="container">
+<main class="container">
 
     <a href="dashboard.php" class="back">
         <span aria-hidden="true">←</span> Back to Dashboard
@@ -498,11 +499,25 @@ if (!$result) {
                     <?php while ($customer = $result->fetch_assoc()): ?>
 
                         <tr>
-                            <td><?php echo (int)$customer["id"]; ?></td>
-                            <td><?php echo htmlspecialchars($customer["full_name"]); ?></td>
-                            <td><?php echo htmlspecialchars($customer["email"]); ?></td>
-                            <td><?php echo htmlspecialchars($customer["phone"]); ?></td>
-                            <td><?php echo htmlspecialchars($customer["created_at"]); ?></td>
+                            <td>
+                                <?php echo (int)$customer["id"]; ?>
+                            </td>
+
+                            <td>
+                                <?php echo htmlspecialchars($customer["full_name"], ENT_QUOTES, 'UTF-8'); ?>
+                            </td>
+
+                            <td>
+                                <?php echo htmlspecialchars($customer["email"], ENT_QUOTES, 'UTF-8'); ?>
+                            </td>
+
+                            <td>
+                                <?php echo htmlspecialchars($customer["phone"], ENT_QUOTES, 'UTF-8'); ?>
+                            </td>
+
+                            <td>
+                                <?php echo htmlspecialchars($customer["created_at"], ENT_QUOTES, 'UTF-8'); ?>
+                            </td>
                         </tr>
 
                     <?php endwhile; ?>
@@ -521,7 +536,7 @@ if (!$result) {
 
     </div>
 
-</div>
+</main>
 
 </body>
 </html>
