@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 require_once "../database.php";
@@ -98,7 +97,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $dimension2 === null ||
                     ($dimension2 > 0 && $dimension2 <= 100)
                 ) &&
-                preg_match('/^[1-3]$/', $old_layers)
+                filter_var($old_layers, FILTER_VALIDATE_INT) !== false &&
+                (int) $old_layers >= 1
             ) {
 
                 $format_dimension = function ($value) {
@@ -144,7 +144,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     } elseif ($old_type === "regular" && $old_size === "") {
 
-        $message = "Please enter a valid cake size and number of layers (1 to 3).";
+        $message = "Please enter a valid cake size and number of layers (at least 1).";
 
     } elseif (
         $old_type === "bento" &&
@@ -1063,7 +1063,7 @@ textarea {
                     >
 
                     <p class="hint" id="regular_size_hint" style="display:none;">
-                        Enter a round size (e.g. 12) or rectangular size (e.g. 8x8 or 12x10).
+                        Enter a round size (e.g. 12) or rectangular size (e.g. 8x8).
                     </p>
 
                     <!-- Preset sizes for Bento Cake and Cupcakes -->
@@ -1085,7 +1085,6 @@ textarea {
                         id="layers"
                         name="layers"
                         min="1"
-                        max="3"
                         step="1"
                         placeholder="Enter number of layers"
                         value="<?php echo htmlspecialchars($old_layers); ?>"

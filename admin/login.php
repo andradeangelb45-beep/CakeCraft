@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 require_once "../database.php";
@@ -305,6 +306,52 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             box-shadow: var(--glow-focus);
         }
 
+        /* Password Show / Hide */
+
+        .password-field {
+            position: relative;
+        }
+
+        .password-field input {
+            padding-right: 75px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 14px;
+            transform: translateY(-50%);
+
+            width: auto;
+            margin: 0;
+            padding: 5px 3px;
+
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+
+            color: var(--rose-deep);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+
+            cursor: pointer;
+            box-shadow: none;
+        }
+
+        .password-toggle:hover {
+            background: transparent;
+            color: var(--rose-darker);
+            box-shadow: none;
+            transform: translateY(-50%);
+        }
+
+        .password-toggle:active {
+            transform: translateY(-50%);
+        }
+
+        /* Login Button */
+
         button {
             width: 100%;
             margin-top: 4px;
@@ -452,14 +499,27 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 <label for="password">Password</label>
 
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    placeholder="Enter admin password"
-                    autocomplete="current-password"
-                    required
-                    <?php echo !empty($error) ? "autofocus" : ""; ?>>
+                <div class="password-field">
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter admin password"
+                        autocomplete="current-password"
+                        required
+                        <?php echo !empty($error) ? "autofocus" : ""; ?>>
+
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        id="togglePassword"
+                        aria-label="Show password"
+                        aria-pressed="false">
+                        Show
+                    </button>
+
+                </div>
 
             </div>
 
@@ -472,6 +532,32 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         </a>
 
     </div>
+
+    <!-- Show / Hide Password Script -->
+    <script>
+        const passwordInput = document.getElementById("password");
+        const togglePassword = document.getElementById("togglePassword");
+
+        togglePassword.addEventListener("click", function () {
+
+            const isPassword = passwordInput.type === "password";
+
+            passwordInput.type = isPassword ? "text" : "password";
+
+            togglePassword.textContent = isPassword ? "Hide" : "Show";
+
+            togglePassword.setAttribute(
+                "aria-label",
+                isPassword ? "Hide password" : "Show password"
+            );
+
+            togglePassword.setAttribute(
+                "aria-pressed",
+                isPassword ? "true" : "false"
+            );
+
+        });
+    </script>
 
 </body>
 </html>

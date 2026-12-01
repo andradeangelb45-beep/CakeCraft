@@ -341,6 +341,13 @@ if (!$result) {
             font-weight: 400;
         }
 
+        /* Keep Registration Date and Time on one line */
+        th:last-child,
+        td:last-child {
+            white-space: nowrap;
+            min-width: 180px;
+        }
+
         td:first-child {
             color: var(--rose-deep);
             font-weight: 700;

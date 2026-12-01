@@ -2502,7 +2502,7 @@ input[type=number] {
                         </select>
 
                         <button type="submit" name="update_custom_request">
-                            Save Request
+                            Update Request
                         </button>
 
                     </form>

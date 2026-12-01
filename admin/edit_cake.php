@@ -139,11 +139,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 // Round cake sizes.
                 $round_pattern =
-                    '/^[1-9][0-9]*(?:\.[0-9]+)? inches - [1-3] Layers?$/';
+                    '/^[1-9][0-9]*(?:\.[0-9]+)? inches - [1-9][0-9]* Layers?$/';
 
                 // Rectangular cake sizes.
                 $rectangle_pattern =
-                    '/^[1-9][0-9]*(?:\.[0-9]+)? x [1-9][0-9]*(?:\.[0-9]+)? inches - [1-3] Layers?$/';
+                    '/^[1-9][0-9]*(?:\.[0-9]+)? x [1-9][0-9]*(?:\.[0-9]+)? inches - [1-9][0-9]* Layers?$/';
 
                 $is_allowed_option = (
                     preg_match($round_pattern, $option_name) ||
@@ -948,6 +948,59 @@ input[type="file"]::file-selector-button:hover {
     display: block;
 }
 
+.layer-choice {
+    position: relative;
+}
+
+.layer-remove {
+    display: block;
+    margin-top: 10px;
+    border: 1px solid rgba(196, 124, 120, 0.4);
+    background: #fff;
+    color: var(--rose-dark);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font: 600 11px var(--body);
+    cursor: pointer;
+    transition: all .2s var(--ease);
+}
+
+.layer-remove:hover {
+    background: #f9e9e7;
+    border-color: var(--rose-deep);
+}
+
+.add-layer-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 14px;
+    padding: 12px;
+    border: 1px dashed rgba(196, 124, 120, 0.5);
+    border-radius: 12px;
+    background: var(--bg-soft);
+}
+
+.add-layer-controls input {
+    flex: 1 1 120px;
+    min-width: 0;
+}
+
+.add-layer-button {
+    border: none;
+    border-radius: 999px;
+    padding: 10px 17px;
+    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+    color: white;
+    font: 700 12px var(--body);
+    cursor: pointer;
+}
+
+.add-layer-button:hover {
+    background: linear-gradient(135deg, var(--rose-deep), var(--rose-dark));
+    box-shadow: var(--glow-btn);
+}
+
 .price-wrap {
     position: relative;
 }
@@ -1341,6 +1394,35 @@ function isOptionExisting(name) {
            existingNames.includes(legacyNameFor(name));
 }
 
+/* GET EXISTING LAYERS FOR A SIZE */
+function getExistingLayers(sizeName) {
+
+    const layers = [];
+
+    existingNames.forEach(name => {
+
+        const prefix = sizeName + ' - ';
+
+        if (!String(name).startsWith(prefix)) {
+            return;
+        }
+
+        const layerText = String(name).substring(prefix.length);
+        const match = layerText.match(/^([1-9][0-9]*) Layers?$/);
+
+        if (match) {
+            const layer = Number(match[1]);
+
+            if (!layers.includes(layer)) {
+                layers.push(layer);
+            }
+        }
+    });
+
+    return layers.sort((a, b) => a - b);
+}
+
+
 /* CREATE LAYER CHOICE */
 function addLayerChoice(card, sizeName, layer) {
 
@@ -1349,9 +1431,9 @@ function addLayerChoice(card, sizeName, layer) {
 
     const choice = document.createElement('div');
     choice.className = 'layer-choice';
+    choice.dataset.layer = layer;
 
     const label = document.createElement('label');
-
     const check = document.createElement('input');
 
     check.type = 'checkbox';
@@ -1380,6 +1462,7 @@ function addLayerChoice(card, sizeName, layer) {
     input.placeholder = 'Price';
     input.value = priceFor(name) || priceFor(legacyNameFor(name));
     input.required = check.checked;
+    input.disabled = !check.checked;
 
     const hidden = document.createElement('input');
 
@@ -1396,19 +1479,26 @@ function addLayerChoice(card, sizeName, layer) {
         input.disabled = !check.checked;
 
         hidden.disabled = !check.checked;
-
     });
 
-    input.disabled = !check.checked;
+    const remove = document.createElement('button');
+
+    remove.type = 'button';
+    remove.className = 'layer-remove';
+    remove.textContent = 'Remove';
+
+    remove.addEventListener('click', () => {
+        choice.remove();
+    });
 
     price.append(peso, input);
-
-    choice.append(label, hidden, price);
+    choice.append(label, hidden, price, remove);
 
     choice.classList.toggle('selected', check.checked);
 
     card.append(choice);
 }
+
 
 /* CREATE REGULAR SIZE CARD */
 function createRegularSizeCard(sizeName, isCustom = false) {
@@ -1444,23 +1534,23 @@ function createRegularSizeCard(sizeName, isCustom = false) {
     const note = document.createElement('span');
 
     note.className = 'size-sub';
-    note.textContent = 'Select available layers';
+    note.textContent = 'Manage available layers';
 
     headingRight.append(note);
 
     if (isCustom) {
 
-        const remove = document.createElement('button');
+        const removeSize = document.createElement('button');
 
-        remove.type = 'button';
-        remove.className = 'size-remove';
-        remove.textContent = 'Remove Size';
+        removeSize.type = 'button';
+        removeSize.className = 'size-remove';
+        removeSize.textContent = 'Remove Size';
 
-        remove.addEventListener('click', () => {
+        removeSize.addEventListener('click', () => {
             card.remove();
         });
 
-        headingRight.append(remove);
+        headingRight.append(removeSize);
     }
 
     heading.append(h, headingRight);
@@ -1469,14 +1559,85 @@ function createRegularSizeCard(sizeName, isCustom = false) {
     const options = document.createElement('div');
     options.className = 'layer-options';
 
-    [1, 2, 3].forEach(layer => {
+    // Load only the layers already saved for this cake size.
+    const existingLayers = getExistingLayers(sizeName);
+
+    existingLayers.forEach(layer => {
         addLayerChoice(options, sizeName, layer);
     });
 
     card.append(options);
 
+    // Manual Add Layer controls.
+    const controls = document.createElement('div');
+    controls.className = 'add-layer-controls';
+
+    const layerInput = document.createElement('input');
+
+    layerInput.type = 'number';
+    layerInput.min = '1';
+    layerInput.max = '100';
+    layerInput.step = '1';
+    layerInput.placeholder = 'Enter layer number';
+    layerInput.setAttribute(
+        'aria-label',
+        'Layer number for ' + sizeName
+    );
+
+    const addButton = document.createElement('button');
+
+    addButton.type = 'button';
+    addButton.className = 'add-layer-button';
+    addButton.textContent = '+ Add Layer';
+
+    function addCustomLayer() {
+
+        const layer = Number(layerInput.value);
+
+        if (
+            !Number.isInteger(layer) ||
+            layer < 1 ||
+            layer > 100
+        ) {
+            alert('Please enter a whole layer number from 1 to 100.');
+            layerInput.focus();
+            return;
+        }
+
+        const duplicate = Array.from(
+            options.querySelectorAll('.layer-choice')
+        ).some(choice => {
+            return Number(choice.dataset.layer) === layer;
+        });
+
+        if (duplicate) {
+            alert('This layer number is already listed for this cake size.');
+            layerInput.focus();
+            return;
+        }
+
+        addLayerChoice(options, sizeName, layer);
+
+        layerInput.value = '';
+        layerInput.focus();
+    }
+
+    addButton.addEventListener('click', addCustomLayer);
+
+    layerInput.addEventListener('keydown', event => {
+
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            addCustomLayer();
+        }
+    });
+
+    controls.append(layerInput, addButton);
+    card.append(controls);
+
     return card;
 }
+
 
 /* REGULAR CAKES */
 function buildRegular() {
@@ -1494,7 +1655,7 @@ function buildRegular() {
     existingNames.forEach(name => {
 
         const match = String(name).match(
-            /^((?:[1-9][0-9]*(?:\.[0-9]+)? inches)|(?:[1-9][0-9]*(?:\.[0-9]+)? x [1-9][0-9]*(?:\.[0-9]+)? inches)) - [1-3] Layers?$/
+            /^((?:[1-9][0-9]*(?:\.[0-9]+)? inches)|(?:[1-9][0-9]*(?:\.[0-9]+)? x [1-9][0-9]*(?:\.[0-9]+)? inches)) - [1-9][0-9]* Layers?$/
         );
 
         if (match && !sizeNames.includes(match[1])) {
