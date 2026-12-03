@@ -2,6 +2,8 @@
 session_start();
 require_once "../database.php";
 
+$first_name = "";
+$last_name = "";
 $full_name = "";
 $email = "";
 $phone = "";
@@ -11,14 +13,16 @@ $success = "";
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Get form data
-    $full_name = trim($_POST["full_name"]);
-    $email = trim($_POST["email"]);
-    $phone = trim($_POST["phone"]);
+    $first_name = trim($_POST["first_name"] ?? "");
+    $last_name = trim($_POST["last_name"] ?? "");
+    $full_name = trim($first_name . " " . $last_name);
+    $email = trim($_POST["email"] ?? "");
+    $phone = trim($_POST["phone"] ?? "");
     $password = $_POST["password"];
     $confirm_password = $_POST["confirm_password"];
 
     // Check if fields are empty
-    if (empty($full_name) || empty($email) ||
+    if (empty($first_name) || empty($last_name) || empty($email) ||
         empty($phone) || empty($password) ||
         empty($confirm_password)) {
 
@@ -62,13 +66,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             // Insert customer into database
             $stmt = $conn->prepare(
                 "INSERT INTO customers
-                (full_name, email, password, phone)
-                VALUES (?, ?, ?, ?)"
+                (full_name, first_name, last_name, email, password, phone)
+                VALUES (?, ?, ?, ?, ?, ?)"
             );
 
             $stmt->bind_param(
-                "ssss",
+                "ssssss",
                 $full_name,
+                $first_name,
+                $last_name,
                 $email,
                 $hashed_password,
                 $phone
@@ -79,6 +85,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $success = "Registration successful! You can now log in.";
 
                 // Clear form fields
+                $first_name = "";
+                $last_name = "";
                 $full_name = "";
                 $email = "";
                 $phone = "";
@@ -503,16 +511,32 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         <form method="POST" action="">
 
-            <div class="form-group">
-                <label for="full_name">Full name</label>
-                <input
-                    type="text"
-                    id="full_name"
-                    name="full_name"
-                    value="<?php echo htmlspecialchars($full_name); ?>"
-                    placeholder="Enter your full name"
-                    autocomplete="name"
-                    required>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="first_name">First name</label>
+                    <input
+                        type="text"
+                        id="first_name"
+                        name="first_name"
+                        value="<?php echo htmlspecialchars($first_name, ENT_QUOTES, 'UTF-8'); ?>"
+                        placeholder="Enter your first name"
+                        autocomplete="given-name"
+                        maxlength="100"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="last_name">Last name</label>
+                    <input
+                        type="text"
+                        id="last_name"
+                        name="last_name"
+                        value="<?php echo htmlspecialchars($last_name, ENT_QUOTES, 'UTF-8'); ?>"
+                        placeholder="Enter your last name"
+                        autocomplete="family-name"
+                        maxlength="100"
+                        required>
+                </div>
             </div>
 
             <div class="form-row">

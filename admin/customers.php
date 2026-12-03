@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 require_once "../database.php";
@@ -9,8 +8,17 @@ if (!isset($_SESSION["admin_id"])) {
     exit();
 }
 
-// Get all registered customers
-$sql = "SELECT id, full_name, email, phone, created_at
+// Get all registered customers using their latest saved name
+$sql = "SELECT
+            id,
+            COALESCE(
+                NULLIF(TRIM(full_name), ''),
+                NULLIF(TRIM(CONCAT_WS(' ', first_name, last_name)), ''),
+                'Not available'
+            ) AS display_name,
+            email,
+            phone,
+            created_at
         FROM customers
         ORDER BY created_at DESC";
 
@@ -316,7 +324,7 @@ if (!$result) {
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 750px;
+            min-width: 850px;
         }
 
         th,
@@ -353,7 +361,8 @@ if (!$result) {
             font-weight: 700;
         }
 
-        td:nth-child(2) {
+        td:nth-child(2),
+        td:nth-child(3) {
             color: var(--ink-deep);
             font-weight: 600;
         }
@@ -467,7 +476,6 @@ if (!$result) {
         </div>
 
         <div class="header-actions">
-            <!-- Dashboard button removed -->
             <a href="logout.php" class="logout">Logout</a>
         </div>
 
@@ -494,7 +502,7 @@ if (!$result) {
                 <thead>
                     <tr>
                         <th>Customer ID</th>
-                        <th>Full Name</th>
+                        <th>Customer Name</th>
                         <th>Email Address</th>
                         <th>Contact Number</th>
                         <th>Registration Date</th>
@@ -511,19 +519,19 @@ if (!$result) {
                             </td>
 
                             <td>
-                                <?php echo htmlspecialchars($customer["full_name"], ENT_QUOTES, 'UTF-8'); ?>
+                                <?php echo htmlspecialchars($customer["display_name"] ?? "Not available", ENT_QUOTES, 'UTF-8'); ?>
                             </td>
 
                             <td>
-                                <?php echo htmlspecialchars($customer["email"], ENT_QUOTES, 'UTF-8'); ?>
+                                <?php echo htmlspecialchars($customer["email"] ?? "", ENT_QUOTES, 'UTF-8'); ?>
                             </td>
 
                             <td>
-                                <?php echo htmlspecialchars($customer["phone"], ENT_QUOTES, 'UTF-8'); ?>
+                                <?php echo htmlspecialchars($customer["phone"] ?? "", ENT_QUOTES, 'UTF-8'); ?>
                             </td>
 
                             <td>
-                                <?php echo htmlspecialchars($customer["created_at"], ENT_QUOTES, 'UTF-8'); ?>
+                                <?php echo htmlspecialchars($customer["created_at"] ?? "", ENT_QUOTES, 'UTF-8'); ?>
                             </td>
                         </tr>
 

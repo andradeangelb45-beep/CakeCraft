@@ -138,12 +138,18 @@ $result_message = $_GET["result"] ?? "";
 
 /* ==========================================
    GET REGULAR ORDERS
-   Uses snapshot values as fallback
+   Uses current customer name first,
+   then falls back to the saved order name
 ========================================== */
 $stmt = $conn->prepare("
     SELECT
         o.id,
         o.customer_name,
+        COALESCE(
+            NULLIF(TRIM(cust.full_name), ''),
+            NULLIF(TRIM(CONCAT_WS(' ', cust.first_name, cust.last_name)), ''),
+            o.customer_name
+        ) AS display_customer_name,
         o.contact_number,
         o.delivery_address,
         o.delivery_method,
@@ -165,6 +171,8 @@ $stmt = $conn->prepare("
         COALESCE(s.size_name, o.cake_size_snapshot, 'Not specified') AS size_name,
         s.price
     FROM orders o
+    LEFT JOIN customers cust
+        ON o.customer_id = cust.id
     LEFT JOIN cake_options c
         ON o.cake_id = c.id
     LEFT JOIN cake_sizes s
@@ -1422,7 +1430,7 @@ nav a.logout:hover {
                     <div class="span-2">
                         <p class="detail-label">Customer name</p>
                         <p class="detail-value">
-                            <?php echo htmlspecialchars($order["customer_name"]); ?>
+                            <?php echo htmlspecialchars($order["display_customer_name"] ?? $order["customer_name"] ?? "Not available"); ?>
                         </p>
                     </div>
 

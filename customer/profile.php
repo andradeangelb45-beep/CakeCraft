@@ -37,17 +37,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         // UPDATE PERSONAL INFORMATION
         if ($action === "update_profile") {
 
-            $full_name = trim($_POST["full_name"] ?? "");
+            $first_name = trim($_POST["first_name"] ?? "");
+            $last_name = trim($_POST["last_name"] ?? "");
+            $full_name = trim($first_name . " " . $last_name);
             $email = trim($_POST["email"] ?? "");
             $phone = trim($_POST["phone"] ?? "");
 
-            if (empty($full_name) || empty($email) || empty($phone)) {
-
+            if (
+                empty($first_name) ||
+                empty($last_name) ||
+                empty($email) ||
+                empty($phone)
+            ) {
                 $message = "Please fill in all personal information fields.";
                 $message_type = "error";
 
             } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-
                 $message = "Please enter a valid email address.";
                 $message_type = "error";
 
@@ -70,15 +75,21 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 } else {
 
-                    // Update customer information
+                    // Update first name, last name, full name, email, and phone
                     $update = $conn->prepare(
                         "UPDATE customers
-                         SET full_name = ?, email = ?, phone = ?
+                         SET first_name = ?,
+                             last_name = ?,
+                             full_name = ?,
+                             email = ?,
+                             phone = ?
                          WHERE id = ?"
                     );
 
                     $update->bind_param(
-                        "sssi",
+                        "sssssi",
+                        $first_name,
+                        $last_name,
                         $full_name,
                         $email,
                         $phone,
@@ -118,17 +129,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 empty($new_password) ||
                 empty($confirm_password)
             ) {
-
                 $message = "Please fill in all password fields.";
                 $message_type = "error";
 
             } elseif (strlen($new_password) < 8) {
-
                 $message = "Your new password must be at least 8 characters.";
                 $message_type = "error";
 
             } elseif ($new_password !== $confirm_password) {
-
                 $message = "The new password and confirmation do not match.";
                 $message_type = "error";
 
@@ -152,7 +160,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         $customer_password["password"]
                     )
                 ) {
-
                     $message = "Your current password is incorrect.";
                     $message_type = "error";
 
@@ -196,7 +203,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 // Get latest customer information
 $query = $conn->prepare(
-    "SELECT full_name, email, phone, created_at
+    "SELECT first_name, last_name, full_name, email, phone, created_at
      FROM customers
      WHERE id = ?"
 );
@@ -215,13 +222,33 @@ if (!$customer) {
     exit();
 }
 
-// Refresh session values
-$_SESSION["customer_name"] = $customer["full_name"];
-$_SESSION["customer_email"] = $customer["email"];
+// Get first and last name
+$first_name = trim($customer["first_name"] ?? "");
+$last_name = trim($customer["last_name"] ?? "");
 
-$customer_name = $customer["full_name"];
+// For older accounts that have no first_name and last_name,
+// split the existing full_name as a fallback.
+if ($first_name === "" && $last_name === "") {
+    $stored_full_name = trim($customer["full_name"] ?? "");
+    $name_parts = preg_split('/\s+/', $stored_full_name, 2);
+
+    $first_name = $name_parts[0] ?? "";
+    $last_name = $name_parts[1] ?? "";
+}
+
+// Build display name from first and last name
+$customer_name = trim($first_name . " " . $last_name);
+
+if ($customer_name === "") {
+    $customer_name = trim($customer["full_name"] ?? "");
+}
+
 $customer_email = $customer["email"];
 $customer_phone = $customer["phone"];
+
+// Refresh session values
+$_SESSION["customer_name"] = $customer_name;
+$_SESSION["customer_email"] = $customer_email;
 
 $initial = strtoupper(substr($customer_name, 0, 1));
 
@@ -276,14 +303,8 @@ $joined_date = !empty($customer["created_at"])
         }
 
         @keyframes ccPanelRise {
-            from {
-                opacity: 0;
-                transform: translateY(12px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         *, *::before, *::after {
@@ -292,9 +313,7 @@ $joined_date = !empty($customer["created_at"])
             box-sizing: border-box;
         }
 
-        html {
-            scroll-behavior: smooth;
-        }
+        html { scroll-behavior: smooth; }
 
         body {
             min-height: 100vh;
@@ -316,9 +335,7 @@ $joined_date = !empty($customer["created_at"])
             font-family: var(--font-display);
         }
 
-        button, input, select, textarea {
-            font: inherit;
-        }
+        button, input, select, textarea { font: inherit; }
 
         :focus-visible {
             outline: none;
@@ -363,9 +380,7 @@ $joined_date = !empty($customer["created_at"])
             transition: transform 0.24s var(--ease);
         }
 
-        .brand-mark:hover {
-            transform: translateY(-1px);
-        }
+        .brand-mark:hover { transform: translateY(-1px); }
 
         .brand-icon {
             width: 36px;
@@ -388,10 +403,7 @@ $joined_date = !empty($customer["created_at"])
             transform: scale(1.04);
         }
 
-        .brand-icon svg {
-            width: 18px;
-            height: 18px;
-        }
+        .brand-icon svg { width: 18px; height: 18px; }
 
         .logo {
             color: var(--ink-deep);
@@ -401,9 +413,7 @@ $joined_date = !empty($customer["created_at"])
             letter-spacing: -0.015em;
         }
 
-        .logo span.brand-craft {
-            color: var(--craft-color);
-        }
+        .logo span.brand-craft { color: var(--craft-color); }
 
         .nav-links {
             display: flex;
@@ -439,14 +449,10 @@ $joined_date = !empty($customer["created_at"])
         }
 
         .nav-links a:hover,
-        .nav-links a.active {
-            color: var(--rose-deep);
-        }
+        .nav-links a.active { color: var(--rose-deep); }
 
         .nav-links a:hover::after,
-        .nav-links a.active::after {
-            transform: scaleX(1);
-        }
+        .nav-links a.active::after { transform: scaleX(1); }
 
         .nav-links a.logout {
             padding: 9px 20px;
@@ -460,9 +466,7 @@ $joined_date = !empty($customer["created_at"])
             transition: all 0.22s var(--ease);
         }
 
-        .nav-links a.logout::after {
-            display: none;
-        }
+        .nav-links a.logout::after { display: none; }
 
         .nav-links a.logout:hover {
             color: #ffffff;
@@ -598,17 +602,10 @@ $joined_date = !empty($customer["created_at"])
             background: var(--rose-blush);
         }
 
-        .profile-details {
-            text-align: left;
-        }
+        .profile-details { text-align: left; }
 
-        .detail-item {
-            margin-bottom: 20px;
-        }
-
-        .detail-item:last-child {
-            margin-bottom: 0;
-        }
+        .detail-item { margin-bottom: 20px; }
+        .detail-item:last-child { margin-bottom: 0; }
 
         .detail-label {
             margin-bottom: 7px;
@@ -695,9 +692,7 @@ $joined_date = !empty($customer["created_at"])
             line-height: 1.5;
         }
 
-        .card-body {
-            padding: 27px;
-        }
+        .card-body { padding: 27px; }
 
         /* FORM */
         .form-grid {
@@ -712,9 +707,7 @@ $joined_date = !empty($customer["created_at"])
             min-width: 0;
         }
 
-        .form-group.full-width {
-            grid-column: 1 / -1;
-        }
+        .form-group.full-width { grid-column: 1 / -1; }
 
         .form-group label {
             margin-bottom: 9px;
@@ -790,9 +783,7 @@ $joined_date = !empty($customer["created_at"])
             box-shadow: var(--glow-btn);
         }
 
-        .save-button:active {
-            transform: translateY(0);
-        }
+        .save-button:active { transform: translateY(0); }
 
         /* PASSWORD SECTION */
         .password-grid {
@@ -844,22 +835,15 @@ $joined_date = !empty($customer["created_at"])
                 gap: 18px;
             }
 
-            .card-header {
-                padding: 20px;
-            }
-
-            .card-body {
-                padding: 22px;
-            }
+            .card-header { padding: 20px; }
+            .card-body { padding: 22px; }
 
             .form-grid {
                 grid-template-columns: 1fr;
                 gap: 18px;
             }
 
-            .form-group.full-width {
-                grid-column: auto;
-            }
+            .form-group.full-width { grid-column: auto; }
         }
 
         @media (max-width: 760px) {
@@ -875,65 +859,27 @@ $joined_date = !empty($customer["created_at"])
                 gap: 8px 20px;
             }
 
-            .main-container {
-                padding: 36px 6% 52px;
-            }
-
-            .page-heading {
-                padding: 22px 20px;
-            }
+            .main-container { padding: 36px 6% 52px; }
+            .page-heading { padding: 22px 20px; }
         }
 
         @media (max-width: 700px) {
-            .page-heading h1 {
-                font-size: 27px;
-            }
+            .page-heading h1 { font-size: 27px; }
 
-            .profile-layout {
-                grid-template-columns: 1fr;
-            }
-
-            .profile-sidebar {
-                padding: 25px;
-            }
-
-            .profile-content {
-                gap: 18px;
-            }
-
-            .card-header {
-                padding: 18px;
-            }
-
-            .card-body {
-                padding: 20px;
-            }
-
-            .header-title h2 {
-                font-size: 17px;
-            }
-
-            .form-footer {
-                margin-top: 20px;
-            }
-
-            .save-button {
-                width: 100%;
-            }
+            .profile-layout { grid-template-columns: 1fr; }
+            .profile-sidebar { padding: 25px; }
+            .profile-content { gap: 18px; }
+            .card-header { padding: 18px; }
+            .card-body { padding: 20px; }
+            .header-title h2 { font-size: 17px; }
+            .form-footer { margin-top: 20px; }
+            .save-button { width: 100%; }
         }
 
         @media (max-width: 480px) {
-            .nav-links {
-                gap: 6px 14px;
-            }
-
-            .nav-links a {
-                font-size: 13px;
-            }
-
-            .nav-links a.logout {
-                padding: 8px 15px;
-            }
+            .nav-links { gap: 6px 14px; }
+            .nav-links a { font-size: 13px; }
+            .nav-links a.logout { padding: 8px 15px; }
 
             .main-container {
                 padding-right: 16px;
@@ -942,9 +888,7 @@ $joined_date = !empty($customer["created_at"])
         }
 
         @media (prefers-reduced-motion: reduce) {
-            html {
-                scroll-behavior: auto;
-            }
+            html { scroll-behavior: auto; }
 
             *,
             *::before,
@@ -1013,7 +957,7 @@ $joined_date = !empty($customer["created_at"])
 
             <div class="profile-details">
                 <div class="detail-item">
-                    <div class="detail-label">Full Name</div>
+                    <div class="detail-label">Name</div>
                     <div class="detail-value"><?php echo htmlspecialchars($customer_name); ?></div>
                 </div>
 
@@ -1053,14 +997,27 @@ $joined_date = !empty($customer["created_at"])
                         <input type="hidden" name="action" value="update_profile">
 
                         <div class="form-grid">
-                            <div class="form-group full-width">
-                                <label for="full_name">Full Name</label>
+                            <div class="form-group">
+                                <label for="first_name">First Name</label>
                                 <input
                                     type="text"
-                                    id="full_name"
-                                    name="full_name"
-                                    value="<?php echo htmlspecialchars($customer_name); ?>"
-                                    placeholder="Enter your full name"
+                                    id="first_name"
+                                    name="first_name"
+                                    value="<?php echo htmlspecialchars($first_name); ?>"
+                                    placeholder="Enter your first name"
+                                    maxlength="100"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="last_name">Last Name</label>
+                                <input
+                                    type="text"
+                                    id="last_name"
+                                    name="last_name"
+                                    value="<?php echo htmlspecialchars($last_name); ?>"
+                                    placeholder="Enter your last name"
                                     maxlength="100"
                                     required
                                 >
@@ -1161,7 +1118,6 @@ $joined_date = !empty($customer["created_at"])
             </section>
 
         </div>
-
     </div>
 
     <a href="dashboard.php" class="back-link">← Back to Dashboard</a>

@@ -339,93 +339,117 @@ $search_like = "%" . $search . "%";
 ========================================== */
 $orders = [];
 
+$order_sql = "
+    SELECT
+        orders.*,
+        COALESCE(cake_options.cake_name, orders.cake_name_snapshot) AS cake_name,
+        COALESCE(cake_sizes.size_name, orders.cake_size_snapshot) AS size_name,
+        COALESCE(
+            NULLIF(TRIM(customers.full_name), ''),
+            NULLIF(TRIM(CONCAT_WS(' ', customers.first_name, customers.last_name)), ''),
+            NULLIF(TRIM(orders.customer_name), ''),
+            CONCAT('Customer ID: ', orders.customer_id)
+        ) AS display_customer_name
+    FROM orders
+    LEFT JOIN cake_options ON orders.cake_id = cake_options.id
+    LEFT JOIN cake_sizes ON orders.cake_size_id = cake_sizes.id
+    LEFT JOIN customers ON orders.customer_id = customers.id
+    WHERE orders.archived_at IS NOT NULL
+    AND orders.admin_removed_at IS NULL
+";
+
 if ($search !== "") {
-    $stmt = $conn->prepare("
-        SELECT
-            orders.*,
-            COALESCE(cake_options.cake_name, orders.cake_name_snapshot) AS cake_name,
-            COALESCE(cake_sizes.size_name, orders.cake_size_snapshot) AS size_name
-        FROM orders
-        LEFT JOIN cake_options ON orders.cake_id = cake_options.id
-        LEFT JOIN cake_sizes ON orders.cake_size_id = cake_sizes.id
-        WHERE orders.archived_at IS NOT NULL
-        AND orders.admin_removed_at IS NULL
+    $order_sql .= "
         AND (
             CAST(orders.id AS CHAR) LIKE ?
             OR CAST(orders.customer_id AS CHAR) LIKE ?
+            OR COALESCE(
+                NULLIF(TRIM(customers.full_name), ''),
+                NULLIF(TRIM(CONCAT_WS(' ', customers.first_name, customers.last_name)), ''),
+                NULLIF(TRIM(orders.customer_name), '')
+            ) LIKE ?
             OR COALESCE(cake_options.cake_name, orders.cake_name_snapshot) LIKE ?
         )
-        ORDER BY orders.archived_at DESC
-    ");
-    $stmt->bind_param("sss", $search_like, $search_like, $search_like);
-    $stmt->execute();
-    $result = $stmt->get_result();
-
-    while ($row = $result->fetch_assoc()) {
-        $orders[] = $row;
-    }
-    $stmt->close();
-} else {
-    $result = $conn->query("
-        SELECT
-            orders.*,
-            COALESCE(cake_options.cake_name, orders.cake_name_snapshot) AS cake_name,
-            COALESCE(cake_sizes.size_name, orders.cake_size_snapshot) AS size_name
-        FROM orders
-        LEFT JOIN cake_options ON orders.cake_id = cake_options.id
-        LEFT JOIN cake_sizes ON orders.cake_size_id = cake_sizes.id
-        WHERE orders.archived_at IS NOT NULL
-        AND orders.admin_removed_at IS NULL
-        ORDER BY orders.archived_at DESC
-    ");
-
-    if ($result) {
-        while ($row = $result->fetch_assoc()) {
-            $orders[] = $row;
-        }
-    }
+    ";
 }
+
+$order_sql .= " ORDER BY orders.archived_at DESC";
+
+$stmt = $conn->prepare($order_sql);
+
+if ($search !== "") {
+    $stmt->bind_param(
+        "ssss",
+        $search_like,
+        $search_like,
+        $search_like,
+        $search_like
+    );
+}
+
+$stmt->execute();
+$result = $stmt->get_result();
+
+while ($row = $result->fetch_assoc()) {
+    $orders[] = $row;
+}
+
+$stmt->close();
 
 /* ==========================================
    FETCH ARCHIVED CUSTOM CAKE REQUESTS
 ========================================== */
 $custom_requests = [];
 
+$custom_sql = "
+    SELECT
+        custom_cake_requests.*,
+        COALESCE(
+            NULLIF(TRIM(customers.full_name), ''),
+            NULLIF(TRIM(CONCAT_WS(' ', customers.first_name, customers.last_name)), ''),
+            CONCAT('Customer ID: ', custom_cake_requests.customer_id)
+        ) AS display_customer_name
+    FROM custom_cake_requests
+    LEFT JOIN customers
+        ON custom_cake_requests.customer_id = customers.id
+    WHERE custom_cake_requests.archived_at IS NOT NULL
+    AND custom_cake_requests.admin_removed_at IS NULL
+";
+
 if ($search !== "") {
-    $stmt = $conn->prepare("
-        SELECT *
-        FROM custom_cake_requests
-        WHERE archived_at IS NOT NULL
-        AND admin_removed_at IS NULL
+    $custom_sql .= "
         AND (
-            CAST(id AS CHAR) LIKE ?
-            OR CAST(customer_id AS CHAR) LIKE ?
+            CAST(custom_cake_requests.id AS CHAR) LIKE ?
+            OR CAST(custom_cake_requests.customer_id AS CHAR) LIKE ?
+            OR COALESCE(
+                NULLIF(TRIM(customers.full_name), ''),
+                NULLIF(TRIM(CONCAT_WS(' ', customers.first_name, customers.last_name)), '')
+            ) LIKE ?
         )
-        ORDER BY archived_at DESC
-    ");
-    $stmt->bind_param("ss", $search_like, $search_like);
-    $stmt->execute();
-    $result = $stmt->get_result();
-
-    while ($row = $result->fetch_assoc()) {
-        $custom_requests[] = $row;
-    }
-    $stmt->close();
-} else {
-    $result = $conn->query("
-        SELECT *
-        FROM custom_cake_requests
-        WHERE archived_at IS NOT NULL
-        AND admin_removed_at IS NULL
-        ORDER BY archived_at DESC
-    ");
-
-    if ($result) {
-        while ($row = $result->fetch_assoc()) {
-            $custom_requests[] = $row;
-        }
-    }
+    ";
 }
+
+$custom_sql .= " ORDER BY custom_cake_requests.archived_at DESC";
+
+$stmt = $conn->prepare($custom_sql);
+
+if ($search !== "") {
+    $stmt->bind_param(
+        "sss",
+        $search_like,
+        $search_like,
+        $search_like
+    );
+}
+
+$stmt->execute();
+$result = $stmt->get_result();
+
+while ($row = $result->fetch_assoc()) {
+    $custom_requests[] = $row;
+}
+
+$stmt->close();
 
 /* ==========================================
    COUNTS
@@ -751,7 +775,7 @@ h1 {margin:0 0 6px;font-size:clamp(27px,3vw,34px);line-height:1.25}
 
     <form class="toolbar" method="GET" role="search">
         <input type="text" name="search" value="<?= e($search) ?>"
-            placeholder="Search by order ID or customer ID..." aria-label="Search by order ID or customer ID">
+            placeholder="Search by order ID or customer name..." aria-label="Search by order ID or customer name">
         <button class="btn btn-primary" type="submit">Search</button>
         <?php if ($search !== ""): ?>
             <a class="btn btn-secondary" href="archive_orders.php">Clear</a>
@@ -771,7 +795,7 @@ h1 {margin:0 0 6px;font-size:clamp(27px,3vw,34px);line-height:1.25}
                 : (strtolower($status) === "cancelled" ? "status-cancelled" : "");
             $customer = get_first_value(
                 $order,
-                ["customer_name", "name"],
+                ["display_customer_name"],
                 "Customer ID: " . get_first_value($order, ["customer_id"], "—")
             );
             $payment_method = get_first_value($order, ["payment_method"]);
@@ -829,7 +853,7 @@ h1 {margin:0 0 6px;font-size:clamp(27px,3vw,34px);line-height:1.25}
                 : (strtolower($status) === "cancelled" ? "status-cancelled" : "");
             $customer = get_first_value(
                 $request,
-                ["customer_name", "name"],
+                ["display_customer_name"],
                 "Customer ID: " . get_first_value($request, ["customer_id"], "—")
             );
             $payment_method = get_first_value($request, ["payment_method"]);
@@ -862,7 +886,7 @@ h1 {margin:0 0 6px;font-size:clamp(27px,3vw,34px);line-height:1.25}
                         </form>
                         <?php if ($can_remove): ?>
                             <form method="POST"
-                                onsubmit="return confirm('PERMANENTLY DELETE custom cake request #<?= $request_id ?> and its uploaded design image? This action cannot be undone.');">
+                                onsubmit="return confirm('PERMANENTLY DELETE custom cake request #<?= $request_id ?>, its uploaded design image, and its payment proof image, if any? This action cannot be undone.');">
                                 <input type="hidden" name="csrf_token" value="<?= e($_SESSION["archive_csrf"]) ?>">
                                 <input type="hidden" name="request_id" value="<?= $request_id ?>">
                                 <button class="btn btn-delete" type="submit" name="permanent_delete_custom_request">Permanent Delete</button>

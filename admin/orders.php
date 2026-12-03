@@ -503,7 +503,16 @@ REGULAR ORDERS QUERY - SEARCH + SNAPSHOT SUPPORT
 */
 $base_sql = "
     SELECT orders.*,
+           customers.first_name,
+           customers.last_name,
+           customers.full_name AS registered_full_name,
            customers.email,
+           COALESCE(
+               NULLIF(TRIM(customers.full_name), ''),
+               NULLIF(TRIM(CONCAT_WS(' ', customers.first_name, customers.last_name)), ''),
+               NULLIF(TRIM(orders.customer_name), ''),
+               'Customer'
+           ) AS registered_customer_name,
            COALESCE(cake_options.cake_name, orders.cake_name_snapshot) AS cake_name,
            COALESCE(cake_sizes.size_name, orders.cake_size_snapshot) AS size_name
     FROM orders
@@ -530,6 +539,8 @@ if ($search !== "") {
         CAST(orders.id AS CHAR) LIKE ?
         OR CAST(orders.customer_id AS CHAR) LIKE ?
         OR orders.customer_name LIKE ?
+        OR customers.first_name LIKE ?
+        OR customers.last_name LIKE ?
         OR customers.full_name LIKE ?
         OR orders.contact_number LIKE ?
         OR customers.phone LIKE ?
@@ -545,10 +556,10 @@ if ($search !== "") {
     )";
 
     $sv = "%" . $search . "%";
-    for ($i = 0; $i < 15; $i++) {
+    for ($i = 0; $i < 17; $i++) {
         $params[] = $sv;
     }
-    $types .= str_repeat("s", 15);
+    $types .= str_repeat("s", 17);
 }
 
 $sql = $base_sql .
@@ -592,6 +603,8 @@ if ($search !== "") {
     $custom_conditions[] = "(
         CAST(custom_cake_requests.id AS CHAR) LIKE ?
         OR CAST(custom_cake_requests.customer_id AS CHAR) LIKE ?
+        OR customers.first_name LIKE ?
+        OR customers.last_name LIKE ?
         OR customers.full_name LIKE ?
         OR customers.email LIKE ?
         OR customers.phone LIKE ?
@@ -609,15 +622,22 @@ if ($search !== "") {
     )";
 
     $sv = "%" . $search . "%";
-    for ($i = 0; $i < 16; $i++) {
+    for ($i = 0; $i < 18; $i++) {
         $custom_params[] = $sv;
     }
-    $custom_types .= str_repeat("s", 16);
+    $custom_types .= str_repeat("s", 18);
 }
 
 $custom_sql = "
     SELECT custom_cake_requests.*,
-           customers.full_name,
+           customers.first_name,
+           customers.last_name,
+           customers.full_name AS registered_full_name,
+           COALESCE(
+               NULLIF(TRIM(customers.full_name), ''),
+               NULLIF(TRIM(CONCAT_WS(' ', customers.first_name, customers.last_name)), ''),
+               'Customer'
+           ) AS registered_customer_name,
            customers.email,
            customers.phone
     FROM custom_cake_requests
@@ -696,14 +716,8 @@ if (!empty($custom_params)) {
 }
 
 @keyframes ccPanelRise {
-    from {
-        opacity: 0;
-        transform: translateY(12px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 *, *::before, *::after {
@@ -730,9 +744,7 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-button, input, select, textarea {
-    font: inherit;
-}
+button, input, select, textarea { font: inherit; }
 
 :focus-visible {
     outline: none;
@@ -740,7 +752,6 @@ button, input, select, textarea {
     border-radius: 6px;
 }
 
-/* HEADER / ADMIN BRAND */
 header {
     position: sticky;
     top: 0;
@@ -768,10 +779,7 @@ header {
     white-space: nowrap;
     transition: transform .26s var(--ease);
 }
-
-.brand-mark:hover {
-    transform: translateY(-1px);
-}
+.brand-mark:hover { transform: translateY(-1px); }
 
 .brand-icon {
     width: 36px;
@@ -787,17 +795,12 @@ header {
     box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
     transition: all .26s var(--ease);
 }
-
 .brand-mark:hover .brand-icon {
     border-color: var(--rose);
     box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
     transform: scale(1.04);
 }
-
-.brand-icon svg {
-    width: 18px;
-    height: 18px;
-}
+.brand-icon svg { width: 18px; height: 18px; }
 
 .brand {
     display: flex;
@@ -805,7 +808,6 @@ header {
     gap: 8px;
     min-width: 0;
 }
-
 .brand h2 {
     font-family: var(--font-display);
     font-size: 27px;
@@ -814,10 +816,7 @@ header {
     letter-spacing: -.015em;
     color: var(--ink-deep);
 }
-
-.brand h2 span.brand-craft {
-    color: var(--craft-color);
-}
+.brand h2 span.brand-craft { color: var(--craft-color); }
 
 .badge {
     margin-left: 4px;
@@ -838,7 +837,6 @@ header {
     align-items: center;
     flex-wrap: wrap;
 }
-
 .header-links a {
     color: var(--ink);
     background: rgba(255, 255, 255, 0.82);
@@ -853,7 +851,6 @@ header {
     box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04);
     transition: all .24s var(--ease);
 }
-
 .header-links a:hover {
     color: var(--rose-darker);
     background: var(--blush-mist);
@@ -867,7 +864,6 @@ header {
     margin: auto;
     padding: 42px 24px 70px;
 }
-
 .back {
     display: inline-flex;
     align-items: center;
@@ -884,7 +880,6 @@ header {
     box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
     transition: all .22s var(--ease);
 }
-
 .back:hover {
     color: var(--rose-darker);
     background: var(--blush-mist);
@@ -897,7 +892,6 @@ h1, h2, h3, h4 {
     font-family: var(--font-display);
     color: var(--ink-deep);
 }
-
 h1 {
     font-size: clamp(1.9rem, 4vw, 2.5rem);
     font-weight: 700;
@@ -905,34 +899,29 @@ h1 {
     letter-spacing: -0.015em;
     margin-bottom: 10px;
 }
-
 .subtitle {
     color: var(--ink-soft);
     font-size: 16px;
     margin-bottom: 28px;
 }
-
 .section-heading {
     margin: 42px 0 8px;
     font-size: 28px;
     font-weight: 700;
     line-height: 1.2;
 }
-
 .section-subtitle {
     color: var(--ink-soft);
     font-size: 15px;
     margin-bottom: 20px;
 }
 
-/* SEARCH AND FILTERS */
 .search-form {
     display: flex;
     gap: 10px;
     margin-bottom: 18px;
     max-width: 720px;
 }
-
 .search-form input {
     flex: 1;
     min-width: 0;
@@ -945,7 +934,6 @@ h1 {
     color: var(--ink);
     transition: all .22s var(--ease);
 }
-
 .search-form input:focus,
 select:focus,
 input[type=number]:focus {
@@ -954,7 +942,6 @@ input[type=number]:focus {
     border-color: var(--rose);
     background: var(--surface);
 }
-
 button {
     padding: 11px 22px;
     font-family: var(--font-body);
@@ -968,13 +955,11 @@ button {
     box-shadow: 0 6px 16px rgba(166, 90, 86, 0.18);
     transition: all .24s var(--ease);
 }
-
 button:hover {
     background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
     box-shadow: var(--glow-btn);
     transform: translateY(-1.5px);
 }
-
 .clear-search {
     align-self: center;
     color: var(--rose-deep);
@@ -985,7 +970,6 @@ button:hover {
     font-size: 14px;
     transition: all .2s var(--ease);
 }
-
 .clear-search:hover {
     color: var(--rose-darker);
     background: var(--bg-soft);
@@ -998,7 +982,6 @@ button:hover {
     overflow-x: auto;
     padding: 4px 2px 10px;
 }
-
 .filters a {
     display: inline-flex;
     align-items: center;
@@ -1015,7 +998,6 @@ button:hover {
     box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
     transition: all .22s var(--ease);
 }
-
 .filters a:hover {
     border-color: var(--rose);
     background: var(--blush-mist);
@@ -1023,14 +1005,12 @@ button:hover {
     box-shadow: 0 0 14px rgba(196, 124, 120, 0.18);
     transform: translateY(-1px);
 }
-
 .filters a.active {
     background: linear-gradient(135deg, var(--rose), var(--rose-deep));
     border-color: var(--rose-deep);
     color: #fff;
     box-shadow: 0 6px 16px rgba(166, 90, 86, 0.22);
 }
-
 .count {
     min-width: 24px;
     padding: 0 7px;
@@ -1041,13 +1021,11 @@ button:hover {
     font-weight: 600;
     text-align: center;
 }
-
 .filters a.active .count {
     background: rgba(255,255,255,.22);
     color: #fff;
 }
 
-/* ORDER TYPE AND DELIVERY LABELS */
 .type-label {
     display: inline-block;
     padding: 5px 12px;
@@ -1060,7 +1038,6 @@ button:hover {
     margin-bottom: 9px;
     letter-spacing: .02em;
 }
-
 .delivery-method {
     display: inline-block;
     padding: 5px 12px;
@@ -1068,20 +1045,17 @@ button:hover {
     font-size: 13px;
     font-weight: 700;
 }
-
 .delivery-method.delivery {
     background: #fce8e5;
     color: #a65a56;
     border: 1px solid rgba(166, 90, 86, 0.2);
 }
-
 .delivery-method.pickup {
     background: #e8f3e8;
     color: #387345;
     border: 1px solid rgba(56, 115, 69, 0.2);
 }
 
-/* ORDER CARDS */
 .card {
     background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
     border: 1px solid var(--line);
@@ -1092,13 +1066,11 @@ button:hover {
     animation: ccPanelRise .55s var(--ease) both;
     transition: transform .28s var(--ease), border-color .28s var(--ease), box-shadow .28s var(--ease);
 }
-
 .card:hover {
     transform: translateY(-2px);
     border-color: var(--line-glow);
     box-shadow: var(--glow-card);
 }
-
 .card-header {
     display: flex;
     justify-content: space-between;
@@ -1108,18 +1080,15 @@ button:hover {
     margin-bottom: 18px;
     border-bottom: 1px solid var(--rose-blush);
 }
-
 .card-header h3 {
     font-size: 22px;
     font-weight: 700;
     line-height: 1.3;
 }
-
 .sub {
     color: var(--ink-soft);
     font-size: 14px;
 }
-
 .status {
     display: inline-flex;
     align-items: center;
@@ -1133,7 +1102,6 @@ button:hover {
     color: #8a5a00;
     box-shadow: 0 2px 8px rgba(59, 39, 36, 0.04);
 }
-
 .status:before {
     content: "";
     width: 7px;
@@ -1141,53 +1109,25 @@ button:hover {
     border-radius: 50%;
     background: currentColor;
 }
-
-.status.approved {
-    background: #e5f3e8;
-    color: #1f6a37;
-}
-
-.status.ready-for-pickup {
-    background: #fff0dc;
-    color: #9b641c;
-}
-
-.status.out-for-delivery {
-    background: #e8e8ff;
-    color: #5454a0;
-}
-
-.status.completed {
-    background: #e3efff;
-    color: #1f559a;
-}
-
-.status.cancelled {
-    background: #fde8e6;
-    color: #9b1c1c;
-}
+.status.approved { background: #e5f3e8; color: #1f6a37; }
+.status.ready-for-pickup { background: #fff0dc; color: #9b641c; }
+.status.out-for-delivery { background: #e8e8ff; color: #5454a0; }
+.status.completed { background: #e3efff; color: #1f559a; }
+.status.cancelled { background: #fde8e6; color: #9b1c1c; }
 
 .details {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 18px 22px;
 }
-
-.span2 {
-    grid-column: span 2;
-}
-
-.span3 {
-    grid-column: 1 / -1;
-}
-
+.span2 { grid-column: span 2; }
+.span3 { grid-column: 1 / -1; }
 .label {
     color: var(--ink-soft);
     font-size: 13px;
     font-weight: 500;
     margin-bottom: 2px;
 }
-
 .value {
     font-size: 15px;
     font-weight: 600;
@@ -1195,7 +1135,6 @@ button:hover {
     line-height: 1.5;
 }
 
-/* PRICE AND STATUS CONTROLS */
 .footer {
     display: flex;
     justify-content: space-between;
@@ -1208,53 +1147,35 @@ button:hover {
     border: 1px solid var(--rose-blush);
     border-radius: 14px;
 }
-
 .price small {
     display: block;
     color: var(--ink-soft);
     font-size: 13px;
 }
-
 .price strong {
     font-family: var(--font-display);
     font-size: 26px;
     font-weight: 700;
     color: var(--rose-deep);
 }
-
 .status-form {
     display: flex;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
 }
-
-.money-summary {
-    min-width: 220px;
-}
-
-.money-summary small {
-    margin-top: 5px;
-}
-
+.money-summary { min-width: 220px; }
+.money-summary small { margin-top: 5px; }
 .money-summary strong {
     display: block;
     font-size: 20px;
 }
-
-.money-summary strong:last-child {
-    font-size: 26px;
-}
-
-.status-form input[type=number] {
-    width: 135px;
-}
-
+.money-summary strong:last-child { font-size: 26px; }
+.status-form input[type=number] { width: 135px; }
 .status-form label {
     font-size: 14px;
     font-weight: 600;
 }
-
 select,
 input[type=number] {
     padding: 10px 12px;
@@ -1276,14 +1197,12 @@ input[type=number] {
     color: var(--ink-soft);
     box-shadow: var(--shadow);
 }
-
 .empty h2 {
     font-size: 23px;
     font-weight: 700;
     color: var(--ink-deep);
     margin-bottom: 7px;
 }
-
 .empty a {
     display: inline-block;
     margin-top: 12px;
@@ -1291,24 +1210,18 @@ input[type=number] {
     font-weight: 600;
     text-decoration: none;
 }
-
 .empty a:hover {
     color: var(--rose-darker);
     text-decoration: underline;
 }
 
-/* CUSTOM REQUEST */
 .custom-request-content {
     display: grid;
     grid-template-columns: minmax(220px, 270px) minmax(0, 1fr);
     gap: 26px;
     align-items: start;
 }
-
-.design-panel {
-    min-width: 0;
-}
-
+.design-panel { min-width: 0; }
 .design-frame {
     width: 100%;
     aspect-ratio: 4/5;
@@ -1324,12 +1237,10 @@ input[type=number] {
     box-shadow: 0 6px 18px rgba(59, 39, 36, 0.05);
     transition: border-color .26s var(--ease), box-shadow .26s var(--ease);
 }
-
 .design-frame:hover {
     border-color: var(--line-glow);
     box-shadow: var(--glow-card);
 }
-
 .design {
     width: 100%;
     height: 100%;
@@ -1339,11 +1250,7 @@ input[type=number] {
     background: var(--surface);
     transition: transform .36s var(--ease);
 }
-
-.design-frame:hover .design {
-    transform: scale(1.02);
-}
-
+.design-frame:hover .design { transform: scale(1.02); }
 .design-link {
     display: inline-block;
     color: var(--rose-deep);
@@ -1353,61 +1260,44 @@ input[type=number] {
     text-decoration: none;
     transition: color .2s var(--ease);
 }
-
 .design-link:hover {
     color: var(--rose-darker);
     text-decoration: underline;
 }
-
 .custom-details {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px 22px;
 }
-
 .custom-details .span2,
-.custom-details .span3 {
-    grid-column: 1 / -1;
-}
-
+.custom-details .span3 { grid-column: 1 / -1; }
 .quote-form {
     display: flex;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
 }
-
 .quote-form label {
     font-weight: 600;
     font-size: 14px;
     color: var(--ink-deep);
 }
-
-.quote-form input {
-    width: 150px;
-}
-
+.quote-form input { width: 150px; }
 .cancel-note {
     color: #9b1c1c;
     font-weight: 600;
     font-size: 14px;
 }
-
-.archive-form {
-    margin-left: auto;
-}
-
+.archive-form { margin-left: auto; }
 .archive-button {
     background: linear-gradient(135deg, #7c6862, var(--ink-soft));
     border: 1px solid rgba(255, 255, 255, 0.2);
     box-shadow: 0 4px 12px rgba(59, 39, 36, 0.12);
 }
-
 .archive-button:hover {
     background: linear-gradient(135deg, var(--ink-soft), var(--ink));
     box-shadow: 0 8px 18px rgba(59, 39, 36, 0.2);
 }
 
-/* PAYMENT DETAILS - COMPACT LAYOUT */
 .payment-section {
     margin-top: 22px;
     padding: 18px 20px;
@@ -1416,20 +1306,17 @@ input[type=number] {
     background: linear-gradient(180deg, rgba(255, 250, 247, 0.9) 0%, rgba(247, 238, 234, 0.65) 100%);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
-
 .payment-section h3 {
     font-size: 18px;
     color: var(--ink-deep);
     margin-bottom: 14px;
 }
-
 .payment-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 14px 20px;
     align-items: start;
 }
-
 .payment-badge {
     display: inline-block;
     padding: 4px 12px;
@@ -1438,27 +1325,10 @@ input[type=number] {
     font-weight: 700;
     box-shadow: 0 2px 8px rgba(59, 39, 36, 0.04);
 }
-
-.payment-unpaid {
-    background: #f3f4f6;
-    color: #4b5563;
-}
-
-.payment-pending {
-    background: #dbeafe;
-    color: #1d4ed8;
-}
-
-.payment-paid {
-    background: #dcfce7;
-    color: #15803d;
-}
-
-.payment-rejected {
-    background: #fee2e2;
-    color: #b91c1c;
-}
-
+.payment-unpaid { background: #f3f4f6; color: #4b5563; }
+.payment-pending { background: #dbeafe; color: #1d4ed8; }
+.payment-paid { background: #dcfce7; color: #15803d; }
+.payment-rejected { background: #fee2e2; color: #b91c1c; }
 .payment-reason {
     padding: 11px 14px;
     border-radius: 10px;
@@ -1467,14 +1337,12 @@ input[type=number] {
     color: #991b1b;
     font-size: 14px;
 }
-
 .payment-proof-container {
     display: flex;
     align-items: center;
     gap: 12px;
     margin-top: 6px;
 }
-
 .payment-proof {
     width: 76px;
     height: 110px;
@@ -1487,12 +1355,10 @@ input[type=number] {
     flex-shrink: 0;
     transition: transform .25s var(--ease), border-color .25s var(--ease);
 }
-
 .payment-proof:hover {
     transform: scale(1.04);
     border-color: var(--rose);
 }
-
 .payment-link {
     font-size: 13px;
     font-weight: 600;
@@ -1500,12 +1366,10 @@ input[type=number] {
     text-decoration: none;
     transition: color .2s var(--ease);
 }
-
 .payment-link:hover {
     color: var(--rose-darker);
     text-decoration: underline;
 }
-
 .verify-payment-button {
     display: inline-block;
     margin-top: 14px;
@@ -1520,7 +1384,6 @@ input[type=number] {
     box-shadow: 0 5px 14px rgba(166, 90, 86, 0.18);
     transition: all .24s var(--ease);
 }
-
 .verify-payment-button:hover {
     background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
     box-shadow: var(--glow-btn);
@@ -1533,7 +1396,6 @@ input[type=number] {
     .custom-details {
         grid-template-columns: 1fr;
     }
-
     .span2,
     .span3,
     .custom-details .span2,
@@ -1541,26 +1403,15 @@ input[type=number] {
         grid-column: auto;
     }
 }
-
 @media (max-width: 600px) {
     header {
         padding: 14px 5%;
         flex-wrap: wrap;
     }
-
-    .brand h2 {
-        font-size: 24px;
-    }
-
-    .card {
-        padding: 18px;
-    }
-
-    .card-header {
-        flex-direction: column;
-    }
+    .brand h2 { font-size: 24px; }
+    .card { padding: 18px; }
+    .card-header { flex-direction: column; }
 }
-
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation: none !important;
@@ -1575,7 +1426,6 @@ input[type=number] {
 <header>
     <div class="brand">
         <a href="dashboard.php" class="brand-mark" aria-label="CakeCraft Admin Home">
-
             <span class="brand-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 3v3" />
@@ -1585,10 +1435,8 @@ input[type=number] {
                     <path d="M3 19h18" />
                 </svg>
             </span>
-
             <h2>Cake<span class="brand-craft">Craft</span></h2>
         </a>
-
         <span class="badge">ADMIN</span>
     </div>
 
@@ -1609,7 +1457,6 @@ input[type=number] {
 </p>
 
 <form method="GET" action="orders.php" class="search-form">
-
     <?php if ($filter !== ""): ?>
         <input type="hidden" name="status" value="<?php echo htmlspecialchars($filter); ?>">
     <?php endif; ?>
@@ -1629,11 +1476,9 @@ input[type=number] {
             href="orders.php<?php echo $filter !== "" ? "?status=" . urlencode($filter) : ""; ?>"
         >Clear</a>
     <?php endif; ?>
-
 </form>
 
 <nav class="filters" aria-label="Filter all orders">
-
     <?php
         $all_params = [];
 
@@ -1653,7 +1498,6 @@ input[type=number] {
     </a>
 
     <?php foreach ($allowed_statuses as $option): ?>
-
         <?php
             $filter_params = ["status" => $option];
 
@@ -1669,31 +1513,22 @@ input[type=number] {
             class="<?php echo $filter === $option ? "active" : ""; ?>"
         >
             <?php echo htmlspecialchars($option); ?>
-
-            <span class="count">
-                <?php echo (int)$counts[$option]; ?>
-            </span>
+            <span class="count"><?php echo (int)$counts[$option]; ?></span>
         </a>
-
     <?php endforeach; ?>
-
 </nav>
 
 <?php if (isset($_GET["fee_error"])): ?>
-
     <div class="empty" style="border-style:solid;margin-bottom:20px;color:#9b1c1c;background:#fde8e6;border-color:#f3c7c2;">
         Please enter a valid delivery fee (₱0.00 or higher) before approving a Delivery order.
     </div>
-
 <?php endif; ?>
 
 <?php if (isset($_GET["payment_error"])): ?>
-
     <div class="empty" style="border-style:solid;margin-bottom:20px;color:#9b1c1c;background:#fde8e6;border-color:#f3c7c2;">
         <strong>Payment Required!</strong>
         GCash payment must be submitted and verified as Paid before the order can be marked as Ready for Pickup, Out for Delivery, or Completed.
     </div>
-
 <?php endif; ?>
 
 <h2 class="section-heading">Regular Cake Orders</h2>
@@ -1703,12 +1538,9 @@ input[type=number] {
 </p>
 
 <?php if ($result && $result->num_rows > 0): ?>
-
     <?php while ($order = $result->fetch_assoc()): ?>
-
         <?php
             $order_status = $order["order_status"] ?? "Pending";
-
             $is_cancelled = $order_status === "Cancelled";
 
             $is_archivable = in_array(
@@ -1742,7 +1574,6 @@ input[type=number] {
                 $payment_class = "payment-rejected";
             }
 
-            /* USE SNAPSHOT VALUES IF THE ORIGINAL CAKE OR SIZE WAS DELETED */
             $display_cake_name = !empty($order["cake_name"])
                 ? $order["cake_name"]
                 : "Cake Order";
@@ -1757,38 +1588,30 @@ input[type=number] {
         ?>
 
         <div class="card">
-
             <div class="card-header">
-
                 <div>
-
                     <span class="type-label">REGULAR ORDER</span>
-
                     <h3>
                         Order #<?php echo (int)$order["id"]; ?>
                         &mdash;
                         <?php echo htmlspecialchars($display_cake_name); ?>
                     </h3>
-
                     <div class="sub">
                         Placed on
                         <?php echo htmlspecialchars(date("M d, Y h:i A", strtotime($order["created_at"]))); ?>
                     </div>
-
                 </div>
 
                 <span class="status <?php echo htmlspecialchars(status_class_name($order_status)); ?>">
                     <?php echo htmlspecialchars($order_status); ?>
                 </span>
-
             </div>
 
             <div class="details">
-
                 <div>
                     <div class="label">Customer Name</div>
                     <div class="value">
-                        <?php echo htmlspecialchars($order["customer_name"] ?? "Customer"); ?>
+                        <?php echo htmlspecialchars($order["registered_customer_name"] ?? "Customer"); ?>
                     </div>
                 </div>
 
@@ -1822,213 +1645,131 @@ input[type=number] {
 
                 <div>
                     <div class="label">Delivery Method</div>
-
                     <div class="value">
-
                         <span class="delivery-method <?php echo $delivery_method === "Pick-up" ? "pickup" : "delivery"; ?>">
                             <?php echo htmlspecialchars($delivery_method); ?>
                         </span>
-
                     </div>
                 </div>
 
                 <?php if ($delivery_method === "Delivery"): ?>
-
                     <div class="span3">
-
                         <div class="label">Delivery Address</div>
-
                         <div class="value">
                             <?php echo htmlspecialchars($order["delivery_address"] ?? ""); ?>
                         </div>
-
                     </div>
-
                 <?php endif; ?>
 
                 <?php if (!empty($order["special_instructions"])): ?>
-
                     <div class="span3">
-
                         <div class="label">Special Instructions</div>
-
                         <div class="value">
                             <?php echo nl2br(htmlspecialchars($order["special_instructions"])); ?>
                         </div>
-
                     </div>
-
                 <?php endif; ?>
-
             </div>
 
             <div class="payment-section">
-
                 <h3>Payment Details</h3>
 
                 <div class="payment-grid">
-
                     <div>
-
                         <div class="label">Payment Method</div>
-
                         <div class="value">
                             <?php echo htmlspecialchars($payment_method); ?>
                         </div>
-
                     </div>
 
                     <div>
-
                         <div class="label">Payment Status</div>
-
                         <div class="value">
-
                             <span class="payment-badge <?php echo $payment_class; ?>">
                                 <?php echo htmlspecialchars($payment_status); ?>
                             </span>
-
                         </div>
-
                     </div>
 
                     <?php if (!empty($order["gcash_reference_number"])): ?>
-
                         <div>
-
                             <div class="label">GCash Reference Number</div>
-
                             <div class="value">
                                 <?php echo htmlspecialchars($order["gcash_reference_number"]); ?>
                             </div>
-
                         </div>
-
                     <?php endif; ?>
 
                     <?php if (!empty($order["payment_rejection_reason"])): ?>
-
                         <div class="span2">
-
                             <div class="payment-reason">
-
                                 <strong>Rejection Reason:</strong>
-
                                 <?php echo nl2br(htmlspecialchars($order["payment_rejection_reason"])); ?>
-
                             </div>
-
                         </div>
-
                     <?php endif; ?>
 
                     <?php if (!empty($order["payment_proof"])): ?>
-
                         <div class="payment-proof-item">
-
                             <div class="label">Payment Proof</div>
-
                             <div class="payment-proof-container">
-
                                 <img
                                     src="../<?php echo htmlspecialchars($order["payment_proof"]); ?>"
                                     alt="Payment proof for order #<?php echo (int)$order["id"]; ?>"
                                     class="payment-proof"
                                 >
-
                                 <a
                                     href="../<?php echo htmlspecialchars($order["payment_proof"]); ?>"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     class="payment-link"
                                 >View Full Image</a>
-
                             </div>
-
                         </div>
-
                     <?php endif; ?>
-
                 </div>
 
                 <?php if (strtolower($payment_method) === "gcash" && strtolower($payment_status) === "pending verification"): ?>
-
                     <a href="verify_payments.php" class="verify-payment-button">
                         Verify Payment
                     </a>
-
                 <?php endif; ?>
-
             </div>
 
             <div class="footer">
-
                 <div class="price money-summary">
-
                     <small>
                         Subtotal: ₱<?php echo number_format($subtotal, 2); ?>
                     </small>
-
                     <small>
-
                         Delivery Fee:
-
                         <?php if ($delivery_method === "Pick-up"): ?>
-
                             ₱0.00 (Pick-up)
-
                         <?php elseif ($delivery_fee_val !== null): ?>
-
                             ₱<?php echo number_format($delivery_fee_val, 2); ?>
-
                         <?php else: ?>
-
                             Not set yet
-
                         <?php endif; ?>
-
                     </small>
-
                     <strong>
                         Total: ₱<?php echo number_format($total_amount, 2); ?>
                     </strong>
-
                 </div>
 
                 <?php if ($is_cancelled): ?>
-
                     <span class="cancel-note">
                         This order is cancelled and its status can no longer be changed.
                     </span>
-
                 <?php else: ?>
-
                     <form method="POST" action="orders.php" class="status-form">
-
-                        <input
-                            type="hidden"
-                            name="order_id"
-                            value="<?php echo (int)$order["id"]; ?>"
-                        >
-
-                        <input
-                            type="hidden"
-                            name="filter"
-                            value="<?php echo htmlspecialchars($filter); ?>"
-                        >
-
-                        <input
-                            type="hidden"
-                            name="search"
-                            value="<?php echo htmlspecialchars($search); ?>"
-                        >
+                        <input type="hidden" name="order_id" value="<?php echo (int)$order["id"]; ?>">
+                        <input type="hidden" name="filter" value="<?php echo htmlspecialchars($filter); ?>">
+                        <input type="hidden" name="search" value="<?php echo htmlspecialchars($search); ?>">
 
                         <?php if ($delivery_method === "Delivery"): ?>
-
                             <label for="fee_<?php echo (int)$order["id"]; ?>">
                                 Delivery Fee (₱):
                             </label>
-
                             <input
                                 type="number"
                                 step="0.01"
@@ -2038,93 +1779,50 @@ input[type=number] {
                                 value="<?php echo $delivery_fee_val !== null ? htmlspecialchars((string)$delivery_fee_val) : ""; ?>"
                                 placeholder="0.00"
                             >
-
                         <?php endif; ?>
 
                         <label for="status_<?php echo (int)$order["id"]; ?>">
                             Status:
                         </label>
-
-                        <select
-                            id="status_<?php echo (int)$order["id"]; ?>"
-                            name="order_status"
-                        >
-
+                        <select id="status_<?php echo (int)$order["id"]; ?>" name="order_status">
                             <?php foreach ($allowed_statuses as $st): ?>
-
                                 <option
                                     value="<?php echo htmlspecialchars($st); ?>"
                                     <?php echo $order_status === $st ? "selected" : ""; ?>
                                 >
                                     <?php echo htmlspecialchars($st); ?>
                                 </option>
-
                             <?php endforeach; ?>
-
                         </select>
 
                         <button type="submit" name="update_status">
                             Update Order
                         </button>
-
                     </form>
-
                 <?php endif; ?>
 
                 <?php if ($is_archivable): ?>
-
                     <form method="POST" action="orders.php" class="archive-form">
-
-                        <input
-                            type="hidden"
-                            name="order_id"
-                            value="<?php echo (int)$order["id"]; ?>"
-                        >
-
-                        <input
-                            type="hidden"
-                            name="filter"
-                            value="<?php echo htmlspecialchars($filter); ?>"
-                        >
-
-                        <input
-                            type="hidden"
-                            name="search"
-                            value="<?php echo htmlspecialchars($search); ?>"
-                        >
-
+                        <input type="hidden" name="order_id" value="<?php echo (int)$order["id"]; ?>">
+                        <input type="hidden" name="filter" value="<?php echo htmlspecialchars($filter); ?>">
+                        <input type="hidden" name="search" value="<?php echo htmlspecialchars($search); ?>">
                         <button type="submit" name="archive_order" class="archive-button">
                             Archive
                         </button>
-
                     </form>
-
                 <?php endif; ?>
-
             </div>
-
         </div>
-
     <?php endwhile; ?>
-
 <?php else: ?>
-
     <div class="empty">
-
         <h2>No regular cake orders found</h2>
-
         <p>Try adjusting your search or status filter.</p>
-
         <?php if ($filter !== "" || $search !== ""): ?>
-
             <a href="orders.php">Reset filters</a>
-
         <?php endif; ?>
-
     </div>
-
 <?php endif; ?>
-
 
 <h2 class="section-heading" id="custom-requests">
     Customized Cake Requests
@@ -2135,12 +1833,9 @@ input[type=number] {
 </p>
 
 <?php if ($custom_result && $custom_result->num_rows > 0): ?>
-
     <?php while ($req = $custom_result->fetch_assoc()): ?>
-
         <?php
             $req_status = $req["request_status"] ?? "Pending";
-
             $is_req_cancelled = $req_status === "Cancelled";
 
             $is_req_archivable = in_array(
@@ -2172,71 +1867,53 @@ input[type=number] {
         ?>
 
         <div class="card">
-
             <div class="card-header">
-
                 <div>
-
                     <span class="type-label">CUSTOM REQUEST</span>
-
                     <h3>
                         Request #<?php echo (int)$req["id"]; ?>
                         &mdash;
                         <?php echo htmlspecialchars($req["cake_size"] ?? "Custom Cake"); ?>
                     </h3>
-
                     <div class="sub">
                         Submitted on
                         <?php echo htmlspecialchars(date("M d, Y h:i A", strtotime($req["created_at"]))); ?>
                     </div>
-
                 </div>
 
                 <span class="status <?php echo htmlspecialchars(status_class_name($req_status)); ?>">
                     <?php echo htmlspecialchars($req_status); ?>
                 </span>
-
             </div>
 
             <div class="custom-request-content">
-
                 <div class="design-panel">
-
                     <?php if (!empty($req["design_image"])): ?>
-
                         <div class="design-frame">
-
                             <img
                                 src="../assets/images/custom_requests/<?php echo htmlspecialchars($req["design_image"]); ?>"
                                 alt="Design inspiration for request #<?php echo (int)$req["id"]; ?>"
                                 class="design"
                             >
-
                         </div>
-
                         <a
                             href="../assets/images/custom_requests/<?php echo htmlspecialchars($req["design_image"]); ?>"
                             target="_blank"
                             rel="noopener noreferrer"
                             class="design-link"
                         >View Full Design</a>
-
                     <?php else: ?>
-
                         <div class="design-frame">
                             <span class="sub">No design image</span>
                         </div>
-
                     <?php endif; ?>
-
                 </div>
 
                 <div class="details custom-details">
-
                     <div>
                         <div class="label">Customer Name</div>
                         <div class="value">
-                            <?php echo htmlspecialchars($req["full_name"] ?? "Customer"); ?>
+                            <?php echo htmlspecialchars($req["registered_customer_name"] ?? "Customer"); ?>
                         </div>
                     </div>
 
@@ -2284,191 +1961,119 @@ input[type=number] {
 
                     <div>
                         <div class="label">Delivery Method</div>
-
                         <div class="value">
-
                             <span class="delivery-method <?php echo $req_delivery === "Pick-up" ? "pickup" : "delivery"; ?>">
                                 <?php echo htmlspecialchars($req_delivery); ?>
                             </span>
-
                         </div>
                     </div>
 
                     <?php if ($req_delivery === "Delivery" && !empty($req["delivery_address"])): ?>
-
                         <div class="span3">
-
                             <div class="label">Delivery Address</div>
-
                             <div class="value">
                                 <?php echo htmlspecialchars($req["delivery_address"]); ?>
                             </div>
-
                         </div>
-
                     <?php endif; ?>
 
                     <?php if (!empty($req["special_instructions"])): ?>
-
                         <div class="span3">
-
                             <div class="label">Special Instructions</div>
-
                             <div class="value">
                                 <?php echo nl2br(htmlspecialchars($req["special_instructions"])); ?>
                             </div>
-
                         </div>
-
                     <?php endif; ?>
-
                 </div>
-
             </div>
 
             <div class="payment-section">
-
                 <h3>Payment Details</h3>
 
                 <div class="payment-grid">
-
                     <div>
-
                         <div class="label">Payment Method</div>
-
                         <div class="value">
                             <?php echo htmlspecialchars($req_payment_method); ?>
                         </div>
-
                     </div>
 
                     <div>
-
                         <div class="label">Payment Status</div>
-
                         <div class="value">
-
                             <span class="payment-badge <?php echo $req_payment_class; ?>">
                                 <?php echo htmlspecialchars($req_payment_status); ?>
                             </span>
-
                         </div>
-
                     </div>
 
                     <?php if (!empty($req["gcash_reference"])): ?>
-
                         <div>
-
                             <div class="label">GCash Reference Number</div>
-
                             <div class="value">
                                 <?php echo htmlspecialchars($req["gcash_reference"]); ?>
                             </div>
-
                         </div>
-
                     <?php endif; ?>
 
                     <?php if (!empty($req["payment_rejection_reason"])): ?>
-
                         <div class="span2">
-
                             <div class="payment-reason">
-
                                 <strong>Rejection Reason:</strong>
-
                                 <?php echo nl2br(htmlspecialchars($req["payment_rejection_reason"])); ?>
-
                             </div>
-
                         </div>
-
                     <?php endif; ?>
 
                     <?php if (!empty($req["payment_proof"])): ?>
-
                         <div class="payment-proof-item">
-
                             <div class="label">Payment Proof</div>
-
                             <div class="payment-proof-container">
-
                                 <img
                                     src="../<?php echo htmlspecialchars($req["payment_proof"]); ?>"
                                     alt="Payment proof for request #<?php echo (int)$req["id"]; ?>"
                                     class="payment-proof"
                                 >
-
                                 <a
                                     href="../<?php echo htmlspecialchars($req["payment_proof"]); ?>"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     class="payment-link"
                                 >View Full Image</a>
-
                             </div>
-
                         </div>
-
                     <?php endif; ?>
-
                 </div>
 
                 <?php if (strtolower($req_payment_method) === "gcash" && strtolower($req_payment_status) === "pending verification"): ?>
-
                     <a href="verify_payments.php" class="verify-payment-button">
                         Verify Payment
                     </a>
-
                 <?php endif; ?>
-
             </div>
 
             <div class="footer">
-
                 <div class="price">
-
                     <small>Quoted Price</small>
-
                     <strong>
                         <?php echo $quoted_val !== null ? "₱" . number_format($quoted_val, 2) : "Not quoted yet"; ?>
                     </strong>
-
                 </div>
 
                 <?php if ($is_req_cancelled): ?>
-
                     <span class="cancel-note">
                         This request is cancelled and its status can no longer be changed.
                     </span>
-
                 <?php else: ?>
-
                     <form method="POST" action="orders.php" class="quote-form">
-
-                        <input
-                            type="hidden"
-                            name="request_id"
-                            value="<?php echo (int)$req["id"]; ?>"
-                        >
-
-                        <input
-                            type="hidden"
-                            name="filter"
-                            value="<?php echo htmlspecialchars($filter); ?>"
-                        >
-
-                        <input
-                            type="hidden"
-                            name="search"
-                            value="<?php echo htmlspecialchars($search); ?>"
-                        >
+                        <input type="hidden" name="request_id" value="<?php echo (int)$req["id"]; ?>">
+                        <input type="hidden" name="filter" value="<?php echo htmlspecialchars($filter); ?>">
+                        <input type="hidden" name="search" value="<?php echo htmlspecialchars($search); ?>">
 
                         <label for="quote_<?php echo (int)$req["id"]; ?>">
                             Quote (₱):
                         </label>
-
                         <input
                             type="number"
                             step="0.01"
@@ -2482,54 +2087,28 @@ input[type=number] {
                         <label for="req_status_<?php echo (int)$req["id"]; ?>">
                             Status:
                         </label>
-
-                        <select
-                            id="req_status_<?php echo (int)$req["id"]; ?>"
-                            name="request_status"
-                        >
-
+                        <select id="req_status_<?php echo (int)$req["id"]; ?>" name="request_status">
                             <?php foreach ($allowed_statuses as $st): ?>
-
                                 <option
                                     value="<?php echo htmlspecialchars($st); ?>"
                                     <?php echo $req_status === $st ? "selected" : ""; ?>
                                 >
                                     <?php echo htmlspecialchars($st); ?>
                                 </option>
-
                             <?php endforeach; ?>
-
                         </select>
 
                         <button type="submit" name="update_custom_request">
                             Update Request
                         </button>
-
                     </form>
-
                 <?php endif; ?>
 
                 <?php if ($is_req_archivable): ?>
-
                     <form method="POST" action="orders.php" class="archive-form">
-
-                        <input
-                            type="hidden"
-                            name="request_id"
-                            value="<?php echo (int)$req["id"]; ?>"
-                        >
-
-                        <input
-                            type="hidden"
-                            name="filter"
-                            value="<?php echo htmlspecialchars($filter); ?>"
-                        >
-
-                        <input
-                            type="hidden"
-                            name="search"
-                            value="<?php echo htmlspecialchars($search); ?>"
-                        >
+                        <input type="hidden" name="request_id" value="<?php echo (int)$req["id"]; ?>">
+                        <input type="hidden" name="filter" value="<?php echo htmlspecialchars($filter); ?>">
+                        <input type="hidden" name="search" value="<?php echo htmlspecialchars($search); ?>">
 
                         <button
                             type="submit"
@@ -2538,33 +2117,19 @@ input[type=number] {
                         >
                             Archive
                         </button>
-
                     </form>
-
                 <?php endif; ?>
-
             </div>
-
         </div>
-
     <?php endwhile; ?>
-
 <?php else: ?>
-
     <div class="empty">
-
         <h2>No customized cake requests found</h2>
-
         <p>Try adjusting your search or status filter.</p>
-
         <?php if ($filter !== "" || $search !== ""): ?>
-
             <a href="orders.php#custom-requests">Reset filters</a>
-
         <?php endif; ?>
-
     </div>
-
 <?php endif; ?>
 
 </div>
