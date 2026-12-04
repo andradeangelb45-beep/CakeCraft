@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 require_once "../database.php";
@@ -23,6 +22,16 @@ $allowed_categories = [
     "Cupcakes",
     "Bento Cake",
     "All-Occasion Cakes"
+];
+
+$allowed_flavors = [
+    "Vanilla",
+    "Chocolate",
+    "Red Velvet",
+    "Strawberry",
+    "Ube",
+    "Mocha",
+    "Other"
 ];
 
 $bento_options = [
@@ -83,11 +92,40 @@ if (!$cake) {
 
 $sizes = loadCakeOptions($conn, $cake_id);
 
+/*
+|--------------------------------------------------------------------------
+| FLAVOR FORM VALUES
+|--------------------------------------------------------------------------
+| If the saved flavor is not one of the standard flavors, show "Other"
+| and place the saved flavor in the custom flavor field.
+*/
+
+$saved_flavor = trim((string)($cake["flavor"] ?? "Vanilla"));
+
+if (in_array($saved_flavor, $allowed_flavors, true)) {
+    $selected_flavor = $saved_flavor;
+    $custom_flavor = "";
+} else {
+    $selected_flavor = "Other";
+    $custom_flavor = $saved_flavor;
+}
+
+$flavor = $saved_flavor;
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $cake_name = trim($_POST["cake_name"] ?? "");
     $category = trim($_POST["category"] ?? "");
     $description = trim($_POST["description"] ?? "");
+
+    $selected_flavor = trim($_POST["flavor"] ?? "");
+    $custom_flavor = trim($_POST["custom_flavor"] ?? "");
+
+    if ($selected_flavor === "Other") {
+        $flavor = $custom_flavor;
+    } else {
+        $flavor = $selected_flavor;
+    }
 
     $option_names = $_POST["option_name"] ?? [];
     $option_prices = $_POST["option_price"] ?? [];
@@ -95,9 +133,21 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $valid_options = [];
     $valid = true;
 
-    if ($cake_name === "" || !in_array($category, $allowed_categories, true)) {
+    if (
+        $cake_name === "" ||
+        !in_array($category, $allowed_categories, true)
+    ) {
 
         $message = "Please enter a cake name and select a valid category.";
+        $valid = false;
+
+    } elseif (
+        !in_array($selected_flavor, $allowed_flavors, true) ||
+        $flavor === "" ||
+        mb_strlen($flavor) > 50
+    ) {
+
+        $message = "Please select a valid flavor or enter a custom flavor with no more than 50 characters.";
         $valid = false;
 
     } elseif (
@@ -262,6 +312,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 UPDATE cake_options
                 SET cake_name = ?,
                     category = ?,
+                    flavor = ?,
                     description = ?,
                     base_price = ?,
                     image = ?
@@ -269,9 +320,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             ");
 
             $update->bind_param(
-                "sssdsi",
+                "ssssdsi",
                 $cake_name,
                 $category,
+                $flavor,
                 $description,
                 $base_price,
                 $image_name,
@@ -457,6 +509,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     // Keep submitted values if validation or saving fails.
     $cake["cake_name"] = $cake_name;
     $cake["category"] = $category;
+    $cake["flavor"] = $flavor;
     $cake["description"] = $description;
 
     $sizes = [];
@@ -526,6 +579,12 @@ $display_prices = array_values($display_sizes);
     --rose-petal: #d89792;
     --surface: #ffffff;
     --surface-warm: #fff6f2;
+    --glass-bg: rgba(255, 255, 255, 0.48);
+    --glass-bg-mid: rgba(255, 252, 250, 0.62);
+    --glass-bg-strong: rgba(255, 254, 253, 0.74);
+    --glass-blush: rgba(249, 226, 216, 0.56);
+    --glass-border: rgba(255, 255, 255, 0.9);
+    --glass-edge: rgba(196, 124, 120, 0.24);
     --ink: #3b2724;
     --ink-deep: #2a1a17;
     --ink-soft: #6f5d57;
@@ -537,14 +596,14 @@ $display_prices = array_values($display_sizes);
     --craft-color: #a65a56;
     --line: #efe0da;
     --line-soft: #f5e8e2;
-    --line-glow: rgba(196, 124, 120, 0.45);
-    --glow-card: 0 16px 36px rgba(59, 39, 36, 0.1), 0 0 22px rgba(196, 124, 120, 0.18);
-    --glow-btn: 0 10px 24px rgba(166, 90, 86, 0.25), 0 0 18px rgba(216, 151, 146, 0.32);
-    --glow-focus: 0 0 0 3px rgba(196, 124, 120, 0.2), 0 6px 16px rgba(166, 90, 86, 0.14);
+    --line-glow: rgba(196, 124, 120, 0.54);
+    --glow-card: 0 22px 48px rgba(59, 39, 36, 0.12), 0 0 30px rgba(196, 124, 120, 0.22), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+    --glow-btn: 0 12px 26px rgba(166, 90, 86, 0.3), 0 0 20px rgba(216, 151, 146, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.52);
+    --glow-focus: 0 0 0 3.5px rgba(196, 124, 120, 0.24), 0 6px 16px rgba(166, 90, 86, 0.15);
     --display: 'Playfair Display', Georgia, serif;
     --body: 'DM Sans', system-ui, sans-serif;
-    --shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
-    --shadow-lift: 0 14px 34px rgba(73, 48, 45, 0.12);
+    --shadow: 0 12px 32px rgba(59, 39, 36, 0.07), 0 0 20px rgba(196, 124, 120, 0.12), inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
+    --shadow-lift: 0 20px 44px rgba(73, 48, 45, 0.14);
     --ease: cubic-bezier(.22, .7, .2, 1);
 }
 
@@ -566,15 +625,50 @@ $display_prices = array_values($display_sizes);
 }
 
 body {
+    position: relative;
     font-family: var(--body);
     line-height: 1.6;
     background:
-        radial-gradient(circle at 12% 10%, rgba(249, 226, 216, 0.55), transparent 38%),
-        radial-gradient(circle at 88% 18%, rgba(216, 151, 146, 0.14), transparent 42%),
+        radial-gradient(circle at 10% 12%, rgba(249, 226, 216, 0.88), transparent 40%),
+        radial-gradient(circle at 90% 18%, rgba(216, 151, 146, 0.28), transparent 44%),
+        radial-gradient(circle at 80% 62%, rgba(249, 226, 216, 0.72), transparent 42%),
+        radial-gradient(circle at 15% 82%, rgba(236, 212, 203, 0.72), transparent 44%),
         var(--bg);
     color: var(--ink);
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+body::before {
+    top: 14vh;
+    left: -12vw;
+    width: 42vw;
+    height: 42vw;
+    background: radial-gradient(circle, rgba(216, 151, 146, 0.24) 0%, rgba(249, 226, 216, 0.45) 55%, transparent 75%);
+}
+
+body::after {
+    bottom: -14vh;
+    right: -10vw;
+    width: 46vw;
+    height: 46vw;
+    background: radial-gradient(circle, rgba(249, 226, 216, 0.85) 0%, rgba(216, 151, 146, 0.22) 60%, transparent 78%);
+}
+
+header,
+.container {
+    position: relative;
+    z-index: 1;
 }
 
 :focus-visible {
@@ -583,6 +677,7 @@ body {
     border-radius: 6px;
 }
 
+/* FROSTED GLASS HEADER */
 header {
     position: sticky;
     top: 0;
@@ -591,12 +686,12 @@ header {
     justify-content: space-between;
     align-items: center;
     padding: 14px 6%;
-    background: rgba(255, 250, 247, 0.86);
+    background: linear-gradient(180deg, rgba(255, 252, 250, 0.74) 0%, rgba(255, 246, 242, 0.62) 100%);
     color: var(--ink);
-    border-bottom: 1px solid rgba(236, 212, 203, 0.85);
-    box-shadow: 0 6px 24px rgba(59, 39, 36, 0.05);
-    -webkit-backdrop-filter: blur(14px) saturate(135%);
-    backdrop-filter: blur(14px) saturate(135%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 10px 30px rgba(59, 39, 36, 0.07), inset 0 -1px 0 rgba(196, 124, 120, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
 }
 
 .brand-wrap {
@@ -618,23 +713,25 @@ header {
 }
 
 .brand-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 11px;
-    background: linear-gradient(145deg, #ffffff, var(--blush-mist));
-    border: 1px solid rgba(196, 124, 120, 0.3);
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), var(--glass-blush));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
     color: var(--craft-color);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+    box-shadow: 0 6px 14px rgba(166, 90, 86, 0.14), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
     transition: all .26s var(--ease);
 }
 
 .brand-mark:hover .brand-icon {
-    border-color: var(--rose);
-    box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
+    border-color: rgba(255, 255, 255, 0.98);
+    box-shadow: 0 0 18px rgba(196, 124, 120, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 1);
     transform: scale(1.04);
 }
 
@@ -658,9 +755,11 @@ header h2 span.brand-craft {
 header .badge {
     display: inline-flex;
     align-items: center;
-    padding: 4px 11px;
-    background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
-    border: 1px solid rgba(196, 124, 120, 0.35);
+    padding: 4px 12px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), var(--glass-blush));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
     color: var(--rose-deep);
     border-radius: 999px;
     font-family: var(--body);
@@ -668,28 +767,32 @@ header .badge {
     font-weight: 700;
     letter-spacing: 0.04em;
     vertical-align: middle;
-    box-shadow: 0 2px 10px rgba(166, 90, 86, 0.08);
+    box-shadow: 0 3px 10px rgba(166, 90, 86, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 header a {
     color: var(--ink);
-    background: rgba(255, 255, 255, 0.82);
-    backdrop-filter: blur(8px);
+    background: rgba(255, 255, 255, 0.56);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
     text-decoration: none;
     padding: 9px 20px;
-    border: 1.5px solid rgba(196, 124, 120, 0.55);
+    border: 1.5px solid rgba(255, 255, 255, 0.88);
+    outline: 1px solid rgba(196, 124, 120, 0.34);
+    outline-offset: -1px;
     border-radius: 999px;
     font-size: 13px;
     font-weight: 700;
-    box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04);
+    box-shadow: 0 4px 14px rgba(59, 39, 36, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     transition: all .24s var(--ease);
 }
 
 header a:hover {
-    background: var(--blush-mist);
-    border-color: var(--rose);
+    background: rgba(249, 226, 216, 0.78);
+    border-color: rgba(255, 255, 255, 0.98);
+    outline-color: var(--rose);
     color: var(--rose-darker);
-    box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
+    box-shadow: 0 6px 18px rgba(196, 124, 120, 0.24), inset 0 1px 0 rgba(255, 255, 255, 1);
     transform: translateY(-1px);
 }
 
@@ -706,21 +809,26 @@ header a:hover {
     margin-bottom: 24px;
     padding: 7px 15px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.82);
-    border: 1px solid var(--rose-blush);
+    background: rgba(255, 255, 255, 0.58);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    border: 1px solid var(--glass-border);
+    outline: 1px solid var(--glass-edge);
+    outline-offset: -1px;
     color: var(--rose-deep);
     text-decoration: none;
     font-size: 14px;
     font-weight: 700;
-    box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
+    box-shadow: 0 4px 12px rgba(59, 39, 36, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     transition: all .22s var(--ease);
 }
 
 .back:hover {
     color: var(--rose-darker);
-    background: var(--blush-mist);
-    border-color: var(--rose);
-    box-shadow: 0 0 14px rgba(196, 124, 120, 0.2);
+    background: rgba(249, 226, 216, 0.78);
+    border-color: rgba(255, 255, 255, 0.98);
+    outline-color: var(--rose);
+    box-shadow: 0 6px 16px rgba(196, 124, 120, 0.22), inset 0 1px 0 rgba(255, 255, 255, 1);
     transform: translateX(-3px);
 }
 
@@ -739,18 +847,28 @@ h1 {
     margin-bottom: 26px;
 }
 
+/* LAYERED GLASS FORM CARD */
 .form-card {
-    background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
+    background:
+        radial-gradient(circle at 92% 14%, rgba(249, 226, 216, 0.68), transparent 46%),
+        linear-gradient(160deg, var(--glass-bg-strong) 0%, var(--glass-bg) 58%, var(--glass-blush) 100%);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
     padding: 32px;
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    box-shadow: var(--shadow), 0 0 22px rgba(196, 124, 120, 0.08);
+    border: 1px solid var(--glass-border);
+    outline: 1px solid var(--glass-edge);
+    outline-offset: -1px;
+    border-radius: 20px;
+    box-shadow: var(--shadow);
     animation: ccPanelRise .55s var(--ease) both;
-    transition: border-color .28s var(--ease), box-shadow .28s var(--ease);
+    transition: border-color .28s var(--ease), box-shadow .28s var(--ease), background .28s var(--ease);
 }
 
 .form-card:hover {
-    border-color: var(--line-glow);
+    background:
+        radial-gradient(circle at 92% 14%, rgba(249, 226, 216, 0.84), transparent 50%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.84) 0%, var(--glass-bg-mid) 58%, rgba(249, 226, 216, 0.64) 100%);
+    border-color: rgba(255, 255, 255, 0.98);
     box-shadow: var(--glow-card);
 }
 
@@ -771,21 +889,26 @@ textarea,
 select {
     width: 100%;
     padding: 12px 14px;
-    border: 1.5px solid var(--line);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    outline: 1px solid rgba(196, 124, 120, 0.24);
+    outline-offset: -1px;
     border-radius: 12px;
     font-family: var(--body);
     font-size: 14px;
-    background: rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.66);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
     color: var(--ink);
-    outline: none;
     transition: all .22s var(--ease);
 }
 
 input:focus,
 textarea:focus,
 select:focus {
+    outline: none;
     border-color: var(--rose);
-    background: var(--surface);
+    background: rgba(255, 255, 255, 0.92);
     box-shadow: var(--glow-focus);
 }
 
@@ -796,13 +919,15 @@ textarea {
 
 input[type="file"] {
     padding: 10px;
-    background: rgba(255, 255, 255, 0.88);
+    outline: 1px dashed rgba(196, 124, 120, 0.55);
+    outline-offset: -4px;
+    background: rgba(255, 255, 255, 0.64);
     cursor: pointer;
 }
 
 input[type="file"]::file-selector-button {
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    background: linear-gradient(135deg, rgba(196, 124, 120, 0.92), rgba(166, 90, 86, 0.96));
     color: white;
     padding: 8px 14px;
     margin-right: 12px;
@@ -811,31 +936,36 @@ input[type="file"]::file-selector-button {
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 3px 10px rgba(166, 90, 86, 0.16);
+    box-shadow: 0 3px 10px rgba(166, 90, 86, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     transition: all .2s var(--ease);
 }
 
 input[type="file"]::file-selector-button:hover {
     background: linear-gradient(135deg, var(--rose-deep), var(--rose-dark));
-    box-shadow: 0 6px 16px rgba(166, 90, 86, 0.24);
+    box-shadow: 0 6px 16px rgba(166, 90, 86, 0.26);
 }
 
+/* CENTERED CURRENT CAKE IMAGE */
 .preview {
     display: block;
     width: 190px;
     height: 145px;
     object-fit: cover;
+    object-position: center;
     border-radius: 14px;
-    margin: 8px 0 15px;
-    background: var(--bg-soft);
-    border: 1px solid var(--rose-blush);
-    box-shadow: 0 6px 18px rgba(59, 39, 36, 0.06);
+    margin: 8px auto 15px;
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.94);
+    outline: 1px solid rgba(196, 124, 120, 0.24);
+    outline-offset: -1px;
+    box-shadow: 0 8px 20px rgba(59, 39, 36, 0.08);
     transition: transform .25s var(--ease), border-color .25s var(--ease);
 }
 
 .preview:hover {
     transform: scale(1.02);
-    border-color: var(--line-glow);
+    border-color: rgba(255, 255, 255, 0.98);
 }
 
 .hint {
@@ -850,7 +980,8 @@ input[type="file"]::file-selector-button:hover {
     font-size: 23px;
     margin: 28px 0 8px;
     padding-top: 23px;
-    border-top: 1px solid var(--rose-blush);
+    border-top: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow: inset 0 1px 0 rgba(196, 124, 120, 0.16);
     color: var(--ink-deep);
 }
 
@@ -860,19 +991,24 @@ input[type="file"]::file-selector-button:hover {
     margin-bottom: 17px;
 }
 
+/* GLASS SIZE CARDS */
 .size-card {
-    border: 1px solid var(--line);
-    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    outline: 1px solid rgba(196, 124, 120, 0.22);
+    outline-offset: -1px;
+    border-radius: 18px;
     padding: 18px;
     margin-bottom: 14px;
-    background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
-    box-shadow: 0 4px 14px rgba(59, 39, 36, 0.04);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.48) 58%, rgba(249, 226, 216, 0.52) 100%);
+    backdrop-filter: blur(16px) saturate(145%);
+    -webkit-backdrop-filter: blur(16px) saturate(145%);
+    box-shadow: 0 8px 22px rgba(59, 39, 36, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     transition: border-color .24s var(--ease), box-shadow .24s var(--ease);
 }
 
 .size-card:hover {
-    border-color: var(--line-glow);
-    box-shadow: 0 10px 24px rgba(59, 39, 36, 0.07), 0 0 16px rgba(196, 124, 120, 0.12);
+    border-color: rgba(255, 255, 255, 0.98);
+    box-shadow: 0 12px 28px rgba(59, 39, 36, 0.09), 0 0 18px rgba(196, 124, 120, 0.16), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
 .size-heading {
@@ -892,10 +1028,15 @@ input[type="file"]::file-selector-button:hover {
     font-size: 11px;
     font-weight: 600;
     color: var(--rose-deep);
-    background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
-    border: 1px solid rgba(196, 124, 120, 0.3);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.76), rgba(249, 226, 216, 0.72));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    outline: 1px solid rgba(196, 124, 120, 0.25);
+    outline-offset: -1px;
     padding: 5px 11px;
     border-radius: 999px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .layer-options {
@@ -905,23 +1046,31 @@ input[type="file"]::file-selector-button:hover {
 }
 
 .layer-choice {
-    border: 1px solid var(--line);
-    background: var(--surface);
-    border-radius: 12px;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    outline: 1px solid rgba(196, 124, 120, 0.2);
+    outline-offset: -1px;
+    background: rgba(255, 255, 255, 0.58);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94);
+    border-radius: 14px;
     padding: 12px;
     min-width: 0;
     transition: all .22s var(--ease);
 }
 
 .layer-choice:hover {
-    border-color: var(--rose);
-    box-shadow: 0 4px 12px rgba(196, 124, 120, 0.12);
+    border-color: rgba(255, 255, 255, 0.98);
+    background: rgba(255, 255, 255, 0.76);
+    box-shadow: 0 6px 14px rgba(196, 124, 120, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
 .layer-choice.selected {
-    border-color: var(--rose-deep);
-    background: linear-gradient(135deg, var(--bg-soft), rgba(249, 226, 216, 0.65));
-    box-shadow: 0 0 14px rgba(196, 124, 120, 0.16);
+    border-color: rgba(255, 255, 255, 0.98);
+    outline-color: var(--rose-deep);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(249, 226, 216, 0.72));
+    box-shadow: 0 0 16px rgba(196, 124, 120, 0.2), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
 .layer-choice label {
@@ -948,26 +1097,28 @@ input[type="file"]::file-selector-button:hover {
     display: block;
 }
 
-.layer-choice {
-    position: relative;
-}
-
 .layer-remove {
     display: block;
     margin-top: 10px;
-    border: 1px solid rgba(196, 124, 120, 0.4);
-    background: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    outline: 1px solid rgba(196, 124, 120, 0.36);
+    outline-offset: -1px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     color: var(--rose-dark);
     border-radius: 999px;
     padding: 5px 11px;
     font: 600 11px var(--body);
     cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
     transition: all .2s var(--ease);
 }
 
 .layer-remove:hover {
-    background: #f9e9e7;
-    border-color: var(--rose-deep);
+    background: rgba(249, 233, 231, 0.9);
+    border-color: rgba(255, 255, 255, 0.98);
+    outline-color: var(--rose-deep);
 }
 
 .add-layer-controls {
@@ -976,9 +1127,13 @@ input[type="file"]::file-selector-button:hover {
     gap: 9px;
     margin-top: 14px;
     padding: 12px;
-    border: 1px dashed rgba(196, 124, 120, 0.5);
-    border-radius: 12px;
-    background: var(--bg-soft);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    outline: 1px dashed rgba(196, 124, 120, 0.5);
+    outline-offset: -4px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.52);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
 
 .add-layer-controls input {
@@ -987,13 +1142,15 @@ input[type="file"]::file-selector-button:hover {
 }
 
 .add-layer-button {
-    border: none;
+    border: 1px solid rgba(255, 255, 255, 0.5);
     border-radius: 999px;
     padding: 10px 17px;
-    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+    background: linear-gradient(135deg, rgba(196, 124, 120, 0.92), rgba(166, 90, 86, 0.96));
     color: white;
     font: 700 12px var(--body);
     cursor: pointer;
+    box-shadow: 0 4px 12px rgba(166, 90, 86, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+    transition: all .2s var(--ease);
 }
 
 .add-layer-button:hover {
@@ -1019,7 +1176,7 @@ input[type="file"]::file-selector-button:hover {
     font-size: 13px;
 }
 
-/* ADD CUSTOM SIZE */
+/* ADD CUSTOM SIZE GLASS PANEL */
 .add-size-controls {
     display: flex;
     flex-wrap: wrap;
@@ -1027,10 +1184,14 @@ input[type="file"]::file-selector-button:hover {
     align-items: center;
     margin: 18px 0 24px;
     padding: 16px;
-    border: 1.5px dashed rgba(196, 124, 120, 0.55);
-    border-radius: 14px;
-    background: linear-gradient(135deg, var(--bg-soft), #f9e2d8);
-    box-shadow: 0 0 18px rgba(196, 124, 120, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    outline: 1px dashed rgba(196, 124, 120, 0.55);
+    outline-offset: -4px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(249, 226, 216, 0.58));
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 8px 20px rgba(196, 124, 120, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .add-size-controls input {
@@ -1039,14 +1200,14 @@ input[type="file"]::file-selector-button:hover {
 }
 
 .add-size-button {
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.52);
     border-radius: 999px;
     padding: 11px 20px;
-    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+    background: linear-gradient(135deg, rgba(196, 124, 120, 0.92), rgba(166, 90, 86, 0.96));
     color: #fff;
     font: 700 13px var(--body);
     cursor: pointer;
-    box-shadow: 0 5px 14px rgba(166, 90, 86, 0.18);
+    box-shadow: 0 6px 16px rgba(166, 90, 86, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.48);
     transition: all .22s var(--ease);
 }
 
@@ -1057,19 +1218,25 @@ input[type="file"]::file-selector-button:hover {
 }
 
 .size-remove {
-    border: 1px solid rgba(196, 124, 120, 0.4);
-    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    outline: 1px solid rgba(196, 124, 120, 0.36);
+    outline-offset: -1px;
+    background: rgba(255, 255, 255, 0.74);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     color: var(--rose-dark);
     border-radius: 999px;
     padding: 5px 11px;
     font: 600 11px var(--body);
     cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
     transition: all .2s var(--ease);
 }
 
 .size-remove:hover {
-    background: #f9e9e7;
-    border-color: var(--rose-deep);
+    background: rgba(249, 233, 231, 0.9);
+    border-color: rgba(255, 255, 255, 0.98);
+    outline-color: var(--rose-deep);
 }
 
 .cupcake-row {
@@ -1079,15 +1246,21 @@ input[type="file"]::file-selector-button:hover {
     align-items: center;
     margin-bottom: 12px;
     padding: 13px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--surface);
-    transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    outline: 1px solid rgba(196, 124, 120, 0.2);
+    outline-offset: -1px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    transition: border-color .2s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease);
 }
 
 .cupcake-row:hover {
-    border-color: var(--line-glow);
-    box-shadow: 0 4px 12px rgba(196, 124, 120, 0.1);
+    border-color: rgba(255, 255, 255, 0.98);
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 6px 14px rgba(196, 124, 120, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
 .cupcake-row label {
@@ -1107,36 +1280,43 @@ input[type="file"]::file-selector-button:hover {
 .save-button {
     width: 100%;
     padding: 14px 20px;
-    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+    background: linear-gradient(135deg, rgba(196, 124, 120, 0.92), rgba(166, 90, 86, 0.96));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     color: white;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.54);
     border-radius: 999px;
     font-family: var(--body);
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
     margin-top: 18px;
-    box-shadow: 0 6px 18px rgba(166, 90, 86, 0.2);
+    box-shadow: 0 8px 20px rgba(166, 90, 86, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
     transition: all .24s var(--ease);
 }
 
 .save-button:hover {
     background: linear-gradient(135deg, var(--rose-deep), var(--rose-dark));
+    border-color: rgba(255, 255, 255, 0.78);
     transform: translateY(-2px);
     box-shadow: var(--glow-btn);
 }
 
 .message {
     padding: 13px 16px;
-    background: linear-gradient(135deg, #fcf0ee, #f9e9e7);
+    background: linear-gradient(135deg, rgba(252, 240, 238, 0.86), rgba(249, 233, 231, 0.78));
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
     color: #963f3b;
-    border: 1px solid #efd1cd;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    outline: 1px solid rgba(150, 63, 59, 0.24);
+    outline-offset: -1px;
     border-left: 4px solid #963f3b;
-    border-radius: 12px;
+    border-radius: 14px;
     margin-bottom: 20px;
     font-size: 13px;
     font-weight: 600;
-    box-shadow: 0 4px 14px rgba(59, 39, 36, 0.05);
+    box-shadow: 0 6px 16px rgba(59, 39, 36, 0.06);
 }
 
 @media (max-width: 600px) {
@@ -1165,7 +1345,7 @@ input[type="file"]::file-selector-button:hover {
 
     .form-card {
         padding: 20px;
-        border-radius: 14px;
+        border-radius: 16px;
     }
 
     .layer-options {
@@ -1291,6 +1471,50 @@ input[type="file"]::file-selector-button:hover {
 
             <div class="field">
 
+                <label for="flavor">Flavor</label>
+
+                <select id="flavor" name="flavor" required>
+
+                    <?php foreach ($allowed_flavors as $allowed_flavor): ?>
+
+                        <option
+                            value="<?php echo htmlspecialchars($allowed_flavor); ?>"
+                            <?php echo ($selected_flavor === $allowed_flavor) ? "selected" : ""; ?>>
+
+                            <?php echo htmlspecialchars($allowed_flavor); ?>
+
+                        </option>
+
+                    <?php endforeach; ?>
+
+                </select>
+
+            </div>
+
+            <div
+                class="field"
+                id="custom-flavor-field"
+                style="<?php echo ($selected_flavor === "Other") ? "" : "display:none;"; ?>">
+
+                <label for="custom_flavor">Custom Flavor</label>
+
+                <input
+                    type="text"
+                    id="custom_flavor"
+                    name="custom_flavor"
+                    maxlength="50"
+                    value="<?php echo htmlspecialchars($custom_flavor); ?>"
+                    placeholder="Enter custom flavor"
+                    <?php echo ($selected_flavor === "Other") ? "required" : ""; ?>>
+
+                <small class="hint">
+                    Enter the flavor name. Maximum 50 characters.
+                </small>
+
+            </div>
+
+            <div class="field">
+
                 <label for="description">Description</label>
 
                 <textarea
@@ -1357,6 +1581,25 @@ input[type="file"]::file-selector-button:hover {
 const category = document.getElementById('category');
 const container = document.getElementById('options-container');
 const help = document.getElementById('option-help');
+
+const flavorSelect = document.getElementById('flavor');
+const customFlavorField = document.getElementById('custom-flavor-field');
+const customFlavorInput = document.getElementById('custom_flavor');
+
+function toggleCustomFlavor() {
+
+    const isOther = flavorSelect.value === 'Other';
+
+    customFlavorField.style.display = isOther ? '' : 'none';
+    customFlavorInput.required = isOther;
+
+    if (!isOther) {
+        customFlavorInput.value = '';
+    }
+}
+
+flavorSelect.addEventListener('change', toggleCustomFlavor);
+toggleCustomFlavor();
 
 const existingNames = <?php echo json_encode(
     $display_names,

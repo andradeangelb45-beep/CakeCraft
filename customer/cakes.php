@@ -106,39 +106,47 @@ if (!$result) {
 
     <style>
         :root {
-            --bg: #fffaf7;
-            --bg-soft: #f7eeea;
-            --bg-tint: #f4e5df;
-            --blush-mist: #f9e2d8;
-            --rose-blush: #ecd4cb;
+            --bg: #fff9f6;
+            --bg-soft: #f7ece7;
+            --bg-tint: #f3e2dc;
+            --blush-mist: #fae0d5;
+            --rose-blush: #ecd2c8;
             --rose-petal: #d89792;
             --surface: #ffffff;
-            --surface-warm: #fff6f2;
+            --surface-warm: #fff5f0;
+
+            --glass-bg: rgba(255, 255, 255, 0.44);
+            --glass-bg-mid: rgba(255, 252, 250, 0.58);
+            --glass-bg-strong: rgba(255, 254, 253, 0.72);
+            --glass-blush: rgba(250, 224, 213, 0.52);
+            --glass-border: rgba(255, 255, 255, 0.94);
+            --glass-edge: rgba(196, 124, 120, 0.24);
+
             --ink: #3b2724;
-            --ink-deep: #2a1a17;
-            --ink-soft: #6f5d57;
+            --ink-deep: #291815;
+            --ink-soft: #6d5953;
             --rose: #c47c78;
             --rose-deep: #a65a56;
             --rose-darker: #8c4845;
             --craft-color: #a65a56;
             --line: #efe0da;
             --line-soft: #f5e8e2;
-            --line-glow: rgba(196, 124, 120, 0.45);
-            --glow-card: 0 18px 38px rgba(59, 39, 36, 0.11), 0 0 24px rgba(196, 124, 120, 0.18);
-            --glow-btn: 0 10px 24px rgba(166, 90, 86, 0.25), 0 0 18px rgba(216, 151, 146, 0.32);
-            --glow-focus: 0 0 0 3px rgba(196, 124, 120, 0.22), 0 6px 16px rgba(166, 90, 86, 0.14);
+            --line-glow: rgba(196, 124, 120, 0.56);
+            --glow-card: 0 24px 52px rgba(59, 39, 36, 0.13), 0 0 34px rgba(196, 124, 120, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+            --glow-btn: 0 12px 26px rgba(166, 90, 86, 0.3), 0 0 20px rgba(216, 151, 146, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.52);
+            --glow-focus: 0 0 0 3.5px rgba(196, 124, 120, 0.24), 0 6px 16px rgba(166, 90, 86, 0.15);
             --font-body: 'DM Sans', system-ui, sans-serif;
             --font-display: 'Playfair Display', Georgia, serif;
             --gutter: max(6%, calc((100vw - 1180px) / 2));
-            --shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
-            --shadow-lift: 0 14px 34px rgba(73, 48, 45, 0.14);
+            --shadow: 0 14px 36px rgba(59, 39, 36, 0.08), 0 0 22px rgba(196, 124, 120, 0.14), inset 0 1.5px 0 rgba(255, 255, 255, 0.94);
+            --shadow-lift: 0 22px 48px rgba(73, 48, 45, 0.15);
             --ease: cubic-bezier(.22, .7, .2, 1);
         }
 
         @keyframes ccPanelRise {
             from {
                 opacity: 0;
-                transform: translateY(12px);
+                transform: translateY(14px);
             }
             to {
                 opacity: 1;
@@ -157,26 +165,63 @@ if (!$result) {
         }
 
         body {
+            position: relative;
             font-family: var(--font-body);
             line-height: 1.6;
             background:
-                radial-gradient(circle at 12% 10%, rgba(249, 226, 216, 0.55), transparent 38%),
-                radial-gradient(circle at 88% 18%, rgba(216, 151, 146, 0.14), transparent 42%),
+                radial-gradient(circle at 8% 10%, rgba(250, 224, 213, 0.92), transparent 42%),
+                radial-gradient(circle at 92% 16%, rgba(216, 151, 146, 0.32), transparent 46%),
+                radial-gradient(circle at 78% 64%, rgba(250, 224, 213, 0.78), transparent 44%),
+                radial-gradient(circle at 16% 84%, rgba(236, 210, 200, 0.78), transparent 46%),
                 var(--bg);
             color: var(--ink);
             -webkit-font-smoothing: antialiased;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::before {
+            top: 12vh;
+            left: -12vw;
+            width: 44vw;
+            height: 44vw;
+            background: radial-gradient(circle, rgba(216, 151, 146, 0.28) 0%, rgba(250, 224, 213, 0.5) 55%, transparent 76%);
+        }
+
+        body::after {
+            bottom: -14vh;
+            right: -10vw;
+            width: 48vw;
+            height: 48vw;
+            background: radial-gradient(circle, rgba(250, 224, 213, 0.9) 0%, rgba(216, 151, 146, 0.25) 60%, transparent 78%);
+        }
+
+        header,
+        section.page-heading,
+        section.catalog,
+        footer {
+            position: relative;
+            z-index: 1;
         }
 
         :focus-visible {
             outline: none;
             box-shadow: var(--glow-focus);
-            border-radius: 6px;
+            border-radius: 8px;
         }
 
-        /* Navigation */
+        /* Frosted Glass Navigation */
         header {
             position: sticky;
             top: 0;
@@ -185,11 +230,11 @@ if (!$result) {
             justify-content: space-between;
             align-items: center;
             padding: 14px var(--gutter);
-            background: rgba(255, 250, 247, 0.86);
-            -webkit-backdrop-filter: blur(14px) saturate(135%);
-            backdrop-filter: blur(14px) saturate(135%);
-            border-bottom: 1px solid rgba(236, 212, 203, 0.85);
-            box-shadow: 0 6px 24px rgba(59, 39, 36, 0.05);
+            background: linear-gradient(180deg, rgba(255, 253, 251, 0.72) 0%, rgba(255, 245, 240, 0.58) 100%);
+            -webkit-backdrop-filter: blur(24px) saturate(165%);
+            backdrop-filter: blur(24px) saturate(165%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.88);
+            box-shadow: 0 12px 32px rgba(59, 39, 36, 0.08), inset 0 -1px 0 rgba(196, 124, 120, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
         }
 
         .brand-mark {
@@ -208,23 +253,25 @@ if (!$result) {
         }
 
         .brand-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 11px;
-            background: linear-gradient(145deg, #ffffff, var(--blush-mist));
-            border: 1px solid rgba(196, 124, 120, 0.3);
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), var(--glass-blush));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
             color: var(--craft-color);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+            box-shadow: 0 6px 14px rgba(166, 90, 86, 0.15), inset 0 1.5px 0 rgba(255, 255, 255, 1);
             transition: all .24s var(--ease);
         }
 
         .brand-mark:hover .brand-icon {
-            border-color: var(--rose);
-            box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
+            border-color: rgba(255, 255, 255, 1);
+            box-shadow: 0 0 18px rgba(196, 124, 120, 0.3), inset 0 1.5px 0 rgba(255, 255, 255, 1);
             transform: scale(1.04);
         }
 
@@ -248,7 +295,7 @@ if (!$result) {
         nav {
             display: flex;
             align-items: center;
-            gap: 30px;
+            gap: 28px;
         }
 
         nav a {
@@ -257,7 +304,7 @@ if (!$result) {
             text-decoration: none;
             font-size: 15px;
             font-weight: 500;
-            padding: 6px 0;
+            padding: 6px 2px;
             transition: color .2s var(--ease);
         }
 
@@ -268,7 +315,8 @@ if (!$result) {
             bottom: 0;
             width: 100%;
             height: 2px;
-            background: var(--rose);
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--rose), var(--rose-deep));
             transform: scaleX(0);
             transform-origin: left;
             transition: transform .25s var(--ease);
@@ -277,6 +325,7 @@ if (!$result) {
         nav a:hover,
         nav a.active {
             color: var(--rose-deep);
+            font-weight: 600;
         }
 
         nav a:hover::after,
@@ -286,12 +335,16 @@ if (!$result) {
 
         nav a.logout {
             padding: 9px 20px;
-            border: 1.5px solid rgba(196, 124, 120, 0.55);
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            outline: 1px solid rgba(196, 124, 120, 0.34);
+            outline-offset: -1px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.82);
+            background: rgba(255, 255, 255, 0.56);
+            backdrop-filter: blur(12px) saturate(145%);
+            -webkit-backdrop-filter: blur(12px) saturate(145%);
             font-size: 14px;
             font-weight: 600;
-            box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04);
+            box-shadow: 0 4px 14px rgba(59, 39, 36, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.96);
             transition: all .22s var(--ease);
         }
 
@@ -300,14 +353,15 @@ if (!$result) {
         }
 
         nav a.logout:hover {
-            background: var(--blush-mist);
+            background: rgba(250, 224, 213, 0.82);
             color: var(--rose-darker);
-            border-color: var(--rose);
-            box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
+            border-color: rgba(255, 255, 255, 1);
+            outline-color: var(--rose);
+            box-shadow: 0 6px 18px rgba(196, 124, 120, 0.25), inset 0 1px 0 rgba(255, 255, 255, 1);
             transform: translateY(-1px);
         }
 
-        /* Notification Bell */
+        /* Glass Notification Bell */
         .notification-link {
             display: inline-flex;
             align-items: center;
@@ -318,9 +372,14 @@ if (!$result) {
             border-radius: 50%;
             text-decoration: none;
             color: var(--ink);
-            background: rgba(255, 255, 255, 0.72);
-            border: 1px solid var(--rose-blush);
-            font-size: 20px;
+            background: rgba(255, 255, 255, 0.58);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            outline: 1px solid var(--glass-edge);
+            outline-offset: -1px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+            font-size: 19px;
             transition: all .22s var(--ease);
         }
 
@@ -329,10 +388,11 @@ if (!$result) {
         }
 
         .notification-link:hover {
-            background: var(--blush-mist);
+            background: rgba(250, 224, 213, 0.82);
             color: var(--rose-deep);
-            border-color: var(--rose);
-            box-shadow: 0 0 14px rgba(196, 124, 120, 0.2);
+            border-color: rgba(255, 255, 255, 1);
+            outline-color: var(--rose);
+            box-shadow: 0 6px 16px rgba(196, 124, 120, 0.24), inset 0 1px 0 rgba(255, 255, 255, 1);
             transform: translateY(-1px);
         }
 
@@ -346,24 +406,29 @@ if (!$result) {
             display: flex;
             justify-content: center;
             align-items: center;
-            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+            background: linear-gradient(135deg, rgba(196, 124, 120, 0.95), rgba(166, 90, 86, 0.98));
             color: #fff;
             border-radius: 999px;
             font-size: 10px;
             font-weight: 700;
             line-height: 1;
-            border: 2px solid var(--bg);
-            box-shadow: 0 3px 8px rgba(166, 90, 86, 0.25);
+            border: 2px solid rgba(255, 255, 255, 0.94);
+            box-shadow: 0 3px 8px rgba(166, 90, 86, 0.28);
         }
 
-        /* Page heading */
+        /* Glass Page Heading Banner */
         .page-heading {
+            position: relative;
+            overflow: hidden;
             padding: 64px var(--gutter) 56px;
             background:
-                radial-gradient(circle at 85% 25%, rgba(249, 226, 216, 0.85), transparent 52%),
-                linear-gradient(180deg, var(--bg-soft) 0%, rgba(244, 229, 223, 0.55) 100%);
-            border-bottom: 1px solid var(--rose-blush);
-            box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.7);
+                radial-gradient(circle at 86% 24%, rgba(250, 224, 213, 0.92), transparent 52%),
+                radial-gradient(circle at 15% 82%, rgba(216, 151, 146, 0.22), transparent 48%),
+                linear-gradient(180deg, rgba(255, 252, 250, 0.68) 0%, rgba(250, 224, 213, 0.56) 100%);
+            backdrop-filter: blur(18px) saturate(150%);
+            -webkit-backdrop-filter: blur(18px) saturate(150%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.88);
+            box-shadow: 0 10px 28px rgba(59, 39, 36, 0.05), inset 0 -1px 0 rgba(196, 124, 120, 0.16);
         }
 
         .page-heading h1 {
@@ -404,40 +469,47 @@ if (!$result) {
             margin-bottom: 24px;
         }
 
+        /* Glass Category Filter Pills */
         .category-filters {
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
-            margin-bottom: 30px;
+            margin-bottom: 32px;
         }
 
         .category-filter {
             display: inline-block;
             padding: 9px 18px;
-            border: 1.5px solid var(--line);
+            border: 1px solid var(--glass-border);
+            outline: 1px solid var(--glass-edge);
+            outline-offset: -1px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.88);
+            background: rgba(255, 255, 255, 0.58);
+            backdrop-filter: blur(12px) saturate(145%);
+            -webkit-backdrop-filter: blur(12px) saturate(145%);
             color: var(--ink-soft);
             text-decoration: none;
             font-size: 14px;
             font-weight: 600;
-            box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
+            box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.96);
             transition: all .22s var(--ease);
         }
 
         .category-filter:hover {
-            background: var(--blush-mist);
-            border-color: var(--rose);
+            background: rgba(250, 224, 213, 0.78);
+            border-color: rgba(255, 255, 255, 1);
+            outline-color: var(--rose);
             color: var(--rose-darker);
-            box-shadow: 0 0 14px rgba(196, 124, 120, 0.18);
+            box-shadow: 0 6px 16px rgba(196, 124, 120, 0.2), inset 0 1px 0 rgba(255, 255, 255, 1);
             transform: translateY(-1px);
         }
 
         .category-filter.active {
-            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
-            border-color: var(--rose-deep);
+            background: linear-gradient(135deg, rgba(196, 124, 120, 0.94), rgba(166, 90, 86, 0.98));
+            border-color: rgba(255, 255, 255, 0.65);
+            outline-color: rgba(166, 90, 86, 0.45);
             color: #fff;
-            box-shadow: 0 6px 16px rgba(166, 90, 86, 0.22);
+            box-shadow: 0 8px 18px rgba(166, 90, 86, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.45);
         }
 
         .cake-grid {
@@ -446,33 +518,45 @@ if (!$result) {
             gap: 32px;
         }
 
+        /* Layered Glass Cake Cards */
         .cake-card {
             display: flex;
             flex-direction: column;
-            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
-            border: 1px solid var(--line);
-            border-radius: 16px;
+            background:
+                radial-gradient(circle at 90% 62%, rgba(250, 224, 213, 0.74), transparent 52%),
+                linear-gradient(160deg, var(--glass-bg-strong) 0%, var(--glass-bg) 56%, var(--glass-blush) 100%);
+            backdrop-filter: blur(22px) saturate(155%);
+            -webkit-backdrop-filter: blur(22px) saturate(155%);
+            border: 1px solid var(--glass-border);
+            outline: 1px solid var(--glass-edge);
+            outline-offset: -1px;
+            border-radius: 20px;
             overflow: hidden;
             box-shadow: var(--shadow);
             animation: ccPanelRise .55s var(--ease) both;
-            transition: transform .28s var(--ease), box-shadow .28s var(--ease), border-color .28s var(--ease);
+            transition: transform .28s var(--ease), box-shadow .28s var(--ease), border-color .28s var(--ease), background .28s var(--ease);
         }
 
         .cake-card:hover {
             transform: translateY(-5px);
+            background:
+                radial-gradient(circle at 90% 62%, rgba(250, 224, 213, 0.88), transparent 55%),
+                linear-gradient(160deg, rgba(255, 255, 255, 0.86) 0%, var(--glass-bg-mid) 56%, rgba(250, 224, 213, 0.68) 100%);
             box-shadow: var(--glow-card);
-            border-color: var(--line-glow);
+            border-color: rgba(255, 255, 255, 1);
         }
 
         .cake-image {
+            position: relative;
             width: 100%;
             height: 250px;
-            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(250, 224, 213, 0.78));
             display: flex;
             justify-content: center;
             align-items: center;
             overflow: hidden;
-            border-bottom: 1px solid var(--line-soft);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.88);
+            box-shadow: inset 0 -1px 0 rgba(196, 124, 120, 0.16);
         }
 
         .cake-image img {
@@ -516,12 +600,30 @@ if (!$result) {
             margin-bottom: 12px;
             padding: 5px 12px;
             border-radius: 999px;
-            background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
-            border: 1px solid rgba(196, 124, 120, 0.28);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(250, 224, 213, 0.76));
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            outline: 1px solid rgba(196, 124, 120, 0.24);
+            outline-offset: -1px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98);
             color: var(--rose-deep);
             font-size: 12px;
             font-weight: 700;
             letter-spacing: .02em;
+        }
+
+        /* Cake flavor */
+        .cake-flavor {
+            color: var(--ink-soft);
+            font-size: 14px;
+            line-height: 1.5;
+            margin: -2px 0 12px;
+        }
+
+        .cake-flavor strong {
+            color: var(--ink);
+            font-weight: 700;
         }
 
         .cake-description {
@@ -556,29 +658,36 @@ if (!$result) {
         .cake-button {
             display: block;
             text-align: center;
-            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: linear-gradient(135deg, rgba(196, 124, 120, 0.92), rgba(166, 90, 86, 0.96));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.54);
             color: #fff;
             padding: 13px;
             border-radius: 999px;
             text-decoration: none;
             font-size: 14px;
             font-weight: 600;
-            box-shadow: 0 6px 16px rgba(166, 90, 86, 0.18);
+            box-shadow: 0 8px 20px rgba(166, 90, 86, 0.22), inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
             transition: all .24s var(--ease);
         }
 
         .cake-button:hover {
             background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+            border-color: rgba(255, 255, 255, 0.78);
             box-shadow: var(--glow-btn);
             transform: translateY(-1.5px);
         }
 
-        /* Empty state */
+        /* Glass Empty state */
         .empty-state {
-            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
-            border: 1px dashed rgba(196, 124, 120, 0.55);
-            border-radius: 16px;
+            background:
+                radial-gradient(circle at 85% 20%, rgba(250, 224, 213, 0.74), transparent 52%),
+                linear-gradient(160deg, var(--glass-bg-strong) 0%, var(--glass-bg) 58%, var(--glass-blush) 100%);
+            backdrop-filter: blur(20px) saturate(150%);
+            -webkit-backdrop-filter: blur(20px) saturate(150%);
+            border: 1.5px dashed rgba(196, 124, 120, 0.55);
+            border-radius: 20px;
             padding: 64px 24px;
             text-align: center;
             margin-top: 25px;
@@ -599,15 +708,18 @@ if (!$result) {
             margin: 0 auto;
         }
 
-        /* Footer */
+        /* Frosted Glass Footer */
         footer {
             padding: 28px 20px 36px;
             margin-top: 40px;
-            border-top: 1px solid var(--rose-blush);
+            border-top: 1px solid rgba(255, 255, 255, 0.88);
             text-align: center;
             color: var(--ink-soft);
             font-size: 14px;
-            background: linear-gradient(180deg, var(--bg-soft) 0%, var(--bg-tint) 100%);
+            box-shadow: 0 -8px 24px rgba(59, 39, 36, 0.05), inset 0 1px 0 rgba(196, 124, 120, 0.16);
+            background: linear-gradient(180deg, rgba(255, 253, 251, 0.62) 0%, rgba(250, 224, 213, 0.56) 100%);
+            backdrop-filter: blur(18px) saturate(150%);
+            -webkit-backdrop-filter: blur(18px) saturate(150%);
         }
 
         @media (max-width: 1000px) {
@@ -769,6 +881,13 @@ if (!$result) {
                     if ($category === "") {
                         $category = "Uncategorized";
                     }
+
+                    // Get cake flavor
+                    $flavor = trim($cake["flavor"] ?? "");
+
+                    if ($flavor === "") {
+                        $flavor = "Not specified";
+                    }
                 ?>
 
                 <div class="cake-card">
@@ -806,6 +925,11 @@ if (!$result) {
                         <span class="cake-category">
                             <?php echo htmlspecialchars($category); ?>
                         </span>
+
+                        <p class="cake-flavor">
+                            <strong>Flavor:</strong>
+                            <?php echo htmlspecialchars($flavor); ?>
+                        </p>
 
                         <p class="cake-description">
                             <?php echo htmlspecialchars(

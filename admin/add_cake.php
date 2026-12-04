@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 require_once "../database.php";
@@ -18,6 +17,16 @@ $allowed_categories = [
     "Cupcakes",
     "Bento Cake",
     "All-Occasion Cakes"
+];
+
+$allowed_flavors = [
+    "Vanilla",
+    "Chocolate",
+    "Red Velvet",
+    "Strawberry",
+    "Ube",
+    "Mocha",
+    "Other"
 ];
 
 $bento_option_names = [
@@ -67,6 +76,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $description = trim($_POST["description"] ?? "");
     $category = trim($_POST["category"] ?? "");
 
+    $selected_flavor = trim($_POST["flavor"] ?? "");
+    $custom_flavor = trim($_POST["custom_flavor"] ?? "");
+
+    $flavor = ($selected_flavor === "Other")
+        ? $custom_flavor
+        : $selected_flavor;
+
     $option_names = $_POST["option_name"] ?? [];
     $option_prices = $_POST["option_price"] ?? [];
 
@@ -77,6 +93,24 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     ) {
 
         $message = "Please complete the cake name, category, and description.";
+
+    } elseif (!in_array($selected_flavor, $allowed_flavors, true)) {
+
+        $message = "Please select a valid cake flavor.";
+
+    } elseif (
+        $selected_flavor === "Other" &&
+        $custom_flavor === ""
+    ) {
+
+        $message = "Please enter the custom cake flavor.";
+
+    } elseif (
+        $flavor === "" ||
+        strlen($flavor) > 50
+    ) {
+
+        $message = "Cake flavor must be between 1 and 50 characters.";
 
     } elseif (
         !is_array($option_names) ||
@@ -212,14 +246,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                             $stmt = $conn->prepare("
                                 INSERT INTO cake_options
-                                (cake_name, category, description, base_price, image)
-                                VALUES (?, ?, ?, ?, ?)
+                                (cake_name, category, flavor, description, base_price, image)
+                                VALUES (?, ?, ?, ?, ?, ?)
                             ");
 
                             $stmt->bind_param(
-                                "sssds",
+                                "ssssds",
                                 $cake_name,
                                 $category,
+                                $flavor,
                                 $description,
                                 $base_price,
                                 $image_name
@@ -302,6 +337,14 @@ $old_category = $is_post_error
     ? trim($_POST["category"] ?? "")
     : "";
 
+$old_flavor = $is_post_error
+    ? trim($_POST["flavor"] ?? "")
+    : "";
+
+$old_custom_flavor = $is_post_error
+    ? trim($_POST["custom_flavor"] ?? "")
+    : "";
+
 $old_option_names = (
     $is_post_error &&
     is_array($_POST["option_name"] ?? null)
@@ -340,6 +383,12 @@ $old_option_prices = (
     --rose-petal: #d89792;
     --surface: #ffffff;
     --surface-warm: #fff6f2;
+    --glass-bg: rgba(255, 255, 255, 0.48);
+    --glass-bg-mid: rgba(255, 252, 250, 0.62);
+    --glass-bg-strong: rgba(255, 254, 253, 0.74);
+    --glass-blush: rgba(249, 226, 216, 0.56);
+    --glass-border: rgba(255, 255, 255, 0.9);
+    --glass-edge: rgba(196, 124, 120, 0.24);
     --ink: #3b2724;
     --ink-deep: #2a1a17;
     --ink-soft: #6f5d57;
@@ -347,11 +396,13 @@ $old_option_prices = (
     --rose-deep: #a65a56;
     --rose-dark: #8c4845;
     --line: #efe0da;
-    --line-glow: rgba(196, 124, 120, 0.45);
+    --line-glow: rgba(196, 124, 120, 0.54);
+    --glow-card: 0 22px 48px rgba(59, 39, 36, 0.12), 0 0 30px rgba(196, 124, 120, 0.22), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+    --glow-btn: 0 12px 26px rgba(166, 90, 86, 0.3), 0 0 20px rgba(216, 151, 146, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.52);
     --display: 'Playfair Display', Georgia, serif;
     --body: 'DM Sans', system-ui, sans-serif;
-    --shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
-    --glow-focus: 0 0 0 3px rgba(196, 124, 120, 0.2);
+    --shadow: 0 12px 32px rgba(59, 39, 36, 0.07), 0 0 20px rgba(196, 124, 120, 0.12), inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
+    --glow-focus: 0 0 0 3.5px rgba(196, 124, 120, 0.24), 0 6px 16px rgba(166, 90, 86, 0.15);
     --ease: cubic-bezier(.22, .7, .2, 1);
 }
 
@@ -362,30 +413,66 @@ $old_option_prices = (
 }
 
 body {
+    position: relative;
     font-family: var(--body);
     line-height: 1.6;
     background:
-        radial-gradient(circle at 12% 10%, rgba(249,226,216,.55), transparent 38%),
-        radial-gradient(circle at 88% 18%, rgba(216,151,146,.14), transparent 42%),
+        radial-gradient(circle at 10% 12%, rgba(249, 226, 216, 0.88), transparent 40%),
+        radial-gradient(circle at 90% 18%, rgba(216, 151, 146, 0.28), transparent 44%),
+        radial-gradient(circle at 82% 68%, rgba(249, 226, 216, 0.72), transparent 42%),
+        radial-gradient(circle at 14% 84%, rgba(236, 212, 203, 0.72), transparent 44%),
         var(--bg);
     color: var(--ink);
     min-height: 100vh;
+    overflow-x: hidden;
 }
 
-/* HEADER */
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+body::before {
+    top: 14vh;
+    left: -12vw;
+    width: 42vw;
+    height: 42vw;
+    background: radial-gradient(circle, rgba(216, 151, 146, 0.24) 0%, rgba(249, 226, 216, 0.45) 55%, transparent 75%);
+}
+
+body::after {
+    bottom: -14vh;
+    right: -10vw;
+    width: 46vw;
+    height: 46vw;
+    background: radial-gradient(circle, rgba(249, 226, 216, 0.85) 0%, rgba(216, 151, 146, 0.22) 60%, transparent 78%);
+}
+
+header,
+.container {
+    position: relative;
+    z-index: 1;
+}
+
+/* FROSTED GLASS HEADER */
 
 header {
     position: sticky;
     top: 0;
-    z-index: 5;
+    z-index: 20;
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 14px 6%;
-    background: rgba(255,250,247,.88);
-    backdrop-filter: blur(14px);
-    border-bottom: 1px solid rgba(236,212,203,.85);
-    box-shadow: 0 6px 24px rgba(59,39,36,.05);
+    background: linear-gradient(180deg, rgba(255, 252, 250, 0.74) 0%, rgba(255, 246, 242, 0.62) 100%);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 10px 30px rgba(59, 39, 36, 0.07), inset 0 -1px 0 rgba(196, 124, 120, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .brand {
@@ -401,16 +488,18 @@ header {
 }
 
 .brand-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 11px;
-    background: linear-gradient(145deg,#fff,var(--blush-mist));
-    border: 1px solid rgba(196,124,120,.3);
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), var(--glass-blush));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
     color: var(--rose-deep);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 12px rgba(166,90,86,.1);
+    box-shadow: 0 6px 14px rgba(166, 90, 86, 0.14), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
 }
 
 .brand-icon svg {
@@ -429,31 +518,41 @@ header {
 }
 
 .badge {
-    padding: 4px 11px;
+    padding: 4px 12px;
     border-radius: 999px;
-    background: linear-gradient(135deg,var(--bg-soft),var(--blush-mist));
-    border: 1px solid rgba(196,124,120,.35);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), var(--glass-blush));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
     color: var(--rose-deep);
     font-size: 11px;
     font-weight: 700;
+    box-shadow: 0 3px 10px rgba(166, 90, 86, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 header a {
     color: var(--ink);
     text-decoration: none;
     padding: 9px 20px;
-    border: 1.5px solid rgba(196,124,120,.55);
-    background: rgba(255,255,255,.8);
+    border: 1.5px solid rgba(255, 255, 255, 0.88);
+    outline: 1px solid rgba(196, 124, 120, 0.34);
+    outline-offset: -1px;
+    background: rgba(255, 255, 255, 0.56);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
     border-radius: 999px;
     font-size: 13px;
     font-weight: 700;
-    transition: .22s;
+    box-shadow: 0 4px 14px rgba(59, 39, 36, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    transition: .22s var(--ease);
 }
 
 header a:hover {
-    background: var(--blush-mist);
-    border-color: var(--rose);
+    background: rgba(249, 226, 216, 0.78);
+    border-color: rgba(255, 255, 255, 0.98);
+    outline-color: var(--rose);
     color: var(--rose-dark);
+    transform: translateY(-1px);
 }
 
 /* PAGE */
@@ -467,18 +566,28 @@ header a:hover {
 .back {
     display: inline-flex;
     margin-bottom: 24px;
-    padding: 6px 14px;
+    padding: 7px 15px;
     border-radius: 999px;
-    background: rgba(255,255,255,.78);
-    border: 1px solid var(--rose-blush);
+    background: rgba(255, 255, 255, 0.58);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    border: 1px solid var(--glass-border);
+    outline: 1px solid var(--glass-edge);
+    outline-offset: -1px;
     color: var(--rose-deep);
     text-decoration: none;
     font-size: 14px;
     font-weight: 700;
+    box-shadow: 0 4px 12px rgba(59, 39, 36, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    transition: .22s var(--ease);
 }
 
 .back:hover {
-    background: var(--blush-mist);
+    background: rgba(249, 226, 216, 0.78);
+    border-color: rgba(255, 255, 255, 0.98);
+    outline-color: var(--rose);
+    color: var(--rose-dark);
+    transform: translateX(-2px);
 }
 
 h1 {
@@ -495,14 +604,20 @@ h1 {
     margin-bottom: 26px;
 }
 
-/* FORM */
+/* GLASS FORM CONTAINER */
 
 form {
-    background: linear-gradient(180deg,rgba(255,255,255,.96),var(--surface-warm));
+    background:
+        radial-gradient(circle at 92% 8%, rgba(249, 226, 216, 0.65), transparent 46%),
+        linear-gradient(160deg, var(--glass-bg-strong) 0%, var(--glass-bg-mid) 58%, var(--glass-blush) 100%);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
     padding: 34px;
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    box-shadow: var(--shadow),0 0 26px rgba(196,124,120,.09);
+    border: 1px solid var(--glass-border);
+    outline: 1px solid var(--glass-edge);
+    outline-offset: -1px;
+    border-radius: 22px;
+    box-shadow: var(--glow-card);
 }
 
 .form-group {
@@ -528,16 +643,32 @@ select {
     font-family: var(--body);
     font-size: 14px;
     color: var(--ink);
-    background: rgba(255,255,255,.9);
-    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.62);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    outline: 1px solid rgba(196, 124, 120, 0.22);
+    outline-offset: -1px;
     border-radius: 12px;
-    outline: none;
-    transition: .22s;
+    box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    transition: .22s var(--ease);
+}
+
+input[type="text"]:hover,
+input[type="number"]:hover,
+input[type="file"]:hover,
+textarea:hover,
+select:hover {
+    background: rgba(255, 255, 255, 0.78);
+    border-color: rgba(255, 255, 255, 0.96);
+    outline-color: rgba(196, 124, 120, 0.45);
 }
 
 input:focus,
 textarea:focus,
 select:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.9);
     border-color: var(--rose);
     box-shadow: var(--glow-focus);
 }
@@ -553,15 +684,21 @@ input[type="file"] {
 }
 
 input[type="file"]::file-selector-button {
-    border: none;
-    background: linear-gradient(135deg,var(--rose),var(--rose-deep));
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    background: linear-gradient(135deg, rgba(196, 124, 120, 0.92), rgba(166, 90, 86, 0.96));
     color: white;
     padding: 8px 14px;
     margin-right: 12px;
     border-radius: 8px;
     font-family: var(--body);
     font-weight: 700;
+    box-shadow: 0 4px 12px rgba(166, 90, 86, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     cursor: pointer;
+    transition: .2s var(--ease);
+}
+
+input[type="file"]::file-selector-button:hover {
+    background: linear-gradient(135deg, var(--rose-deep), var(--rose-dark));
 }
 
 .hint {
@@ -577,7 +714,8 @@ input[type="file"]::file-selector-button {
     color: var(--ink-deep);
     margin: 28px 0 8px;
     padding-top: 23px;
-    border-top: 1px solid var(--rose-blush);
+    border-top: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow: inset 0 1px 0 rgba(196, 124, 120, 0.16);
 }
 
 .options-note {
@@ -587,18 +725,23 @@ input[type="file"]::file-selector-button {
 }
 
 .size-card {
-    border: 1px solid var(--line);
-    border-radius: 16px;
+    border: 1px solid var(--glass-border);
+    outline: 1px solid var(--glass-edge);
+    outline-offset: -1px;
+    border-radius: 18px;
     padding: 18px;
     margin-bottom: 14px;
-    background: linear-gradient(180deg,#fff,var(--bg));
-    box-shadow: 0 4px 14px rgba(59,39,36,.04);
-    transition: .24s;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, var(--glass-bg) 62%, var(--glass-blush) 100%);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: var(--shadow);
+    transition: .24s var(--ease);
 }
 
 .size-card:hover {
-    border-color: var(--line-glow);
-    box-shadow: var(--shadow),0 0 18px rgba(196,124,120,.12);
+    border-color: rgba(255, 255, 255, 0.98);
+    outline-color: var(--line-glow);
+    box-shadow: var(--glow-card);
     transform: translateY(-2px);
 }
 
@@ -619,10 +762,15 @@ input[type="file"]::file-selector-button {
     font-size: 11.5px;
     font-weight: 600;
     color: var(--rose-deep);
-    background: linear-gradient(135deg,var(--bg-soft),var(--blush-mist));
-    border: 1px solid rgba(196,124,120,.28);
-    padding: 5px 11px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(249, 226, 216, 0.72));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.94);
+    outline: 1px solid rgba(196, 124, 120, 0.28);
+    outline-offset: -1px;
+    padding: 5px 12px;
     border-radius: 20px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 
 .layer-options {
@@ -648,53 +796,71 @@ input[type="file"]::file-selector-button {
 
 .add-layer-button {
     padding: 9px 16px;
-    border: 1px dashed rgba(196,124,120,.65);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    outline: 1px dashed rgba(196, 124, 120, 0.65);
+    outline-offset: -3px;
     border-radius: 999px;
-    background: rgba(249,226,216,.45);
+    background: rgba(249, 226, 216, 0.56);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     color: var(--rose-deep);
     font: 700 12px var(--body);
     cursor: pointer;
-    transition: .22s;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    transition: .22s var(--ease);
 }
 
 .add-layer-button:hover {
-    background: var(--blush-mist);
-    border-color: var(--rose-deep);
-    box-shadow: 0 0 14px rgba(196,124,120,.16);
+    background: rgba(249, 226, 216, 0.82);
+    outline-color: var(--rose-deep);
+    box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
 }
 
 .layer-remove {
     margin-left: auto;
-    border: 1px solid rgba(196,124,120,.4);
-    background: rgba(255,255,255,.9);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    outline: 1px solid rgba(196, 124, 120, 0.38);
+    outline-offset: -1px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     color: var(--rose-dark);
     border-radius: 999px;
     padding: 5px 10px;
     font: 600 10px var(--body);
     cursor: pointer;
+    transition: .2s var(--ease);
 }
 
 .layer-remove:hover {
-    background: #f9e9e7;
+    background: rgba(249, 233, 231, 0.9);
 }
 
 .layer-choice {
-    border: 1px solid var(--line);
-    background: var(--surface);
-    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    outline: 1px solid rgba(196, 124, 120, 0.2);
+    outline-offset: -1px;
+    background: rgba(255, 255, 255, 0.58);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 14px;
     padding: 12px;
     min-width: 0;
-    transition: .22s;
+    box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    transition: .22s var(--ease);
 }
 
 .layer-choice:hover {
-    border-color: rgba(196,124,120,.45);
+    background: rgba(255, 255, 255, 0.74);
+    border-color: rgba(255, 255, 255, 0.98);
+    outline-color: rgba(196, 124, 120, 0.45);
 }
 
 .layer-choice.selected {
-    border-color: var(--rose);
-    background: linear-gradient(145deg,var(--bg-soft),var(--blush-mist));
-    box-shadow: 0 0 15px rgba(196,124,120,.16);
+    border-color: rgba(255, 255, 255, 0.98);
+    outline-color: var(--rose);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(249, 226, 216, 0.72));
+    box-shadow: 0 6px 18px rgba(196, 124, 120, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.98);
 }
 
 .layer-choice label {
@@ -733,6 +899,7 @@ input[type="file"]::file-selector-button {
     color: var(--rose-deep);
     font-weight: 700;
     font-size: 13px;
+    z-index: 2;
 }
 
 .price-wrap input {
@@ -740,7 +907,7 @@ input[type="file"]::file-selector-button {
     font-size: 13px;
 }
 
-/* ADD CUSTOM SIZE */
+/* ADD CUSTOM SIZE GLASS PANEL */
 
 .add-size-controls {
     display: flex;
@@ -749,10 +916,14 @@ input[type="file"]::file-selector-button {
     align-items: center;
     margin: 18px 0 24px;
     padding: 16px;
-    border: 1.5px dashed rgba(196,124,120,.55);
-    border-radius: 14px;
-    background: linear-gradient(135deg,var(--bg-soft),var(--blush-mist));
-    box-shadow: 0 0 18px rgba(196,124,120,.1);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    outline: 1.5px dashed rgba(196, 124, 120, 0.55);
+    outline-offset: -4px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.65), rgba(249, 226, 216, 0.62));
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 8px 22px rgba(196, 124, 120, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .add-size-controls input {
@@ -761,37 +932,46 @@ input[type="file"]::file-selector-button {
 }
 
 .add-size-button {
-    border: 1px solid rgba(255,255,255,.25);
+    border: 1px solid rgba(255, 255, 255, 0.52);
     border-radius: 999px;
     padding: 11px 20px;
-    background: linear-gradient(135deg,var(--rose),var(--rose-deep));
+    background: linear-gradient(135deg, rgba(196, 124, 120, 0.92), rgba(166, 90, 86, 0.96));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     color: #fff;
     font: 700 13px var(--body);
     cursor: pointer;
-    transition: .22s;
+    box-shadow: 0 6px 16px rgba(166, 90, 86, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+    transition: .22s var(--ease);
 }
 
 .add-size-button:hover {
-    background: linear-gradient(135deg,var(--rose-deep),var(--rose-dark));
-    box-shadow: 0 0 18px rgba(196,124,120,.3);
+    background: linear-gradient(135deg, var(--rose-deep), var(--rose-dark));
+    border-color: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 8px 22px rgba(196, 124, 120, 0.34);
     transform: translateY(-1px);
 }
 
 .size-remove {
-    border: 1px solid rgba(196,124,120,.4);
-    background: rgba(255,255,255,.9);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    outline: 1px solid rgba(196, 124, 120, 0.38);
+    outline-offset: -1px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     color: var(--rose-dark);
     border-radius: 999px;
     padding: 5px 11px;
     font: 600 11px var(--body);
     cursor: pointer;
+    transition: .2s var(--ease);
 }
 
 .size-remove:hover {
-    background: #f9e9e7;
+    background: rgba(249, 233, 231, 0.9);
 }
 
-/* CUPCAKES */
+/* CUPCAKES GLASS ROW */
 
 .cupcake-row {
     display: grid;
@@ -800,9 +980,14 @@ input[type="file"]::file-selector-button {
     align-items: center;
     margin-bottom: 12px;
     padding: 14px;
-    border: 1px solid var(--line);
-    border-radius: 13px;
-    background: linear-gradient(180deg,#fff,var(--bg));
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    outline: 1px solid rgba(196, 124, 120, 0.22);
+    outline-offset: -1px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.7), rgba(249, 226, 216, 0.52));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 4px 14px rgba(59, 39, 36, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.94);
 }
 
 .cupcake-row label {
@@ -817,7 +1002,7 @@ input[type="file"]::file-selector-button {
     margin-right: 9px;
 }
 
-/* IMAGE */
+/* GLASS DROPZONE */
 
 .dropzone {
     display: flex;
@@ -828,17 +1013,23 @@ input[type="file"]::file-selector-button {
     min-height: 170px;
     padding: 24px;
     text-align: center;
-    background: linear-gradient(180deg,rgba(255,255,255,.85),var(--bg-soft));
-    border: 2px dashed rgba(196,124,120,.55);
-    border-radius: 16px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.64), rgba(249, 226, 216, 0.52));
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    outline: 2px dashed rgba(196, 124, 120, 0.55);
+    outline-offset: -5px;
+    border-radius: 18px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
     overflow: hidden;
-    transition: .24s;
+    transition: .24s var(--ease);
 }
 
 .dropzone:hover {
-    border-color: var(--rose-deep);
-    background: linear-gradient(180deg,var(--bg-soft),var(--blush-mist));
-    box-shadow: 0 0 22px rgba(196,124,120,.18);
+    border-color: rgba(255, 255, 255, 0.98);
+    outline-color: var(--rose-deep);
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.78), rgba(249, 226, 216, 0.7));
+    box-shadow: 0 0 24px rgba(196, 124, 120, 0.2), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
 .dropzone input {
@@ -851,6 +1042,7 @@ input[type="file"]::file-selector-button {
     max-height: 190px;
     object-fit: contain;
     border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(59, 39, 36, 0.12);
 }
 
 .dropzone.has-image img {
@@ -861,7 +1053,7 @@ input[type="file"]::file-selector-button {
     display: none;
 }
 
-/* BUTTON */
+/* GLASS PRIMARY BUTTON */
 
 .primary {
     width: 100%;
@@ -871,39 +1063,49 @@ input[type="file"]::file-selector-button {
     font-size: 14.5px;
     font-weight: 700;
     color: white;
-    background: linear-gradient(135deg,var(--rose-petal),var(--rose),var(--rose-deep));
-    border: 1px solid rgba(255,255,255,.25);
+    background: linear-gradient(135deg, rgba(216, 151, 146, 0.92), rgba(196, 124, 120, 0.94), rgba(166, 90, 86, 0.98));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.56);
     border-radius: 999px;
     cursor: pointer;
-    box-shadow: 0 8px 20px rgba(166,90,86,.22);
-    transition: .25s;
+    box-shadow: 0 10px 22px rgba(166, 90, 86, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.52);
+    transition: .25s var(--ease);
 }
 
 .primary:hover {
-    background: linear-gradient(135deg,var(--rose),var(--rose-deep),var(--rose-dark));
+    background: linear-gradient(135deg, var(--rose), var(--rose-deep), var(--rose-dark));
+    border-color: rgba(255, 255, 255, 0.8);
     transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(166,90,86,.25);
+    box-shadow: var(--glow-btn);
 }
 
-/* MESSAGES */
+/* GLASS MESSAGES */
 
 .message {
-    padding: 14px 18px;
+    padding: 15px 20px;
     margin-bottom: 22px;
-    border-radius: 14px;
+    border-radius: 16px;
     font-size: 13.5px;
+    backdrop-filter: blur(16px) saturate(145%);
+    -webkit-backdrop-filter: blur(16px) saturate(145%);
+    box-shadow: var(--shadow);
 }
 
 .success {
-    background: linear-gradient(135deg,#eef7ef,#e2f1e4);
+    background: linear-gradient(135deg, rgba(238, 247, 239, 0.84), rgba(226, 241, 228, 0.76));
     color: #365f41;
-    border: 1px solid #c7e2ca;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    outline: 1px solid rgba(88, 145, 102, 0.28);
+    outline-offset: -1px;
 }
 
 .error {
-    background: linear-gradient(135deg,#fcf0ee,#f8e2df);
+    background: linear-gradient(135deg, rgba(252, 240, 238, 0.86), rgba(248, 226, 223, 0.78));
     color: #963f3b;
-    border: 1px solid #ecc9c4;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    outline: 1px solid rgba(182, 82, 76, 0.28);
+    outline-offset: -1px;
 }
 
 /* RESPONSIVE */
@@ -937,7 +1139,7 @@ input[type="file"]::file-selector-button {
 
     form {
         padding: 20px;
-        border-radius: 16px;
+        border-radius: 18px;
     }
 
     .layer-options {
@@ -1059,6 +1261,48 @@ input[type="file"]::file-selector-button {
                 <?php endforeach; ?>
 
             </select>
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="flavor">Cake Flavor</label>
+
+            <select id="flavor" name="flavor" required>
+
+                <option value="">Select a flavor</option>
+
+                <?php foreach ($allowed_flavors as $flavor_option): ?>
+
+                    <option
+                        value="<?php echo htmlspecialchars($flavor_option); ?>"
+                        <?php echo $old_flavor === $flavor_option ? "selected" : ""; ?>>
+
+                        <?php echo htmlspecialchars($flavor_option); ?>
+
+                    </option>
+
+                <?php endforeach; ?>
+
+            </select>
+
+        </div>
+
+        <div
+            class="form-group"
+            id="custom-flavor-container"
+            style="display: <?php echo $old_flavor === "Other" ? "block" : "none"; ?>;">
+
+            <label for="custom_flavor">Custom Cake Flavor</label>
+
+            <input
+                type="text"
+                id="custom_flavor"
+                name="custom_flavor"
+                maxlength="50"
+                placeholder="Enter the cake flavor"
+                value="<?php echo htmlspecialchars($old_custom_flavor); ?>"
+                <?php echo $old_flavor === "Other" ? "required" : ""; ?>>
 
         </div>
 
@@ -1276,7 +1520,6 @@ function createRegularSizeCard(sizeName, isCustom = false) {
     options.className = 'layer-options';
     card.append(options);
 
-    // Restore previously selected layer options after a validation error.
     const escapedSize = sizeName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const oldLayerPattern = new RegExp(
         '^' + escapedSize + ' - ([1-9][0-9]?) Layers?$'
@@ -1356,12 +1599,6 @@ function buildRegular() {
         '10 inches'
     ];
 
-    /*
-    |--------------------------------------------------------------------------
-    | RESTORE CUSTOM SIZES AFTER VALIDATION ERROR
-    |--------------------------------------------------------------------------
-    */
-
     oldNames.forEach(name => {
 
         const roundMatch = String(name).match(
@@ -1408,12 +1645,6 @@ function buildRegular() {
 
     });
 
-    /*
-    |--------------------------------------------------------------------------
-    | ADD NEW SIZE INPUT
-    |--------------------------------------------------------------------------
-    */
-
     const controls = document.createElement('div');
     controls.className = 'add-size-controls';
 
@@ -1432,12 +1663,6 @@ function buildRegular() {
     addButton.className = 'add-size-button';
     addButton.textContent = '+ Add New Size';
 
-    /*
-    |--------------------------------------------------------------------------
-    | VALIDATE AND ADD CUSTOM SIZE
-    |--------------------------------------------------------------------------
-    */
-
     function addCustomSize() {
 
         let rawSize = sizeInput.value.trim().toLowerCase();
@@ -1447,19 +1672,9 @@ function buildRegular() {
 
         let formattedSize = '';
 
-        /*
-        | ROUND SIZE
-        | Example: 12
-        */
-
         const roundMatch = rawSize.match(
             /^([1-9][0-9]*(?:\.[0-9]+)?)$/
         );
-
-        /*
-        | RECTANGULAR SIZE
-        | Example: 12x10
-        */
 
         const rectangleMatch = rawSize.match(
             /^([1-9][0-9]*(?:\.[0-9]+)?)x([1-9][0-9]*(?:\.[0-9]+)?)$/
@@ -1516,12 +1731,6 @@ function buildRegular() {
 
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | CHECK DUPLICATE SIZE
-        |--------------------------------------------------------------------------
-        */
-
         const exists = Array.from(
             container.querySelectorAll('.size-card[data-size]')
         ).some(card => card.dataset.size === formattedSize);
@@ -1534,12 +1743,6 @@ function buildRegular() {
             return;
 
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | ADD NEW SIZE CARD
-        |--------------------------------------------------------------------------
-        */
 
         const newCard = createRegularSizeCard(
             formattedSize,
@@ -1824,6 +2027,32 @@ imageInput.addEventListener('change', () => {
     reader.readAsDataURL(file);
 
 });
+
+/*
+|--------------------------------------------------------------------------
+| CUSTOM FLAVOR FIELD
+|--------------------------------------------------------------------------
+*/
+
+const flavorSelect = document.getElementById('flavor');
+const customFlavorContainer = document.getElementById('custom-flavor-container');
+const customFlavorInput = document.getElementById('custom_flavor');
+
+function toggleCustomFlavor() {
+
+    const isOther = flavorSelect.value === 'Other';
+
+    customFlavorContainer.style.display = isOther ? 'block' : 'none';
+    customFlavorInput.required = isOther;
+
+    if (!isOther) {
+        customFlavorInput.value = '';
+    }
+}
+
+flavorSelect.addEventListener('change', toggleCustomFlavor);
+
+toggleCustomFlavor();
 
 </script>
 

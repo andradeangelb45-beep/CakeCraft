@@ -79,6 +79,11 @@ function categoryLoginLink($category) {
             --rose-petal: #d89792;
             --surface: #ffffff;
             --surface-warm: #fff6f2;
+            --glass-bg: rgba(255, 255, 255, 0.56);
+            --glass-bg-strong: rgba(255, 252, 250, 0.72);
+            --glass-blush: rgba(249, 226, 216, 0.58);
+            --glass-border: rgba(255, 255, 255, 0.85);
+            --glass-edge: rgba(196, 124, 120, 0.24);
             --ink: #3b2724;
             --ink-deep: #2a1a17;
             --ink-soft: #6f5d57;
@@ -87,27 +92,43 @@ function categoryLoginLink($category) {
             --rose-darker: #8c4845;
             --craft-color: #a65a56;
             --line: #efe0da;
-            --line-glow: rgba(196, 124, 120, 0.45);
-            --glow-card: 0 20px 44px rgba(59, 39, 36, 0.11), 0 0 24px rgba(196, 124, 120, 0.18);
-            --glow-btn: 0 12px 26px rgba(166, 90, 86, 0.32), 0 0 18px rgba(216, 151, 146, 0.35);
-            --glow-focus: 0 0 0 3.5px rgba(196, 124, 120, 0.24), 0 6px 16px rgba(166, 90, 86, 0.15);
+            --line-glow: rgba(196, 124, 120, 0.55);
+            --glow-card: 0 22px 48px rgba(59, 39, 36, 0.13), 0 0 28px rgba(196, 124, 120, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+            --glow-btn: 0 14px 28px rgba(166, 90, 86, 0.34), 0 0 20px rgba(216, 151, 146, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+            --glow-focus: 0 0 0 3.5px rgba(196, 124, 120, 0.28), 0 6px 16px rgba(166, 90, 86, 0.16);
             --ease: cubic-bezier(.22, .7, .2, 1);
             --radius-sm: 8px;
             --radius-md: 16px;
-            --radius-lg: 18px;
-            --shadow-sm: 0 6px 22px rgba(59, 39, 36, 0.05), 0 0 14px rgba(196, 124, 120, 0.06);
-            --shadow-md: 0 10px 30px rgba(59, 39, 36, 0.08), 0 0 20px rgba(196, 124, 120, 0.1);
+            --radius-lg: 20px;
+            --shadow-sm: 0 10px 28px rgba(59, 39, 36, 0.06), 0 0 18px rgba(196, 124, 120, 0.1), inset 0 1.5px 0 rgba(255, 255, 255, 0.9);
+            --shadow-md: 0 14px 36px rgba(59, 39, 36, 0.09), 0 0 22px rgba(196, 124, 120, 0.14), inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
             --shadow-lg: var(--glow-card);
         }
 
         body {
-            background: var(--bg) !important;
+            background:
+                radial-gradient(circle at 10% 18%, rgba(249, 226, 216, 0.82), transparent 36%),
+                radial-gradient(circle at 88% 36%, rgba(216, 151, 146, 0.26), transparent 40%),
+                radial-gradient(circle at 22% 72%, rgba(236, 212, 203, 0.58), transparent 38%),
+                radial-gradient(circle at 84% 84%, rgba(249, 226, 216, 0.72), transparent 42%),
+                var(--bg) !important;
             color: var(--ink) !important;
         }
 
+        /* ==========================================
+           FROSTED GLASS HEADER & NAVBAR
+        ========================================== */
+
         header,
         .navbar {
-            background: var(--bg) !important;
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 60 !important;
+            background: rgba(255, 250, 247, 0.68) !important;
+            -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+            backdrop-filter: blur(18px) saturate(150%) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.75) !important;
+            box-shadow: 0 8px 28px rgba(59, 39, 36, 0.06), inset 0 -1px 0 rgba(196, 124, 120, 0.14) !important;
         }
 
         /* Brand mark with icon beside CakeCraft. */
@@ -127,11 +148,14 @@ function categoryLoginLink($category) {
         }
 
         .brand-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: var(--bg-soft);
-            border: 1px solid var(--line);
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.85), var(--glass-blush));
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 6px 14px rgba(166, 90, 86, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
             color: var(--craft-color);
             display: inline-flex;
             align-items: center;
@@ -154,44 +178,71 @@ function categoryLoginLink($category) {
         }
 
         footer .brand-icon {
-            background: var(--surface);
-            border-color: rgba(166, 90, 86, 0.18);
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), var(--glass-blush));
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border-color: var(--glass-border);
             color: var(--craft-color);
         }
 
         .hero {
-            background: var(--bg-soft) !important;
+            background:
+                radial-gradient(circle at 78% 35%, rgba(249, 226, 216, 0.65), transparent 48%),
+                var(--bg-soft) !important;
         }
 
         .about-section {
-            background: var(--bg-soft) !important;
+            position: relative;
+            background:
+                radial-gradient(circle at 20% 25%, rgba(249, 226, 216, 0.85), transparent 48%),
+                radial-gradient(circle at 82% 75%, rgba(216, 151, 146, 0.22), transparent 50%),
+                var(--bg-soft) !important;
+        }
+
+        .about-section > div {
+            background: var(--glass-bg);
+            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            backdrop-filter: blur(14px) saturate(135%);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 36px 40px;
+            box-shadow: var(--shadow-sm);
         }
 
         .how-section {
-            background: var(--bg) !important;
+            background:
+                radial-gradient(circle at 15% 50%, rgba(249, 226, 216, 0.55), transparent 45%),
+                radial-gradient(circle at 85% 50%, rgba(216, 151, 146, 0.18), transparent 45%),
+                var(--bg) !important;
         }
 
         footer {
-            background: var(--bg-tint) !important;
+            background:
+                radial-gradient(circle at 50% 10%, rgba(255, 255, 255, 0.55), transparent 50%),
+                radial-gradient(circle at 20% 80%, rgba(216, 151, 146, 0.24), transparent 48%),
+                var(--bg-tint) !important;
             color: var(--ink) !important;
         }
 
         /* ==========================================
-           ENHANCED BUTTONS
+           GLASS BUTTONS
         ========================================== */
 
         .primary-btn,
         .signup-btn {
-            background: linear-gradient(135deg, var(--rose), var(--rose-deep)) !important;
+            background: linear-gradient(135deg, rgba(196, 124, 120, 0.88), rgba(166, 90, 86, 0.94)) !important;
+            -webkit-backdrop-filter: blur(12px) saturate(140%);
+            backdrop-filter: blur(12px) saturate(140%);
             color: #ffffff !important;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            box-shadow: 0 8px 20px rgba(166, 90, 86, 0.24);
-            transition: background 0.22s var(--ease), transform 0.22s var(--ease), box-shadow 0.22s var(--ease) !important;
+            border: 1px solid rgba(255, 255, 255, 0.52) !important;
+            box-shadow: 0 10px 22px rgba(166, 90, 86, 0.26), inset 0 1.5px 0 rgba(255, 255, 255, 0.55) !important;
+            transition: background 0.24s var(--ease), transform 0.24s var(--ease), box-shadow 0.24s var(--ease), border-color 0.24s var(--ease) !important;
         }
 
         .primary-btn:hover,
         .signup-btn:hover {
-            background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker)) !important;
+            background: linear-gradient(135deg, rgba(166, 90, 86, 0.96), rgba(140, 72, 69, 0.98)) !important;
+            border-color: rgba(255, 255, 255, 0.78) !important;
             transform: translateY(-2px);
             box-shadow: var(--glow-btn) !important;
         }
@@ -208,19 +259,21 @@ function categoryLoginLink($category) {
         }
 
         .login-btn {
-            background: rgba(255, 255, 255, 0.85) !important;
-            border-color: var(--rose-blush) !important;
+            background: rgba(255, 255, 255, 0.52) !important;
+            -webkit-backdrop-filter: blur(12px) saturate(140%);
+            backdrop-filter: blur(12px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.85) !important;
             color: var(--ink-deep) !important;
-            box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
-            transition: all 0.22s var(--ease) !important;
+            box-shadow: 0 6px 16px rgba(59, 39, 36, 0.06), inset 0 1.5px 0 rgba(255, 255, 255, 0.95) !important;
+            transition: all 0.24s var(--ease) !important;
         }
 
         .login-btn:hover {
-            background: var(--blush-mist) !important;
-            border-color: var(--rose) !important;
+            background: rgba(249, 226, 216, 0.78) !important;
+            border-color: rgba(196, 124, 120, 0.65) !important;
             color: var(--rose-darker) !important;
-            box-shadow: 0 0 14px rgba(196, 124, 120, 0.2) !important;
-            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(196, 124, 120, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.98) !important;
+            transform: translateY(-1.5px);
         }
 
         .login-btn:focus-visible {
@@ -229,12 +282,16 @@ function categoryLoginLink($category) {
         }
 
         /* ==========================================
-           CAKE CATEGORIES & ENHANCED CARDS
+           CAKE CATEGORIES & GLASS CARDS
         ========================================== */
 
         .cakes-section {
             padding: 85px 8%;
-            background: var(--bg) !important;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(249, 226, 216, 0.72), transparent 42%),
+                radial-gradient(circle at 85% 55%, rgba(216, 151, 146, 0.22), transparent 45%),
+                radial-gradient(circle at 35% 90%, rgba(236, 212, 203, 0.6), transparent 45%),
+                var(--bg) !important;
         }
 
         .cakes-section .section-heading {
@@ -264,17 +321,21 @@ function categoryLoginLink($category) {
         }
 
         .cake-card {
-            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%) !important;
-            border: 1px solid var(--line) !important;
+            background: linear-gradient(165deg, var(--glass-bg-strong) 0%, var(--glass-bg) 55%, var(--glass-blush) 100%) !important;
+            -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
+            backdrop-filter: blur(16px) saturate(145%) !important;
+            border: 1px solid var(--glass-border) !important;
+            outline: 1px solid var(--glass-edge);
+            outline-offset: -1px;
             border-radius: var(--radius-lg) !important;
             overflow: hidden;
             box-shadow: var(--shadow-sm);
-            transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), border-color 0.28s var(--ease);
+            transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s var(--ease);
         }
 
         .cake-card:hover {
             transform: translateY(-7px);
-            border-color: var(--line-glow) !important;
+            border-color: rgba(255, 255, 255, 0.96) !important;
             box-shadow: var(--shadow-lg);
         }
 
@@ -284,8 +345,8 @@ function categoryLoginLink($category) {
             height: 250px !important;
             object-fit: cover;
             object-position: center;
-            border-bottom: 1px solid var(--rose-blush);
-            transition: transform 0.35s var(--ease);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.78);
+            transition: transform 0.38s var(--ease);
         }
 
         .cake-card:hover img {
@@ -295,7 +356,9 @@ function categoryLoginLink($category) {
         .category-image-placeholder {
             width: 100%;
             height: 250px;
-            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.58), var(--glass-blush));
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
             border-bottom: 1px dashed rgba(196, 124, 120, 0.55);
             display: flex;
             align-items: center;
@@ -310,6 +373,7 @@ function categoryLoginLink($category) {
             padding: 24px !important;
             display: flex;
             flex-direction: column;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.25), rgba(255, 246, 242, 0.42));
         }
 
         .cake-info h3 {
@@ -332,22 +396,24 @@ function categoryLoginLink($category) {
             align-items: center;
             justify-content: center;
             gap: 8px;
-            background: linear-gradient(135deg, var(--rose), var(--rose-deep)) !important;
+            background: linear-gradient(135deg, rgba(196, 124, 120, 0.9), rgba(166, 90, 86, 0.95)) !important;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
             color: #ffffff !important;
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.5) !important;
             text-decoration: none !important;
             padding: 13px 18px;
             border-radius: 999px;
             font-size: 14px;
             font-weight: 600;
-            box-shadow: 0 8px 18px rgba(166, 90, 86, 0.22);
-            transition: background 0.22s var(--ease), transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
+            box-shadow: 0 8px 20px rgba(166, 90, 86, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+            transition: background 0.24s var(--ease), transform 0.24s var(--ease), box-shadow 0.24s var(--ease);
         }
 
         .cake-info a:hover {
             background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker)) !important;
             transform: translateY(-2px);
-            box-shadow: var(--glow-btn);
+            box-shadow: var(--glow-btn) !important;
         }
 
         .cake-info a:focus-visible {
@@ -364,16 +430,20 @@ function categoryLoginLink($category) {
         }
 
         .step {
-            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
-            border: 1px solid var(--line);
-            border-radius: var(--radius-lg);
+            background: linear-gradient(165deg, var(--glass-bg-strong) 0%, var(--glass-bg) 60%, var(--glass-blush) 100%) !important;
+            -webkit-backdrop-filter: blur(15px) saturate(140%) !important;
+            backdrop-filter: blur(15px) saturate(140%) !important;
+            border: 1px solid var(--glass-border) !important;
+            outline: 1px solid var(--glass-edge);
+            outline-offset: -1px;
+            border-radius: var(--radius-lg) !important;
             box-shadow: var(--shadow-sm);
-            transition: transform 0.26s var(--ease), box-shadow 0.26s var(--ease), border-color 0.26s var(--ease);
+            transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), border-color 0.28s var(--ease);
         }
 
         .step:hover {
             transform: translateY(-5px);
-            border-color: var(--line-glow);
+            border-color: rgba(255, 255, 255, 0.96) !important;
             box-shadow: var(--shadow-md);
         }
 
@@ -382,13 +452,16 @@ function categoryLoginLink($category) {
         }
 
         .step-design-note {
-            background: linear-gradient(135deg, var(--bg-soft), rgba(249, 226, 216, 0.65)) !important;
-            border: 1px solid var(--rose-blush);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), var(--glass-blush)) !important;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border) !important;
+            box-shadow: 0 6px 16px rgba(166, 90, 86, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
             border-radius: 12px;
         }
 
         /* ==========================================
-           CONTACT US CARD
+           FROSTED GLASS CONTACT US CARD
         ========================================== */
 
         .contact-details {
@@ -396,18 +469,22 @@ function categoryLoginLink($category) {
             max-width: 100%;
             margin: 30px auto;
             padding: 28px 30px;
-            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
-            border: 1px solid var(--line);
-            border-radius: var(--radius-lg);
+            background: linear-gradient(165deg, var(--glass-bg-strong) 0%, var(--glass-bg) 55%, var(--glass-blush) 100%) !important;
+            -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+            backdrop-filter: blur(18px) saturate(145%) !important;
+            border: 1px solid var(--glass-border) !important;
+            outline: 1px solid var(--glass-edge);
+            outline-offset: -1px;
+            border-radius: var(--radius-lg) !important;
             box-shadow: var(--shadow-md);
             box-sizing: border-box;
             text-align: left;
-            transition: transform 0.26s var(--ease), border-color 0.26s var(--ease), box-shadow 0.26s var(--ease);
+            transition: transform 0.28s var(--ease), border-color 0.28s var(--ease), box-shadow 0.28s var(--ease);
         }
 
         .contact-details:hover {
             transform: translateY(-3px);
-            border-color: var(--line-glow);
+            border-color: rgba(255, 255, 255, 0.96) !important;
             box-shadow: var(--glow-card);
         }
 
@@ -417,7 +494,8 @@ function categoryLoginLink($category) {
             color: var(--ink-deep);
             margin: 0 0 22px;
             padding-bottom: 14px;
-            border-bottom: 1px solid var(--rose-blush);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+            box-shadow: 0 1px 0 rgba(196, 124, 120, 0.16);
         }
 
         .contact-details p {
@@ -457,13 +535,15 @@ function categoryLoginLink($category) {
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
-            border: 1px solid var(--rose-blush);
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.88), var(--glass-blush));
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
             color: var(--rose-deep);
             border-radius: 50%;
             font-size: 14px;
             margin-top: 1px;
-            box-shadow: 0 2px 8px rgba(166, 90, 86, 0.08);
+            box-shadow: 0 4px 10px rgba(166, 90, 86, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
         }
 
         .contact-location {
@@ -477,12 +557,14 @@ function categoryLoginLink($category) {
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
-            border: 1px solid var(--rose-blush);
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.88), var(--glass-blush));
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
             border-radius: 50%;
             margin-top: 1px;
             font-size: 14px;
-            box-shadow: 0 2px 8px rgba(166, 90, 86, 0.08);
+            box-shadow: 0 4px 10px rgba(166, 90, 86, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
         }
 
         .contact-location .location-content {
@@ -522,6 +604,10 @@ function categoryLoginLink($category) {
         ========================================== */
 
         @media (max-width: 600px) {
+            .about-section > div {
+                padding: 26px 22px;
+            }
+
             .cakes-section {
                 padding: 60px 5%;
             }

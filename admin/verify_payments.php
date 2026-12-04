@@ -151,7 +151,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 // FETCH REGULAR PAYMENTS
 $regular_payments = [];
-$sql = "\n    SELECT *\n    FROM orders\n    WHERE payment_status = 'Pending Verification'\n    ORDER BY payment_submitted_at DESC\n";
+$sql = "\n    SELECT *\n    FROM orders\n   WHERE payment_status = 'Pending Verification'\n    ORDER BY payment_submitted_at DESC\n";
 $result = $conn->query($sql);
 if ($result) {
     while ($row = $result->fetch_assoc()) {
@@ -193,6 +193,12 @@ $total_pending = count($regular_payments) + count($custom_payments);
             --rose-petal: #d89792;
             --surface: #ffffff;
             --surface-warm: #fff6f2;
+            --glass-bg: rgba(255, 255, 255, 0.48);
+            --glass-bg-mid: rgba(255, 252, 250, 0.62);
+            --glass-bg-strong: rgba(255, 254, 253, 0.74);
+            --glass-blush: rgba(249, 226, 216, 0.56);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --glass-edge: rgba(196, 124, 120, 0.24);
             --ink: #3b2724;
             --ink-deep: #2a1a17;
             --ink-soft: #6f5d57;
@@ -203,15 +209,15 @@ $total_pending = count($regular_payments) + count($custom_payments);
             --line: #efe0da;
             --line-soft: #f5e8e2;
             --line-strong: #e0cbc3;
-            --line-glow: rgba(196, 124, 120, 0.45);
-            --glow-card: 0 16px 36px rgba(59, 39, 36, 0.1), 0 0 22px rgba(196, 124, 120, 0.18);
-            --glow-btn: 0 10px 24px rgba(166, 90, 86, 0.25), 0 0 18px rgba(216, 151, 146, 0.32);
-            --glow-focus: 0 0 0 3px rgba(196, 124, 120, 0.2), 0 6px 16px rgba(166, 90, 86, 0.14);
+            --line-glow: rgba(196, 124, 120, 0.54);
+            --glow-card: 0 22px 48px rgba(59, 39, 36, 0.12), 0 0 30px rgba(196, 124, 120, 0.22), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+            --glow-btn: 0 12px 26px rgba(166, 90, 86, 0.3), 0 0 20px rgba(216, 151, 146, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.52);
+            --glow-focus: 0 0 0 3.5px rgba(196, 124, 120, 0.24), 0 6px 16px rgba(166, 90, 86, 0.15);
             --font-body: 'DM Sans', system-ui, sans-serif;
             --font-display: 'Playfair Display', Georgia, serif;
             --gutter: max(6%, calc((100vw - 1180px) / 2));
-            --shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
-            --shadow-hover: 0 14px 34px rgba(59, 39, 36, 0.12);
+            --shadow: 0 12px 32px rgba(59, 39, 36, 0.07), 0 0 20px rgba(196, 124, 120, 0.12), inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
+            --shadow-hover: 0 20px 44px rgba(59, 39, 36, 0.14);
             --ease: cubic-bezier(.22, .7, .2, 1);
         }
 
@@ -237,16 +243,51 @@ $total_pending = count($regular_payments) + count($custom_payments);
         }
 
         body {
+            position: relative;
             min-height: 100vh;
             background:
-                radial-gradient(circle at 12% 10%, rgba(249, 226, 216, 0.55), transparent 38%),
-                radial-gradient(circle at 88% 18%, rgba(216, 151, 146, 0.14), transparent 42%),
+                radial-gradient(circle at 10% 12%, rgba(249, 226, 216, 0.88), transparent 40%),
+                radial-gradient(circle at 90% 18%, rgba(216, 151, 146, 0.28), transparent 44%),
+                radial-gradient(circle at 80% 62%, rgba(249, 226, 216, 0.72), transparent 42%),
+                radial-gradient(circle at 15% 82%, rgba(236, 212, 203, 0.72), transparent 44%),
                 var(--bg);
             color: var(--ink);
             font-family: var(--font-body);
             font-size: 16px;
             line-height: 1.6;
             -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::before {
+            top: 14vh;
+            left: -12vw;
+            width: 42vw;
+            height: 42vw;
+            background: radial-gradient(circle, rgba(216, 151, 146, 0.24) 0%, rgba(249, 226, 216, 0.45) 55%, transparent 75%);
+        }
+
+        body::after {
+            bottom: -14vh;
+            right: -10vw;
+            width: 46vw;
+            height: 46vw;
+            background: radial-gradient(circle, rgba(249, 226, 216, 0.85) 0%, rgba(216, 151, 146, 0.22) 60%, transparent 78%);
+        }
+
+        .topbar,
+        main.container {
+            position: relative;
+            z-index: 1;
         }
 
         button,
@@ -261,7 +302,7 @@ $total_pending = count($regular_payments) + count($custom_payments);
             border-radius: 6px;
         }
 
-        /* HEADER / BRAND */
+        /* FROSTED GLASS HEADER / BRAND */
         .topbar {
             position: sticky;
             top: 0;
@@ -271,11 +312,11 @@ $total_pending = count($regular_payments) + count($custom_payments);
             align-items: center;
             gap: 20px;
             padding: 14px var(--gutter);
-            background: rgba(255, 250, 247, 0.86);
-            border-bottom: 1px solid rgba(236, 212, 203, 0.85);
-            box-shadow: 0 6px 24px rgba(59, 39, 36, 0.05);
-            -webkit-backdrop-filter: blur(14px) saturate(135%);
-            backdrop-filter: blur(14px) saturate(135%);
+            background: linear-gradient(180deg, rgba(255, 252, 250, 0.74) 0%, rgba(255, 246, 242, 0.62) 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 10px 30px rgba(59, 39, 36, 0.07), inset 0 -1px 0 rgba(196, 124, 120, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
+            backdrop-filter: blur(22px) saturate(160%);
         }
 
         .brand-wrap {
@@ -299,23 +340,25 @@ $total_pending = count($regular_payments) + count($custom_payments);
         }
 
         .brand-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 11px;
-            background: linear-gradient(145deg, #ffffff, var(--blush-mist));
-            border: 1px solid rgba(196, 124, 120, 0.3);
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), var(--glass-blush));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
             color: var(--craft-color);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+            box-shadow: 0 6px 14px rgba(166, 90, 86, 0.14), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
             transition: all .26s var(--ease);
         }
 
         .brand:hover .brand-icon {
-            border-color: var(--rose);
-            box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
+            border-color: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 0 18px rgba(196, 124, 120, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 1);
             transform: scale(1.04);
         }
 
@@ -337,15 +380,17 @@ $total_pending = count($regular_payments) + count($custom_payments);
         }
 
         .admin-badge {
-            padding: 4px 11px;
-            border: 1px solid rgba(196, 124, 120, 0.35);
+            padding: 4px 12px;
+            border: 1px solid var(--glass-border);
             border-radius: 999px;
-            background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), var(--glass-blush));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             color: var(--rose-deep);
             font-size: 11px;
             font-weight: 700;
             letter-spacing: .05em;
-            box-shadow: 0 2px 10px rgba(166, 90, 86, 0.08);
+            box-shadow: 0 3px 10px rgba(166, 90, 86, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
         }
 
         .back-btn {
@@ -354,23 +399,27 @@ $total_pending = count($regular_payments) + count($custom_payments);
             justify-content: center;
             gap: 8px;
             padding: 9px 19px;
-            border: 1.5px solid rgba(196, 124, 120, 0.55);
+            border: 1.5px solid rgba(255, 255, 255, 0.88);
+            outline: 1px solid rgba(196, 124, 120, 0.34);
+            outline-offset: -1px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.82);
-            backdrop-filter: blur(8px);
+            background: rgba(255, 255, 255, 0.56);
+            backdrop-filter: blur(12px) saturate(140%);
+            -webkit-backdrop-filter: blur(12px) saturate(140%);
             color: var(--ink);
             text-decoration: none;
             font-size: 14px;
             font-weight: 600;
-            box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04);
+            box-shadow: 0 4px 14px rgba(59, 39, 36, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
             transition: all .24s var(--ease);
         }
 
         .back-btn:hover {
-            background: var(--blush-mist);
-            border-color: var(--rose);
+            background: rgba(249, 226, 216, 0.78);
+            border-color: rgba(255, 255, 255, 0.98);
+            outline-color: var(--rose);
             color: var(--rose-darker);
-            box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
+            box-shadow: 0 6px 18px rgba(196, 124, 120, 0.24), inset 0 1px 0 rgba(255, 255, 255, 1);
             transform: translateY(-1px);
         }
 
@@ -410,24 +459,30 @@ $total_pending = count($regular_payments) + count($custom_payments);
             font-size: 16px;
         }
 
-        /* SUMMARY */
+        /* GLASS SUMMARY */
         .summary {
             display: flex;
             align-items: center;
             gap: 18px;
             padding: 22px 25px;
             margin-bottom: 30px;
-            border: 1px solid var(--line);
-            border-radius: 18px;
-            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
-            box-shadow: var(--shadow), 0 0 20px rgba(196, 124, 120, 0.09);
+            border: 1px solid var(--glass-border);
+            outline: 1px solid var(--glass-edge);
+            outline-offset: -1px;
+            border-radius: 20px;
+            background:
+                radial-gradient(circle at 92% 14%, rgba(249, 226, 216, 0.68), transparent 48%),
+                linear-gradient(160deg, var(--glass-bg-strong) 0%, var(--glass-bg) 58%, var(--glass-blush) 100%);
+            backdrop-filter: blur(20px) saturate(150%);
+            -webkit-backdrop-filter: blur(20px) saturate(150%);
+            box-shadow: var(--shadow);
             animation: ccPanelRise .5s var(--ease) both;
             transition: transform .26s var(--ease), border-color .26s var(--ease), box-shadow .26s var(--ease);
         }
 
         .summary:hover {
             transform: translateY(-2px);
-            border-color: var(--line-glow);
+            border-color: rgba(255, 255, 255, 0.98);
             box-shadow: var(--glow-card);
         }
 
@@ -438,11 +493,13 @@ $total_pending = count($regular_payments) + count($custom_payments);
             width: 56px;
             height: 56px;
             border-radius: 16px;
-            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
-            border: 1px solid rgba(196, 124, 120, 0.3);
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.86), var(--glass-blush));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
             color: var(--rose-deep);
             font-size: 25px;
-            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+            box-shadow: 0 6px 14px rgba(166, 90, 86, 0.12), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
         }
 
         .summary h2 {
@@ -459,12 +516,14 @@ $total_pending = count($regular_payments) + count($custom_payments);
             font-size: 14px;
         }
 
-        /* ALERTS */
+        /* GLASS ALERTS */
         .alert {
             padding: 14px 18px;
             margin-bottom: 22px;
-            border: 1px solid transparent;
-            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            backdrop-filter: blur(16px) saturate(145%);
+            -webkit-backdrop-filter: blur(16px) saturate(145%);
             font-size: 14px;
             font-weight: 600;
             line-height: 1.6;
@@ -473,16 +532,18 @@ $total_pending = count($regular_payments) + count($custom_payments);
         }
 
         .alert.success {
-            border-color: #cfe4d2;
             border-left: 4px solid #426c4e;
-            background: linear-gradient(135deg, #f2f9f3, #e6f3e8);
+            outline: 1px solid rgba(66, 108, 78, 0.24);
+            outline-offset: -1px;
+            background: linear-gradient(135deg, rgba(242, 249, 243, 0.86), rgba(230, 243, 232, 0.78));
             color: #35583f;
         }
 
         .alert.error {
-            border-color: #ecc9c4;
             border-left: 4px solid #963f3b;
-            background: linear-gradient(135deg, #fcf0ee, #f8e2df);
+            outline: 1px solid rgba(150, 63, 59, 0.26);
+            outline-offset: -1px;
+            background: linear-gradient(135deg, rgba(252, 240, 238, 0.86), rgba(248, 226, 223, 0.78));
             color: #963f3b;
         }
 
@@ -502,21 +563,30 @@ $total_pending = count($regular_payments) + count($custom_payments);
             font-size: 14px;
         }
 
-        /* PAYMENT CARDS */
+        /* LAYERED GLASS PAYMENT CARDS */
         .payment-card {
             padding: 24px;
             margin-bottom: 22px;
-            border: 1px solid var(--line);
-            border-radius: 18px;
-            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
+            border: 1px solid var(--glass-border);
+            outline: 1px solid var(--glass-edge);
+            outline-offset: -1px;
+            border-radius: 20px;
+            background:
+                radial-gradient(circle at 92% 14%, rgba(249, 226, 216, 0.68), transparent 46%),
+                linear-gradient(160deg, var(--glass-bg-strong) 0%, var(--glass-bg) 58%, var(--glass-blush) 100%);
+            backdrop-filter: blur(20px) saturate(150%);
+            -webkit-backdrop-filter: blur(20px) saturate(150%);
             box-shadow: var(--shadow);
             animation: ccPanelRise .55s var(--ease) both;
-            transition: transform .28s var(--ease), border-color .28s var(--ease), box-shadow .28s var(--ease);
+            transition: transform .28s var(--ease), border-color .28s var(--ease), box-shadow .28s var(--ease), background .28s var(--ease);
         }
 
         .payment-card:hover {
             transform: translateY(-3px);
-            border-color: var(--line-glow);
+            background:
+                radial-gradient(circle at 92% 14%, rgba(249, 226, 216, 0.84), transparent 50%),
+                linear-gradient(160deg, rgba(255, 255, 255, 0.84) 0%, var(--glass-bg-mid) 58%, rgba(249, 226, 216, 0.64) 100%);
+            border-color: rgba(255, 255, 255, 0.98);
             box-shadow: var(--glow-card);
         }
 
@@ -528,7 +598,8 @@ $total_pending = count($regular_payments) + count($custom_payments);
             flex-wrap: wrap;
             padding-bottom: 17px;
             margin-bottom: 19px;
-            border-bottom: 1px solid var(--rose-blush);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.82);
+            box-shadow: inset 0 -1px 0 rgba(196, 124, 120, 0.16);
         }
 
         .payment-header h3 {
@@ -551,13 +622,18 @@ $total_pending = count($regular_payments) + count($custom_payments);
             gap: 7px;
             height: fit-content;
             padding: 7px 14px;
-            border: 1px solid rgba(196, 124, 120, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.94);
+            outline: 1px solid rgba(196, 124, 120, 0.28);
+            outline-offset: -1px;
             border-radius: 999px;
-            background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.76), rgba(249, 226, 216, 0.72));
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             color: var(--rose-darker);
             font-size: 12px;
             font-weight: 700;
             white-space: nowrap;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96);
         }
 
         .badge::before {
@@ -578,15 +654,21 @@ $total_pending = count($regular_payments) + count($custom_payments);
         .detail {
             min-width: 0;
             padding: 14px 16px;
-            border: 1px solid var(--rose-blush);
-            border-radius: 13px;
-            background: rgba(255, 250, 247, 0.85);
-            transition: border-color .22s var(--ease), background .22s var(--ease);
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            outline: 1px solid rgba(196, 124, 120, 0.2);
+            outline-offset: -1px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.56);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94);
+            transition: border-color .22s var(--ease), background .22s var(--ease), box-shadow .22s var(--ease);
         }
 
         .detail:hover {
-            border-color: var(--line-glow);
-            background: var(--surface);
+            border-color: rgba(255, 255, 255, 0.98);
+            background: rgba(255, 255, 255, 0.74);
+            box-shadow: 0 6px 16px rgba(59, 39, 36, 0.06), inset 0 1px 0 rgba(255, 255, 255, 1);
         }
 
         .detail small {
@@ -605,13 +687,18 @@ $total_pending = count($regular_payments) + count($custom_payments);
             overflow-wrap: anywhere;
         }
 
-        /* PAYMENT PROOF */
+        /* GLASS PAYMENT PROOF */
         .proof-section {
             margin: 18px 0 20px;
             padding: 16px 18px;
-            border: 1px solid var(--rose-blush);
-            border-radius: 14px;
-            background: rgba(255, 250, 247, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            outline: 1px solid rgba(196, 124, 120, 0.22);
+            outline-offset: -1px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.54);
+            backdrop-filter: blur(12px) saturate(140%);
+            -webkit-backdrop-filter: blur(12px) saturate(140%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94);
         }
 
         .proof-section h4 {
@@ -628,17 +715,19 @@ $total_pending = count($regular_payments) + count($custom_payments);
             max-width: 100%;
             max-height: 500px;
             object-fit: contain;
-            border: 1px solid var(--line);
+            border: 1px solid rgba(255, 255, 255, 0.94);
+            outline: 1px solid rgba(196, 124, 120, 0.24);
+            outline-offset: -1px;
             border-radius: 14px;
-            background: var(--surface);
+            background: rgba(255, 255, 255, 0.78);
             padding: 6px;
-            box-shadow: 0 6px 18px rgba(59, 39, 36, 0.06);
+            box-shadow: 0 8px 20px rgba(59, 39, 36, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.98);
             transition: transform .36s var(--ease), border-color .28s var(--ease), box-shadow .28s var(--ease);
         }
 
         .proof-image:hover {
             transform: scale(1.02);
-            border-color: var(--line-glow);
+            border-color: rgba(255, 255, 255, 0.98);
             box-shadow: var(--glow-card);
         }
 
@@ -670,7 +759,8 @@ $total_pending = count($regular_payments) + count($custom_payments);
             flex-wrap: wrap;
             margin-top: 20px;
             padding-top: 16px;
-            border-top: 1px solid var(--rose-blush);
+            border-top: 1px solid rgba(255, 255, 255, 0.82);
+            box-shadow: inset 0 1px 0 rgba(196, 124, 120, 0.16);
         }
 
         .actions form {
@@ -685,7 +775,7 @@ $total_pending = count($regular_payments) + count($custom_payments);
             gap: 7px;
             min-height: 42px;
             padding: 10px 20px;
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.54);
             border-radius: 999px;
             font-family: var(--font-body);
             font-size: 14px;
@@ -700,26 +790,32 @@ $total_pending = count($regular_payments) + count($custom_payments);
         }
 
         .verify-btn {
-            background: linear-gradient(135deg, #4f7e5c, #3c6347);
+            background: linear-gradient(135deg, rgba(79, 126, 92, 0.92), rgba(60, 99, 71, 0.96));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             color: #fff;
-            box-shadow: 0 5px 14px rgba(60, 99, 71, 0.22);
+            box-shadow: 0 6px 16px rgba(60, 99, 71, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
         }
 
         .verify-btn:hover {
             background: linear-gradient(135deg, #426c4e, #2f4f38);
-            box-shadow: 0 10px 22px rgba(60, 99, 71, 0.28);
+            border-color: rgba(255, 255, 255, 0.78);
+            box-shadow: 0 10px 24px rgba(60, 99, 71, 0.32), inset 0 1.5px 0 rgba(255, 255, 255, 0.52);
         }
 
         .reject-btn,
         .confirm-reject {
-            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+            background: linear-gradient(135deg, rgba(196, 124, 120, 0.92), rgba(166, 90, 86, 0.96));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             color: #fff;
-            box-shadow: 0 5px 14px rgba(166, 90, 86, 0.18);
+            box-shadow: 0 6px 16px rgba(166, 90, 86, 0.2), inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
         }
 
         .reject-btn:hover,
         .confirm-reject:hover {
             background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+            border-color: rgba(255, 255, 255, 0.78);
             box-shadow: var(--glow-btn);
         }
 
@@ -728,9 +824,13 @@ $total_pending = count($regular_payments) + count($custom_payments);
             width: 100%;
             padding: 18px;
             margin-top: 14px;
-            border: 1px solid var(--rose-blush);
-            border-radius: 14px;
-            background: linear-gradient(135deg, var(--bg-soft), rgba(249, 226, 216, 0.45));
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            outline: 1px solid rgba(196, 124, 120, 0.24);
+            outline-offset: -1px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(249, 226, 216, 0.56));
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
             box-shadow: var(--shadow);
             animation: ccPanelRise .35s var(--ease) both;
         }
@@ -745,9 +845,14 @@ $total_pending = count($regular_payments) + count($custom_payments);
             min-height: 100px;
             padding: 13px 15px;
             margin-bottom: 12px;
-            border: 1px solid var(--line);
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            outline: 1px solid rgba(196, 124, 120, 0.24);
+            outline-offset: -1px;
             border-radius: 12px;
-            background: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
             color: var(--ink);
             font-family: var(--font-body);
             font-size: 14px;
@@ -759,32 +864,41 @@ $total_pending = count($regular_payments) + count($custom_payments);
         .reject-form textarea:focus {
             outline: none;
             border-color: var(--rose);
-            background: var(--surface);
+            background: rgba(255, 255, 255, 0.92);
             box-shadow: var(--glow-focus);
         }
 
         .cancel-reject {
             margin-left: 7px;
-            background: rgba(255, 255, 255, 0.85);
-            color: var(--ink);
-            border: 1px solid var(--line-strong) !important;
-            box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
+            background: rgba(255, 255, 255, 0.66) !important;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: var(--ink) !important;
+            border: 1px solid rgba(255, 255, 255, 0.9) !important;
+            outline: 1px solid rgba(196, 124, 120, 0.26) !important;
+            outline-offset: -1px !important;
+            box-shadow: 0 3px 10px rgba(59, 39, 36, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
         }
 
         .cancel-reject:hover {
-            background: var(--blush-mist);
-            border-color: var(--rose) !important;
+            background: rgba(249, 226, 216, 0.82) !important;
+            border-color: rgba(255, 255, 255, 0.98) !important;
+            outline-color: var(--rose) !important;
         }
 
-        /* EMPTY STATE */
+        /* GLASS EMPTY STATE */
         .empty {
             padding: 48px 24px;
-            border: 1px dashed rgba(196, 124, 120, 0.45);
-            border-radius: 18px;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), var(--blush-mist));
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            outline: 1px dashed rgba(196, 124, 120, 0.45);
+            outline-offset: -6px;
+            border-radius: 20px;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(249, 226, 216, 0.56));
+            backdrop-filter: blur(18px) saturate(145%);
+            -webkit-backdrop-filter: blur(18px) saturate(145%);
             color: var(--ink-soft);
             text-align: center;
-            box-shadow: var(--shadow), 0 0 22px rgba(196, 124, 120, 0.1);
+            box-shadow: var(--shadow), inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
         }
 
         .empty-icon {
@@ -794,11 +908,11 @@ $total_pending = count($regular_payments) + count($custom_payments);
             height: 58px;
             margin: 0 auto 15px;
             border-radius: 16px;
-            background: var(--surface);
-            border: 1px solid rgba(196, 124, 120, 0.3);
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), var(--glass-blush));
+            border: 1px solid var(--glass-border);
             color: var(--rose-deep);
             font-size: 27px;
-            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+            box-shadow: 0 6px 14px rgba(166, 90, 86, 0.12), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
         }
 
         .empty h3 {

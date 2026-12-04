@@ -272,6 +272,12 @@ if ($result && $result->num_rows > 0) {
             --rose-petal: #d89792;
             --surface: #ffffff;
             --surface-warm: #fff6f2;
+            --glass-bg: rgba(255, 255, 255, 0.48);
+            --glass-bg-mid: rgba(255, 252, 250, 0.62);
+            --glass-bg-strong: rgba(255, 254, 253, 0.74);
+            --glass-blush: rgba(249, 226, 216, 0.56);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --glass-edge: rgba(196, 124, 120, 0.24);
             --ink: #3b2724;
             --ink-deep: #2a1a17;
             --ink-soft: #6f5d57;
@@ -281,12 +287,12 @@ if ($result && $result->num_rows > 0) {
             --craft-color: #a65a56;
             --line: #efe0da;
             --line-soft: #f5e8e2;
-            --line-glow: rgba(196, 124, 120, 0.45);
-            --glow-card: 0 16px 36px rgba(59, 39, 36, 0.1), 0 0 22px rgba(196, 124, 120, 0.18);
-            --glow-btn: 0 10px 24px rgba(166, 90, 86, 0.25), 0 0 18px rgba(216, 151, 146, 0.32);
-            --glow-focus: 0 0 0 3px rgba(196, 124, 120, 0.2), 0 6px 16px rgba(166, 90, 86, 0.14);
-            --shadow: 0 8px 26px rgba(59, 39, 36, 0.06);
-            --shadow-lift: 0 16px 36px rgba(59, 39, 36, 0.12);
+            --line-glow: rgba(196, 124, 120, 0.54);
+            --glow-card: 0 22px 48px rgba(59, 39, 36, 0.12), 0 0 30px rgba(196, 124, 120, 0.22), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+            --glow-btn: 0 12px 26px rgba(166, 90, 86, 0.3), 0 0 20px rgba(216, 151, 146, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.52);
+            --glow-focus: 0 0 0 3.5px rgba(196, 124, 120, 0.24), 0 6px 16px rgba(166, 90, 86, 0.15);
+            --shadow: 0 12px 32px rgba(59, 39, 36, 0.07), 0 0 20px rgba(196, 124, 120, 0.12), inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
+            --shadow-lift: 0 20px 44px rgba(59, 39, 36, 0.14);
             --font-body: 'DM Sans', system-ui, sans-serif;
             --font-display: 'Playfair Display', Georgia, serif;
             --ease: cubic-bezier(.22, .7, .2, 1);
@@ -306,16 +312,51 @@ if ($result && $result->num_rows > 0) {
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
+            position: relative;
             min-height: 100vh;
             background:
-                radial-gradient(circle at 12% 10%, rgba(249, 226, 216, 0.55), transparent 38%),
-                radial-gradient(circle at 88% 18%, rgba(216, 151, 146, 0.14), transparent 42%),
+                radial-gradient(circle at 10% 12%, rgba(249, 226, 216, 0.88), transparent 40%),
+                radial-gradient(circle at 90% 18%, rgba(216, 151, 146, 0.28), transparent 44%),
+                radial-gradient(circle at 80% 62%, rgba(249, 226, 216, 0.72), transparent 42%),
+                radial-gradient(circle at 15% 82%, rgba(236, 212, 203, 0.72), transparent 44%),
                 var(--bg);
             color: var(--ink);
             font-family: var(--font-body);
             font-size: 15px;
             line-height: 1.6;
             -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::before {
+            top: 14vh;
+            left: -12vw;
+            width: 42vw;
+            height: 42vw;
+            background: radial-gradient(circle, rgba(216, 151, 146, 0.24) 0%, rgba(249, 226, 216, 0.45) 55%, transparent 75%);
+        }
+
+        body::after {
+            bottom: -14vh;
+            right: -10vw;
+            width: 46vw;
+            height: 46vw;
+            background: radial-gradient(circle, rgba(249, 226, 216, 0.85) 0%, rgba(216, 151, 146, 0.22) 60%, transparent 78%);
+        }
+
+        .admin-header,
+        main.container {
+            position: relative;
+            z-index: 1;
         }
 
         :focus-visible {
@@ -324,6 +365,7 @@ if ($result && $result->num_rows > 0) {
             border-radius: 6px;
         }
 
+        /* FROSTED GLASS HEADER */
         .admin-header {
             position: sticky;
             top: 0;
@@ -334,11 +376,11 @@ if ($result && $result->num_rows > 0) {
             align-items: center;
             justify-content: space-between;
             gap: 20px;
-            background: rgba(255, 250, 247, 0.86);
-            border-bottom: 1px solid rgba(236, 212, 203, 0.85);
-            box-shadow: 0 6px 24px rgba(59, 39, 36, 0.05);
-            backdrop-filter: blur(14px) saturate(135%);
-            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            background: linear-gradient(180deg, rgba(255, 252, 250, 0.74) 0%, rgba(255, 246, 242, 0.62) 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 10px 30px rgba(59, 39, 36, 0.07), inset 0 -1px 0 rgba(196, 124, 120, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(22px) saturate(160%);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
         }
 
         .brand-wrap {
@@ -364,23 +406,25 @@ if ($result && $result->num_rows > 0) {
         .brand:hover { transform: translateY(-1px); }
 
         .brand-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 11px;
-            background: linear-gradient(145deg, #ffffff, var(--blush-mist));
-            border: 1px solid rgba(196, 124, 120, 0.3);
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), var(--glass-blush));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
             color: var(--craft-color);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+            box-shadow: 0 6px 14px rgba(166, 90, 86, 0.14), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
             transition: all .26s var(--ease);
         }
 
         .brand:hover .brand-icon {
-            border-color: var(--rose);
-            box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
+            border-color: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 0 18px rgba(196, 124, 120, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 1);
             transform: scale(1.04);
         }
 
@@ -394,16 +438,18 @@ if ($result && $result->num_rows > 0) {
         .admin-label {
             display: inline-flex;
             align-items: center;
-            padding: 4px 11px;
-            border: 1px solid rgba(196, 124, 120, 0.35);
+            padding: 4px 12px;
+            border: 1px solid var(--glass-border);
             border-radius: 999px;
-            background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), var(--glass-blush));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             color: var(--rose-deep);
             font-family: var(--font-body);
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 0.05em;
-            box-shadow: 0 2px 10px rgba(166, 90, 86, 0.08);
+            box-shadow: 0 3px 10px rgba(166, 90, 86, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
             vertical-align: middle;
         }
 
@@ -415,23 +461,27 @@ if ($result && $result->num_rows > 0) {
             justify-content: center;
             min-height: 40px;
             padding: 8px 18px;
-            border: 1.5px solid rgba(196, 124, 120, 0.55);
+            border: 1.5px solid rgba(255, 255, 255, 0.88);
+            outline: 1px solid rgba(196, 124, 120, 0.34);
+            outline-offset: -1px;
             border-radius: 999px;
             color: var(--ink);
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(8px);
+            background: rgba(255, 255, 255, 0.56);
+            backdrop-filter: blur(12px) saturate(140%);
+            -webkit-backdrop-filter: blur(12px) saturate(140%);
             text-decoration: none;
             font-size: 13px;
             font-weight: 600;
-            box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04);
+            box-shadow: 0 4px 14px rgba(59, 39, 36, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
             transition: all .24s var(--ease);
         }
 
         .header-link:hover {
-            border-color: var(--rose);
+            border-color: rgba(255, 255, 255, 0.98);
+            outline-color: var(--rose);
             color: var(--rose-darker);
-            background: var(--blush-mist);
-            box-shadow: 0 0 16px rgba(196, 124, 120, 0.22);
+            background: rgba(249, 226, 216, 0.78);
+            box-shadow: 0 6px 18px rgba(196, 124, 120, 0.24), inset 0 1px 0 rgba(255, 255, 255, 1);
             transform: translateY(-1px);
         }
 
@@ -446,23 +496,28 @@ if ($result && $result->num_rows > 0) {
             align-items: center;
             gap: 8px;
             margin-bottom: 24px;
-            padding: 6px 14px;
+            padding: 7px 15px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.78);
-            border: 1px solid var(--rose-blush);
+            background: rgba(255, 255, 255, 0.58);
+            backdrop-filter: blur(12px) saturate(140%);
+            -webkit-backdrop-filter: blur(12px) saturate(140%);
+            border: 1px solid var(--glass-border);
+            outline: 1px solid var(--glass-edge);
+            outline-offset: -1px;
             color: var(--rose-deep);
             text-decoration: none;
             font-size: 13px;
             font-weight: 700;
-            box-shadow: 0 3px 10px rgba(59, 39, 36, 0.04);
+            box-shadow: 0 4px 12px rgba(59, 39, 36, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
             transition: all .22s var(--ease);
         }
 
         .back-link:hover {
             color: var(--rose-darker);
-            background: var(--blush-mist);
-            border-color: var(--rose);
-            box-shadow: 0 0 14px rgba(196, 124, 120, 0.2);
+            background: rgba(249, 226, 216, 0.78);
+            border-color: rgba(255, 255, 255, 0.98);
+            outline-color: var(--rose);
+            box-shadow: 0 6px 16px rgba(196, 124, 120, 0.22), inset 0 1px 0 rgba(255, 255, 255, 1);
             transform: translateX(-2px);
         }
 
@@ -491,28 +546,34 @@ if ($result && $result->num_rows > 0) {
             justify-content: center;
             min-height: 43px;
             padding: 10px 22px;
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.56);
             border-radius: 999px;
-            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+            background: linear-gradient(135deg, rgba(196, 124, 120, 0.92), rgba(166, 90, 86, 0.96));
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             color: #fff;
             text-decoration: none;
             font-size: 13.5px;
             font-weight: 700;
-            box-shadow: 0 6px 16px rgba(166, 90, 86, 0.2);
+            box-shadow: 0 8px 18px rgba(166, 90, 86, 0.22), inset 0 1.5px 0 rgba(255, 255, 255, 0.52);
             transition: all .24s var(--ease);
         }
 
         .primary-link:hover {
             background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+            border-color: rgba(255, 255, 255, 0.8);
             box-shadow: var(--glow-btn);
             transform: translateY(-1.5px);
         }
 
+        /* GLASS MESSAGE BANNERS */
         .message {
-            padding: 14px 18px;
+            padding: 15px 20px;
             margin-bottom: 22px;
-            border: 1px solid transparent;
-            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            backdrop-filter: blur(16px) saturate(145%);
+            -webkit-backdrop-filter: blur(16px) saturate(145%);
             font-size: 13.5px;
             font-weight: 600;
             box-shadow: var(--shadow);
@@ -520,14 +581,16 @@ if ($result && $result->num_rows > 0) {
         }
 
         .message.success {
-            background: linear-gradient(135deg, #eef7ef, #e2f1e4);
-            border-color: #c7e2ca;
+            background: linear-gradient(135deg, rgba(238, 247, 239, 0.84), rgba(226, 241, 228, 0.76));
+            outline: 1px solid rgba(88, 145, 102, 0.28);
+            outline-offset: -1px;
             color: #365f41;
         }
 
         .message.error {
-            background: linear-gradient(135deg, #fcf0ee, #f8e2df);
-            border-color: #ecc9c4;
+            background: linear-gradient(135deg, rgba(252, 240, 238, 0.86), rgba(248, 226, 223, 0.78));
+            outline: 1px solid rgba(182, 82, 76, 0.28);
+            outline-offset: -1px;
             color: #963f3b;
         }
 
@@ -537,20 +600,30 @@ if ($result && $result->num_rows > 0) {
             gap: 24px;
         }
 
+        /* LAYERED GLASS ARCHIVED CAKE CARDS */
         .cake-card {
             min-width: 0;
             overflow: hidden;
-            border: 1px solid var(--line);
-            border-radius: 18px;
-            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
+            border: 1px solid var(--glass-border);
+            outline: 1px solid var(--glass-edge);
+            outline-offset: -1px;
+            border-radius: 20px;
+            background:
+                radial-gradient(circle at 92% 14%, rgba(249, 226, 216, 0.68), transparent 46%),
+                linear-gradient(160deg, var(--glass-bg-strong) 0%, var(--glass-bg) 58%, var(--glass-blush) 100%);
+            backdrop-filter: blur(20px) saturate(150%);
+            -webkit-backdrop-filter: blur(20px) saturate(150%);
             box-shadow: var(--shadow);
             animation: ccPanelRise .55s var(--ease) both;
-            transition: transform .28s var(--ease), box-shadow .28s var(--ease), border-color .28s var(--ease);
+            transition: transform .28s var(--ease), box-shadow .28s var(--ease), border-color .28s var(--ease), background .28s var(--ease);
         }
 
         .cake-card:hover {
             transform: translateY(-4px);
-            border-color: var(--line-glow);
+            background:
+                radial-gradient(circle at 92% 14%, rgba(249, 226, 216, 0.84), transparent 50%),
+                linear-gradient(160deg, rgba(255, 255, 255, 0.84) 0%, var(--glass-bg-mid) 58%, rgba(249, 226, 216, 0.64) 100%);
+            border-color: rgba(255, 255, 255, 0.98);
             box-shadow: var(--glow-card);
         }
 
@@ -559,8 +632,17 @@ if ($result && $result->num_rows > 0) {
             width: 100%;
             height: 235px;
             overflow: hidden;
-            background: var(--bg-soft);
-            border-bottom: 1px solid var(--line-soft);
+            background: rgba(247, 238, 234, 0.65);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: inset 0 -1px 0 rgba(196, 124, 120, 0.16);
+        }
+
+        .cake-media::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, transparent 32%, rgba(42, 26, 23, 0.08) 100%);
+            pointer-events: none;
         }
 
         .cake-image {
@@ -583,8 +665,10 @@ if ($result && $result->num_rows > 0) {
             justify-content: center;
             width: 100%;
             height: 235px;
-            background: linear-gradient(145deg, var(--bg-soft), var(--blush-mist));
-            border-bottom: 1px solid var(--line-soft);
+            background: linear-gradient(145deg, rgba(247, 238, 234, 0.72), rgba(249, 226, 216, 0.68));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.85);
             color: var(--ink-soft);
             font-size: 13px;
         }
@@ -603,14 +687,18 @@ if ($result && $result->num_rows > 0) {
         .category {
             display: inline-flex;
             margin-bottom: 13px;
-            padding: 5px 12px;
-            border: 1px solid rgba(196, 124, 120, 0.3);
+            padding: 5px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.94);
+            outline: 1px solid rgba(196, 124, 120, 0.28);
+            outline-offset: -1px;
             border-radius: 999px;
-            background: linear-gradient(135deg, var(--bg-soft), var(--blush-mist));
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.76), rgba(249, 226, 216, 0.72));
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             color: var(--rose-darker);
             font-size: 11px;
             font-weight: 700;
-            box-shadow: 0 2px 8px rgba(166, 90, 86, 0.06);
+            box-shadow: 0 3px 10px rgba(166, 90, 86, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96);
         }
 
         .description {
@@ -631,7 +719,8 @@ if ($result && $result->num_rows > 0) {
         .sizes {
             padding-top: 14px;
             margin-bottom: 16px;
-            border-top: 1px solid var(--rose-blush);
+            border-top: 1px solid rgba(255, 255, 255, 0.82);
+            box-shadow: inset 0 1px 0 rgba(196, 124, 120, 0.16);
         }
 
         .sizes strong {
@@ -660,7 +749,8 @@ if ($result && $result->num_rows > 0) {
             gap: 10px;
             flex-wrap: wrap;
             padding-top: 15px;
-            border-top: 1px solid var(--rose-blush);
+            border-top: 1px solid rgba(255, 255, 255, 0.82);
+            box-shadow: inset 0 1px 0 rgba(196, 124, 120, 0.16);
         }
 
         .actions form { margin: 0; }
@@ -678,39 +768,51 @@ if ($result && $result->num_rows > 0) {
         }
 
         .restore-button {
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+            border: 1px solid rgba(255, 255, 255, 0.54);
+            background: linear-gradient(135deg, rgba(196, 124, 120, 0.92), rgba(166, 90, 86, 0.96));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             color: #fff;
-            box-shadow: 0 5px 14px rgba(166, 90, 86, 0.18);
+            box-shadow: 0 6px 16px rgba(166, 90, 86, 0.2), inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
         }
 
         .restore-button:hover {
             background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+            border-color: rgba(255, 255, 255, 0.78);
             box-shadow: var(--glow-btn);
             transform: translateY(-1px);
         }
 
         .permanent-delete-button {
-            border: 1px solid rgba(185, 77, 73, 0.55);
-            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            outline: 1px solid rgba(185, 77, 73, 0.48);
+            outline-offset: -1px;
+            background: rgba(255, 255, 255, 0.66);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             color: #a33e3a;
-            box-shadow: 0 3px 10px rgba(150, 63, 59, 0.06);
+            box-shadow: 0 4px 12px rgba(150, 63, 59, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96);
         }
 
         .permanent-delete-button:hover {
-            background: #f9e9e7;
-            border-color: #963f3b;
+            background: rgba(252, 232, 230, 0.86);
+            border-color: rgba(255, 255, 255, 0.98);
+            outline-color: #963f3b;
             color: #963f3b;
-            box-shadow: 0 0 14px rgba(185, 77, 73, 0.2);
+            box-shadow: 0 6px 16px rgba(185, 77, 73, 0.22), inset 0 1px 0 rgba(255, 255, 255, 1);
             transform: translateY(-1px);
         }
 
         .empty {
             padding: 54px 24px;
-            border: 1px dashed rgba(196, 124, 120, 0.45);
-            border-radius: 18px;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), var(--blush-mist));
-            box-shadow: var(--shadow), 0 0 22px rgba(196, 124, 120, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            outline: 1px dashed rgba(196, 124, 120, 0.45);
+            outline-offset: -6px;
+            border-radius: 20px;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(249, 226, 216, 0.56));
+            backdrop-filter: blur(18px) saturate(145%);
+            -webkit-backdrop-filter: blur(18px) saturate(145%);
+            box-shadow: var(--shadow), 0 0 24px rgba(196, 124, 120, 0.14), inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
             text-align: center;
         }
 

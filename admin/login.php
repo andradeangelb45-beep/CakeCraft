@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 require_once "../database.php";
@@ -83,6 +82,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             --rose-petal: #d89792;
             --surface: #ffffff;
             --surface-warm: #fff6f2;
+            --glass-card: rgba(255, 253, 251, 0.64);
+            --glass-card-hover: rgba(255, 255, 255, 0.76);
+            --glass-input: rgba(255, 255, 255, 0.58);
+            --glass-input-focus: rgba(255, 255, 255, 0.88);
+            --glass-border: rgba(255, 255, 255, 0.88);
             --ink: #3b2724;
             --ink-deep: #2a1a17;
             --ink-soft: #6f5d57;
@@ -91,11 +95,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             --rose-darker: #8c4845;
             --craft-color: #a65a56;
             --line: #e6d3cc;
-            --line-glow: rgba(196, 124, 120, 0.45);
-            --glow-card: 0 20px 44px rgba(59, 39, 36, 0.12), 0 0 26px rgba(196, 124, 120, 0.18);
-            --glow-btn: 0 12px 26px rgba(166, 90, 86, 0.3), 0 0 18px rgba(216, 151, 146, 0.34);
-            --glow-focus: 0 0 0 4px rgba(196, 124, 120, 0.22), 0 6px 16px rgba(166, 90, 86, 0.14);
-            --error-bg: #fdecea;
+            --line-glow: rgba(196, 124, 120, 0.52);
+            --glow-card: 0 22px 48px rgba(59, 39, 36, 0.13), 0 0 28px rgba(196, 124, 120, 0.22), inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+            --glow-btn: 0 12px 26px rgba(166, 90, 86, 0.32), 0 0 20px rgba(216, 151, 146, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            --glow-focus: 0 0 0 4px rgba(196, 124, 120, 0.24), 0 6px 16px rgba(166, 90, 86, 0.15);
+            --error-bg: rgba(253, 236, 234, 0.84);
             --error-ink: #9b1c1c;
             --font-body: 'DM Sans', system-ui, sans-serif;
             --font-display: 'Playfair Display', Georgia, serif;
@@ -124,8 +128,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             line-height: 1.6;
             color: var(--ink);
             background:
-                radial-gradient(circle at 15% 15%, rgba(249, 226, 216, 0.65), transparent 42%),
-                radial-gradient(circle at 85% 85%, rgba(216, 151, 146, 0.16), transparent 45%),
+                radial-gradient(circle at 14% 16%, rgba(249, 226, 216, 0.82), transparent 44%),
+                radial-gradient(circle at 86% 84%, rgba(216, 151, 146, 0.24), transparent 46%),
+                radial-gradient(circle at 75% 22%, rgba(236, 212, 203, 0.55), transparent 40%),
                 var(--bg);
             -webkit-font-smoothing: antialiased;
             display: flex;
@@ -136,7 +141,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             overflow-x: hidden;
         }
 
-        /* soft blush glow behind the card */
+        /* Soft blush glass orbs behind the card */
         body::before {
             content: "";
             position: fixed;
@@ -145,8 +150,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             width: 62vmin;
             height: 62vmin;
             border-radius: 50%;
-            background: radial-gradient(circle, var(--blush-mist) 0%, rgba(247, 238, 234, 0.35) 70%, transparent 100%);
+            background: radial-gradient(circle, rgba(249, 226, 216, 0.88) 0%, rgba(216, 151, 146, 0.25) 65%, transparent 100%);
             z-index: -1;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            bottom: -18vmin;
+            left: -12vmin;
+            width: 54vmin;
+            height: 54vmin;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(216, 151, 146, 0.24) 0%, rgba(249, 226, 216, 0.55) 68%, transparent 100%);
+            z-index: -1;
+            pointer-events: none;
         }
 
         :focus-visible {
@@ -156,19 +175,25 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
 
         .login-container {
-            background: linear-gradient(180deg, #ffffff 0%, var(--surface-warm) 100%);
+            background: linear-gradient(165deg, var(--glass-card-hover) 0%, var(--glass-card) 60%, rgba(249, 226, 216, 0.54) 100%);
+            -webkit-backdrop-filter: blur(20px) saturate(145%);
+            backdrop-filter: blur(20px) saturate(145%);
             width: 100%;
             max-width: 440px;
             padding: 44px 40px 36px;
-            border: 1px solid var(--line);
-            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            outline: 1px solid rgba(196, 124, 120, 0.24);
+            outline-offset: -1px;
+            border-radius: 22px;
             box-shadow: var(--glow-card);
             animation: ccPanelRise .55s var(--ease) both;
-            transition: border-color .28s var(--ease), box-shadow .28s var(--ease);
+            transition: border-color .28s var(--ease), box-shadow .28s var(--ease), background .28s var(--ease);
         }
 
         .login-container:hover {
-            border-color: var(--line-glow);
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.82) 0%, var(--glass-card-hover) 62%, rgba(249, 226, 216, 0.62) 100%);
+            border-color: rgba(255, 255, 255, 0.96);
+            box-shadow: 0 24px 54px rgba(59, 39, 36, 0.14), 0 0 34px rgba(196, 124, 120, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
         }
 
         .brand-mark {
@@ -191,20 +216,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             width: 36px;
             height: 36px;
             border-radius: 11px;
-            background: linear-gradient(145deg, #ffffff, var(--blush-mist));
-            border: 1px solid rgba(196, 124, 120, 0.32);
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(249, 226, 216, 0.72));
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
             color: var(--craft-color);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.1);
+            box-shadow: 0 4px 12px rgba(166, 90, 86, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
             transition: all .24s var(--ease);
         }
 
         .brand-mark:hover .brand-icon {
             border-color: var(--rose);
-            box-shadow: 0 0 16px rgba(196, 124, 120, 0.25);
+            box-shadow: 0 0 16px rgba(196, 124, 120, 0.28);
             transform: scale(1.04);
         }
 
@@ -237,12 +264,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             margin: 0 auto 22px;
             padding: 5px 14px;
             border-radius: 999px;
-            background: linear-gradient(135deg, var(--ink-deep), var(--ink));
+            background: linear-gradient(135deg, rgba(42, 26, 23, 0.88), rgba(140, 72, 69, 0.86));
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.36);
             color: #fff;
             font-size: 11.5px;
             font-weight: 700;
             letter-spacing: 0.05em;
-            box-shadow: 0 4px 12px rgba(59, 39, 36, 0.16);
+            box-shadow: 0 6px 16px rgba(59, 39, 36, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35);
         }
 
         .admin-label svg {
@@ -285,9 +315,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             font-family: inherit;
             font-size: 16px;
             color: var(--ink);
-            background: rgba(255, 255, 255, 0.88);
-            border: 1.5px solid var(--line);
+            background: var(--glass-input);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(255, 255, 255, 0.82);
+            outline: 1px solid rgba(196, 124, 120, 0.22);
+            outline-offset: -1px;
             border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(59, 39, 36, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85);
             transition: border-color .22s var(--ease), box-shadow .22s var(--ease), background .22s var(--ease);
         }
 
@@ -296,12 +331,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
 
         input:hover {
-            border-color: var(--rose);
+            background: rgba(255, 255, 255, 0.74);
+            border-color: rgba(255, 255, 255, 0.96);
+            outline-color: var(--rose);
         }
 
         input:focus {
             outline: none;
-            background: var(--surface);
+            background: var(--glass-input-focus);
             border-color: var(--rose-deep);
             box-shadow: var(--glow-focus);
         }
@@ -350,7 +387,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             transform: translateY(-50%);
         }
 
-        /* Login Button */
+        /* Glass Login Button */
 
         button {
             width: 100%;
@@ -360,16 +397,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             font-size: 16px;
             font-weight: 700;
             color: #fff;
-            background: linear-gradient(135deg, var(--rose), var(--rose-deep));
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: linear-gradient(135deg, rgba(196, 124, 120, 0.9), rgba(166, 90, 86, 0.96));
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.48);
             border-radius: 999px;
             cursor: pointer;
-            box-shadow: 0 8px 20px rgba(166, 90, 86, 0.24);
+            box-shadow: 0 8px 20px rgba(166, 90, 86, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.45);
             transition: all .24s var(--ease);
         }
 
         button:hover {
             background: linear-gradient(135deg, var(--rose-deep), var(--rose-darker));
+            border-color: rgba(255, 255, 255, 0.72);
             transform: translateY(-1.5px);
             box-shadow: var(--glow-btn);
         }
@@ -382,16 +422,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             display: flex;
             gap: 10px;
             align-items: flex-start;
-            background: linear-gradient(135deg, #fef2f1, var(--error-bg));
+            background: linear-gradient(135deg, rgba(254, 242, 241, 0.9), var(--error-bg));
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
             color: var(--error-ink);
-            border: 1px solid #f3c7c2;
+            border: 1px solid rgba(243, 199, 194, 0.9);
             border-left: 4px solid var(--error-ink);
             padding: 12px 14px;
             margin-bottom: 22px;
             border-radius: 12px;
             font-size: 14px;
             font-weight: 500;
-            box-shadow: 0 4px 12px rgba(155, 28, 28, 0.06);
+            box-shadow: 0 6px 16px rgba(155, 28, 28, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
         }
 
         .error svg {
@@ -406,7 +448,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             text-align: center;
             margin-top: 26px;
             padding-top: 22px;
-            border-top: 1px solid var(--rose-blush);
+            border-top: 1px solid rgba(255, 255, 255, 0.75);
+            box-shadow: inset 0 1px 0 rgba(196, 124, 120, 0.14);
             color: var(--rose-deep);
             text-decoration: none;
             font-size: 14px;
@@ -423,7 +466,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         @media (max-width: 480px) {
             .login-container {
                 padding: 36px 24px 28px;
-                border-radius: 16px;
+                border-radius: 18px;
             }
         }
 
